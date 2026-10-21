@@ -25,6 +25,8 @@ GROUPS = {"R1": "houses", "R2": "houses", "R3": "houses", "R4": "apartments", "A
 LABELS = {"houses": "One- to three-family houses", "apartments": "Apartment buildings (four or more units)", "condos": "Condominiums",
           "mixed": "Mixed residential and commercial", "commercial": "Commercial", "industrial": "Industrial", "land": "Vacant land",
           "exempt": "Exempt (public, institutional, nonprofit)", "other": "Other"}
+CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "mixed": "commercial", "commercial": "commercial",
+         "industrial": "industrial", "exempt": "public", "land": "vacant", "other": "other"}  # for comparing cities
 num = lambda s: pd.to_numeric(s.astype(str).str.replace(r"[\$,\s]", "", regex=True), errors="coerce").fillna(0)  # noqa: E731
 
 
@@ -76,6 +78,8 @@ def build() -> None:
     meta = {"slug": SLUG, "name": "Boston", "country": "United States", "centre": [42.3601, -71.0589], "year": 2026, "currency": "USD"}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
+    for r in groups:
+        r["class"] = CLASS.get(r["key"], "other")
     summary = {
         **meta, "tax_total": float(p["tax"].sum()), "tax_matched_pct": matched, "budget": info, "cost_to_tax": k,
         "left_out": float(b.loc[b["way"].str.startswith("left out"), "amount"].sum()),
