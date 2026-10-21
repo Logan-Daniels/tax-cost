@@ -21,7 +21,7 @@ DIR = RAW / SLUG
 LAYER = "https://services.arcgis.com/Ej0PsM5Aw677QF1W/arcgis/rest/services/PARCEL_ADDRESS_PUB_AREA_3069/FeatureServer/0/query"
 FIELDS = "PIN,MAJOR,MINOR,PROPTYPE,PREUSE_CODE,PREUSE_DESC,KCA_ZONING,LOTSQFT,APPRLNDVAL,APPR_IMPR,TAX_LNDVAL,TAX_IMPR"
 # the City's 2026 property tax levies (the regular levy and the voter-approved housing, transportation, families and
-# education and library levies): about $850 million, an approximation pending the City's adopted revenue figure
+# education and library levies): about $850 million, an approximation (it moves the dollar figures, not the ratios)
 CITY_TAX = 850.0e6
 # 2026 adopted operating budget (data.seattle.gov 8u2j-imqx), $7,308 million, less City Light and Seattle Public
 # Utilities (paid by rates) and the internal service departments (Human Resources, Finance and Administrative
@@ -88,6 +88,23 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["value"] = num("APPRLNDVAL") + num("APPR_IMPR")
     p["land"] = num("APPRLNDVAL")
     p["built"] = num("APPR_IMPR") > 0
+    # condominium buildings: the parcel layer carries little of their units' value, which the Assessor keeps as separate
+    # accounts under the building's major number (EXTR_RPAcct); every account under a condominium's major goes to it
+    acct = pd.read_csv(DIR / "rpacct" / "EXTR_RPAcct_NoName.csv", dtype=str, encoding="latin-1", usecols=["Major", "Minor", "BillYr", "ApprLandVal", "ApprImpsVal",
+                                                                                         "TaxableLandVal", "TaxableImpsVal"])
+    for c in ("ApprLandVal", "ApprImpsVal", "TaxableLandVal", "TaxableImpsVal"):
+        acct[c] = pd.to_numeric(acct[c], errors="coerce").fillna(0)
+    by_major = acct.groupby("Major").agg(taxable=("TaxableLandVal", "sum"), imps=("TaxableImpsVal", "sum"), land=("ApprLandVal", "sum"),
+                                         appr=("ApprImpsVal", "sum"))
+    condo = p["PROPTYPE"].astype(str).str.upper().eq("K")
+    major = p["MAJOR"].astype(str).str.zfill(6)
+    first = condo & ~major.duplicated()  # a building on several parcels takes its units' values once, on the first
+    m = by_major.reindex(major[first])
+    p.loc[first, "taxable"] = (m["taxable"] + m["imps"]).fillna(0).values
+    p.loc[first, "value"] = (m["land"] + m["appr"]).fillna(0).values
+    p.loc[first, "land"] = m["land"].fillna(0).values
+    p.loc[first, "built"] = True
+    p.loc[condo & ~first, ["taxable", "value", "land"]] = 0.0
     p["group"] = [group(t, u) for t, u in zip(p["PROPTYPE"], p["PREUSE_DESC"])]
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
