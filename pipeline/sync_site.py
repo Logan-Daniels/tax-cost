@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import math
 import shutil
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from .common import WEB
 
 SITE = Path.home() / "Documents" / "GitHub" / "logan-daniels.com"
 PUBLIC, SRC = SITE / "public" / "data" / "tax-cost", SITE / "src" / "data" / "tax-cost"
+LIMIT = 20_000_000  # bytes per grid file on the site
 CLASSES = {"houses": "Houses (detached and low-rise)", "multi": "Apartments and condominiums", "commercial": "Commercial and downtown",
            "industrial": "Industrial", "public": "Exempt and public land", "vacant": "Vacant land", "other": "Other"}
 
@@ -20,8 +22,22 @@ def main() -> None:
     cities = []
     for d in sorted(p for p in WEB.iterdir() if (p / "summary.json").exists()):
         s = json.loads((d / "summary.json").read_text())
-        (PUBLIC / d.name).mkdir(parents=True, exist_ok=True)
-        shutil.copy2(d / "grid.geojson", PUBLIC / d.name / "grid.geojson")
+        dst = PUBLIC / d.name
+        dst.mkdir(parents=True, exist_ok=True)
+        for old in dst.glob("grid-*.geojson"):
+            old.unlink()
+        src = d / "grid.geojson"
+        if src.stat().st_size <= LIMIT:
+            shutil.copy2(src, dst / "grid.geojson")
+        else:  # Cloudflare serves files up to 25 MiB: split big grids into parts, the first carrying the metadata
+            g = json.loads(src.read_text())
+            n = math.ceil(src.stat().st_size / LIMIT)
+            feats, size = g["features"], math.ceil(len(g["features"]) / n)
+            g["meta"]["parts"] = n
+            (dst / "grid.geojson").write_text(json.dumps({**g, "features": feats[:size]}, separators=(",", ":")))
+            for i in range(1, n):
+                (dst / f"grid-{i}.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": feats[i * size:(i + 1) * size]},
+                                                                  separators=(",", ":")))
         by = {}
         for g in s["groups"]:
             c = by.setdefault(g.get("class", "other"), {"lot_ha": 0.0, "tax": 0.0, "cost": 0.0, "net": 0.0})
