@@ -34,7 +34,8 @@ def main() -> None:
                     f.write(chunk)
         kept = []
         for chunk in pd.read_csv(tmp, chunksize=500_000, low_memory=False, encoding="utf-8-sig",
-                                 usecols=["ARRONDISSEMENT", "ANNEE_EXERCICE", "ID_CUM", "NO_COMPTE", "CODE_DESCR_LONGUE", "DESCR_LONGUE", "MONTANT_DETAIL"]):
+                                 usecols=["ARRONDISSEMENT", "ANNEE_EXERCICE", "ID_CUM", "NO_COMPTE", "CODE_DESCR_LONGUE", "DESCR_LONGUE",
+                                          "VAL_IMPOSABLE", "MONTANT_DETAIL"]):
             kept.append(chunk[chunk["ANNEE_EXERCICE"] == YEAR])
         d = pd.concat(kept)
         years = sorted(pd.read_csv(tmp, usecols=["ANNEE_EXERCICE"])["ANNEE_EXERCICE"].unique().tolist())

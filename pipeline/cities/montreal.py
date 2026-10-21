@@ -56,20 +56,25 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     t = pd.read_parquet(DIR / "taxes_2026.parquet")
     tax = t.groupby("ID_CUM")["MONTANT_DETAIL"].sum()
     u["tax"] = u["id"].map(tax).fillna(0.0)
+    if "VAL_IMPOSABLE" in t:  # the general tax lines carry the taxable value, split between the rates' brackets
+        general = t[t["DESCR_LONGUE"].astype(str).str.upper().str.replace("É", "E").str.startswith("TAXE GENERALE")]
+        u["value_unit"] = u["id"].map(pd.to_numeric(general["VAL_IMPOSABLE"], errors="coerce").groupby(general["ID_CUM"]).sum()).fillna(0.0)
+    else:
+        u["value_unit"] = 0.0
     u["units"] = pd.to_numeric(u["NOMBRE_LOGEMENT"], errors="coerce").fillna(0)
     u["built"] = pd.to_numeric(u["SUPERFICIE_BATIMENT"], errors="coerce").fillna(0) > 0
     u["condo"] = u["CATEGORIE_UEF"].astype(str).str.startswith("Condo")
     # condominium units share their building's outline: one lot per outline, its units' taxes summed
     u["key"] = shapely.to_wkb(u.geometry.values, hex=True)
-    by = u.groupby("key").agg(tax=("tax", "sum"), units=("units", "sum"), built=("built", "any"), condo=("condo", "any"),
-                              code=("CODE_UTILISATION", "first"))
+    by = u.groupby("key").agg(tax=("tax", "sum"), value=("value_unit", "sum"), units=("units", "sum"), built=("built", "any"),
+                              condo=("condo", "any"), code=("CODE_UTILISATION", "first"))
     first = u.drop_duplicates("key").set_index("key")
     p = gpd.GeoDataFrame(by, geometry=first.geometry.reindex(by.index).values, crs=4326).to_crs(CRS).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
     p["group"] = [group(c, n, k) for c, n, k in zip(p["code"], p["units"], p["condo"])]
     p.loc[p["tax"] <= 0, "group"] = "exempt"
-    p["value"], p["land"] = 0.0, 0.0
+    p["land"] = 0.0  # the tax files carry the taxable value, not land and building apart
     p["taxed"] = p["tax"] > 0
     p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
     matched = float(t[t["ID_CUM"].isin(set(u["id"].dropna()))]["MONTANT_DETAIL"].sum() / t["MONTANT_DETAIL"].sum() * 100)
