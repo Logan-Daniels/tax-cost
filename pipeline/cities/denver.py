@@ -52,3 +52,129 @@ def fetch() -> gpd.GeoDataFrame:
     g.to_parquet(f)
     print(f"Denver: {len(g):,} parcels fetched")
     return g
+
+
+# --- build -------------------------------------------------------------------------------------------------------------
+import json  # noqa: E402
+
+import pandas as pd  # noqa: E402
+
+from ..common import WEB, grid, groups_table, spread, write_grid, write_json  # noqa: E402
+
+COMMERCIAL_RATE = 0.27  # Colorado's non-residential assessment rate for 2025, for commercial condominiums (only appraised values open)
+# 2026 General Fund, $1,660 million (City budget page): Transportation and Infrastructure ($115.1 million: streets, snow
+# and solid waste) along the streets, Parks and Recreation ($86.6 million) over all lots, the rest over taxed lots with
+# buildings (Colorado Politics' reports of the departments' 2026 budgets). Denver International Airport, Wastewater and the
+# other enterprises are outside the fund.
+TOTAL, STREETS_COST, EVERY_LOT = 1_660.0, 115.1, 86.6
+CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "commercial": "commercial", "industrial": "industrial",
+         "vacant": "vacant", "exempt": "public", "other": "other"}
+LABELS = {"houses": "Houses, rowhouses, duplexes and triplexes", "apartments": "Apartment buildings (four or more units)", "condos": "Condominiums",
+          "commercial": "Commercial, offices and hotels", "industrial": "Industrial and warehouses", "vacant": "Vacant land",
+          "exempt": "Exempt (public, institutional, nonprofit)", "other": "Other"}
+
+
+def group(cn: str) -> str:
+    c = str(cn or "").upper()
+    if "CONDOMINIUM" in c and c.startswith("RESIDENTIAL"):
+        return "condos"
+    if c.startswith("SFR") or any(w in c for w in ("ROWHOUSE", "DUPLEX", "TRIPLEX", "MH /")):
+        return "houses"
+    if any(w in c for w in ("APARTMENT", "4 TO 8 UNITS", "MULTI UNIT")):
+        return "apartments"
+    if "CHURCH" in c or "SCHOOL" in c or "PARK" in c:
+        return "other"
+    if c.startswith("INDUSTRIAL"):
+        return "industrial"
+    if c.startswith(("COMMERCIAL", "RETAIL", "OFFICE")) or "HOTEL" in c:
+        return "commercial"
+    if "VACANT" in c or "LAND" in c:
+        return "vacant"
+    return "other"
+
+
+def lots() -> tuple[gpd.GeoDataFrame, dict]:
+    p = fetch().to_crs(CRS)
+    num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0)  # noqa: E731
+    p["taxable"], p["value"], p["land"] = num("TAXABLE_AMT_LOCAL"), num("APPRAISED_TOTAL_VALUE"), num("APPRAISED_LAND_VALUE")
+    p["built"] = num("APPRAISED_IMP_VALUE") > 0
+    # condominium units' values are in the Assessor's characteristics tables, not on their parcels
+    res = pd.read_csv(DIR / "condo_units_res.csv", dtype={"PARID": str})
+    com = pd.read_csv(DIR / "condo_units_com.csv", dtype={"PARID": str})
+    unit_tax = pd.concat([res.set_index("PARID")["ASMT_TAXABLE"], com.set_index("PARID")["APPR_TOT_LOC"] * COMMERCIAL_RATE])
+    unit_val = pd.concat([res.set_index("PARID")["TOTAL_VALUE"], com.set_index("PARID")["TOTAL_VALUE"]])
+    sched = p["SCHEDNUM"].astype(str)
+    hit = sched.isin(unit_tax.index)
+    p.loc[hit, "taxable"] = sched[hit].map(unit_tax).fillna(0).values
+    p.loc[hit, "value"] = sched[hit].map(unit_val).fillna(0).values
+    p.loc[hit, "built"] = True
+    p["group"] = p["D_CLASS_CN"].map(group)
+    # condominium units are drawn as copies of their building's lot, stacked: one lot per outline, the units summed
+    p["key"] = p.geometry.normalize().to_wkb(hex=True)
+    agg = p.groupby("key").agg(taxable=("taxable", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"),
+                               group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
+    p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
+    p["geometry"] = p.geometry.make_valid().buffer(0)
+    p = p[p.geometry.area > 0].reset_index(drop=True)
+    p["tax"] = p["taxable"] * MILLS / 1000
+    p.loc[p["tax"] <= 0, "group"] = "exempt"
+    p["taxed"] = p["tax"] > 0
+    p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
+    return p, {"parcels": int(hit.size), "condo_units_valued": int(hit.sum()), "lots": int(len(p)), "taxable_local": float(p["taxable"].sum())}
+
+
+def streets(bounds) -> gpd.GeoSeries:
+    f = DIR / "osm_roads.geojson"
+    if not f.exists():
+        w, s_, e, n = bounds
+        q = ('[out:json][timeout:300];area["name"="Denver"]["boundary"="administrative"]->.a;'
+             'way(area.a)["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service)$"]'
+             f'({s_:.4f},{w:.4f},{n:.4f},{e:.4f});out geom;')
+        for attempt, url in enumerate(["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+                                       "https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"]):
+            try:
+                r = requests.post(url, data={"data": q}, timeout=600, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
+                r.raise_for_status()
+                break
+            except requests.RequestException:
+                if attempt == 3:
+                    raise
+                time.sleep(20)
+        feats = [{"type": "Feature", "properties": {"highway": el["tags"].get("highway")},
+                  "geometry": {"type": "LineString", "coordinates": [[pt["lon"], pt["lat"]] for pt in el["geometry"]]}}
+                 for el in r.json()["elements"] if el.get("type") == "way" and len(el.get("geometry", [])) > 1]
+        f.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+    return gpd.read_file(f).to_crs(CRS).geometry
+
+
+def build() -> None:
+    p, roll = lots()
+    spend = {"streets": STREETS_COST * 1e6, "every_lot": EVERY_LOT * 1e6, "taxed_lot": (TOTAL - STREETS_COST - EVERY_LOT) * 1e6}
+    cost, info = spread(p, streets(gpd.GeoSeries(p.geometry, crs=CRS).to_crs(4326).total_bounds), spend)
+    k = p["tax"].sum() / cost.sum()
+    p["cost"] = cost * k
+    p["net"] = p["tax"] - p["cost"]
+    p["cls"] = p["group"].map(CLASS).fillna("other")
+    g = grid(p, ["tax", "cost", "net", "value", "land"])
+    meta = {"slug": SLUG, "name": "Denver", "country": "United States", "centre": [39.7392, -104.9903], "year": 2026, "currency": "USD"}
+    write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
+    groups = groups_table(p, LABELS)
+    for r in groups:
+        r["class"] = CLASS.get(r["key"], "other")
+    summary = {**meta, "tax_total": float(p["tax"].sum()), "budget": info, "cost_to_tax": k, "left_out": 0.0,
+               "left_out_note": "the airport, wastewater and the other enterprises are outside the General Fund", "roll": roll,
+               "lot_ha": float(p.geometry.area.sum() / 1e4), "cells": int(len(g)), "cells_surplus": int((g.net > 0).sum()),
+               "cells_deficit": int((g.net < 0).sum()), "surplus_total": float(g.net[g.net > 0].sum()), "median_net": float(g.net.median()),
+               "groups": groups}
+    write_json(WEB / SLUG / "summary.json", summary, pretty=True)
+    print(f"Denver: {roll['parcels']:,} parcels ({roll['condo_units_valued']:,} condominium units valued from the Assessor's tables) in "
+          f"{len(p):,} lots; City tax ${p['tax'].sum() / 1e6:,.0f}M at {MILLS} mills; budget spread ${info['total'] / 1e6:,.0f}M "
+          f"(streets {info['street_km']:,.0f} km, {info['placed_pct']:.1f}% placed); cost to tax {k:.3f}; {len(g):,} squares, "
+          f"{summary['cells_surplus']:,} above zero")
+    for r in groups:
+        print(f"  {r['label']}: tax ${r['tax_ha']:,.0f}/ha, cost ${r['cost_ha']:,.0f}/ha, balance ${r['net_ha']:,.0f}/ha, "
+              f"${r['net'] / 1e6:,.1f}M on {r['lot_ha']:,.0f} ha (ratio {r['ratio'] or 0:.2f})")
+
+
+if __name__ == "__main__":
+    build()
