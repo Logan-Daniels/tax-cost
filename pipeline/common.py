@@ -57,8 +57,8 @@ def spread(lots: gpd.GeoDataFrame, streets: gpd.GeoSeries, budget: dict[str, flo
     share = hit.groupby("index_right").size() / len(pts)
     cost += cost.index.map(share).fillna(0).values * budget["streets"]
     cost += area / area.sum() * budget["every_lot"]
-    taxed = area * lots["taxed"]
-    cost += taxed / taxed.sum() * budget["taxed_lot"]
+    served = area * lots["served" if "served" in lots else "taxed"]  # taxed lots with buildings: police, fire and the rest serve people and buildings
+    cost += served / served.sum() * budget["taxed_lot"]
     total = sum(budget[w] for w in WAYS)
     cost *= total / cost.sum()
     km = float(streets.length.sum() / 1000)
@@ -108,7 +108,7 @@ def write_grid(g: pd.DataFrame, crs, path: Path, meta: dict) -> None:
         xs = [r.x0, r.x0 + CELL, r.x0 + CELL, r.x0, r.x0]
         ys = [r.y0, r.y0, r.y0 + CELL, r.y0 + CELL, r.y0]
         lon, lat = to.transform(xs, ys)
-        feats.append({"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[round(a, 5), round(b, 5)] for a, b in zip(lon, lat)]]},
+        feats.append({"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[round(a, 4), round(b, 4)] for a, b in zip(lon, lat)]]},  # about 10 m
                       "properties": {"t": int(round(r.tax, -2)), "c": int(round(r.cost, -2)), "n": int(round(r.net, -2)),
                                      "v": int(round(r.value / 1000)), "l": int(round(r.land / 1000)), "p": int(round(r.lot_area / 100))}})
     meta = {**meta, "measures": {"n": diverging(g.net), "t": scale(g.tax), "c": scale(g.cost), "v": {**scale(g.value / 1000), "mult": 1000}}}
@@ -124,3 +124,18 @@ def groups_table(lots: gpd.GeoDataFrame, labels: dict[str, str]) -> list[dict]:
              "ratio": float(r.tax / r.cost) if r.cost else None, "lot_share": float(r.ha / by.ha.sum() * 100),
              "tax_share": float(r.tax / by.tax.sum() * 100) if by.tax.sum() else 0.0} for k, r in by.iterrows()]
     return sorted(rows, key=lambda x: -x["net_ha"])
+
+
+def fetch_to(url: str, dest: Path) -> Path:
+    """Download url to dest once (kept for later runs)."""
+    if not dest.exists():
+        import requests
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with requests.get(url, stream=True, timeout=900, headers={"User-Agent": "tax-cost research (logan-daniels.com)"}) as r:
+            r.raise_for_status()
+            tmp = dest.with_suffix(dest.suffix + ".part")
+            with open(tmp, "wb") as f:
+                for chunk in r.iter_content(1 << 20):
+                    f.write(chunk)
+            tmp.rename(dest)
+    return dest

@@ -47,6 +47,7 @@ def lots() -> gpd.GeoDataFrame:
     p["group"] = p["lu"].map(GROUPS).fillna("other")
     p.loc[(p["tax"] <= 0) & (p["group"] != "exempt"), "group"] = "exempt"  # untaxed land, whatever its use
     p["taxed"] = p["tax"] > 0
+    p["served"] = p["taxed"] & (p["value"] - p["land"] > 0)  # with a building
     p["geometry"] = p.geometry.buffer(0)
     matched = by["tax"][by.index.isin(set(p["gid"]))].sum() / by["tax"].sum() * 100
     return p[p.geometry.area > 0].reset_index(drop=True), matched, float(by["tax"].sum())

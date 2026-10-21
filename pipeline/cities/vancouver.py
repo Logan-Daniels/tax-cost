@@ -29,6 +29,7 @@ def build() -> None:
     p = p[p.geometry.notna() & (p.geometry.area > 0)].reset_index(drop=True)
     p["tax"] = p["levy"] * CITY_TAX / p["levy"].sum()  # the City's share of every notice
     p["taxed"] = p["group"] != "exempt"
+    p["served"] = p["taxed"] & (p["impr"] > 0)  # with a building
     streets = gpd.read_file(VL / "data" / "raw" / "pavement-condition-rating-2023.geojson").to_crs(CRS)
     cost, info = spread(p, streets.geometry, {k: v * 1e6 for k, v in BUDGET.items()})
     k = p["tax"].sum() / cost.sum()

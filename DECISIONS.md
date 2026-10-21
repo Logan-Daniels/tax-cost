@@ -14,3 +14,4 @@
   overlap, as `vancouver-land` does.
 - The multi-city work lives in this repo (`tax-cost`), apart from `vancouver-land`, whose page keeps its Vancouver-only
   sections (parking, the Broadway Subway); Vancouver joins the comparison through the common method.
+- 2026-10-21 (Calgary): police, fire, libraries and the other services for people and buildings are spread over taxed lots with a building (by lot area), not over all taxed land. Spread over all taxed land, Calgary's 27,000 hectares of farm, vacant and undeveloped land inside its limits took a third of those costs and made its detached houses look as if they paid more than their way. Vacant and farm land still take their share of street spending, parks and debt. The same rule now applies to Boston and Vancouver; the Vancouver land page keeps its own method.
