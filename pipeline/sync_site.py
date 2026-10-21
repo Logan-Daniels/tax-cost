@@ -32,6 +32,7 @@ def main() -> None:
         cities.append({k: s[k] for k in ("slug", "name", "country", "centre", "year", "currency", "tax_total", "lot_ha", "cells",
                                           "cells_surplus", "cells_deficit", "surplus_total", "median_net", "cost_to_tax", "left_out")}
                       | {"budget": s["budget"], "classes": classes, "groups": s["groups"]})
+    cities.sort(key=lambda c: c["name"])  # alphabetical, for the page's lists and the city menu
     SRC.mkdir(parents=True, exist_ok=True)
     (SRC / "cities.json").write_text(json.dumps({"classes": CLASSES, "cities": cities}, indent=1, ensure_ascii=False))
     mb = sum(f.stat().st_size for f in PUBLIC.rglob("*") if f.is_file()) / 1e6

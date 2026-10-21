@@ -1,0 +1,142 @@
+"""Washington, DC: every property's 2026 real property tax from the Office of Tax and Revenue's records (the
+Integrated Tax System Public Extract, ITSPE), placed on the Common Ownership Lots (Owner Polygons) by square, suffix
+and lot, with condominium units and other records without a polygon of their own shared over the lots of their square,
+against the District's FY2026 local-funds budget, spread as in DECISIONS.md. The District is a city and a state at
+once; its real property tax is all its own.
+
+    ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.dc
+"""
+from __future__ import annotations
+
+import json
+
+import geopandas as gpd
+import pandas as pd
+import requests
+
+from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+
+SLUG, CRS = "dc", 26985  # NAD83 / Maryland, metres (the District's own projection)
+DIR = RAW / SLUG
+DCGIS = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA"
+OWNER = f"{DCGIS}/Property_and_Land_WebMercator/FeatureServer/40"
+ITSPE = "https://services.arcgis.com/neT9SoYxizqTHZPH/arcgis/rest/services/ITSPE_08172026/FeatureServer/0"
+ROADS = f"{DCGIS}/Transportation_WebMercator/MapServer/162"  # Roadway SubBlock: centrelines, block by block
+FIELDS = "SSL,SQUARE,USECODE,PROPTYPE,CLASSTYPE,ANNUALTAX,ASSESSMENT,NEWLAND,NEWIMPR"
+# FY2026 Local Budget Act (Bill 26-262, as amended 28 July 2025), local funds, $ millions: $12,068.0 million in all
+TOTAL, SCHOOLS = 12_068.0, 3_742.6  # the public education systems title left out
+STREETS = 176.3 + 104.6  # Public Works (collection, street cleaning) and the District Department of Transportation
+EVERY_LOT = 80.6 + 1_321.7 + 42.1 + 11.0  # Parks and Recreation; repayment of loans and interest, pay-as-you-go capital, issuance
+CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "commercial": "commercial", "industrial": "industrial",
+         "vacant": "vacant", "exempt": "public", "other": "other"}
+LABELS = {"houses": "Houses and row houses", "apartments": "Apartment buildings and co-operatives", "condos": "Condominiums",
+          "commercial": "Commercial and offices", "industrial": "Industrial", "vacant": "Vacant land",
+          "exempt": "Exempt (federal, District, institutional)", "other": "Taxable religious, educational, embassy and other"}
+
+
+def arcgis(url: str, fields: str, dest, geometry: bool) -> gpd.GeoDataFrame | pd.DataFrame:
+    if not dest.exists():
+        feats, off = [], 0
+        while True:
+            r = requests.get(url + "/query", timeout=300, params={
+                "where": "1=1", "outFields": fields, "outSR": 4326, "f": "geojson" if geometry else "json",
+                "returnGeometry": str(geometry).lower(), "resultOffset": off, "resultRecordCount": 2000, "orderByFields": "OBJECTID"})
+            r.raise_for_status()
+            got = r.json().get("features", [])
+            feats += got
+            if len(got) < 2000:
+                break
+            off += len(got)
+        dest.write_text(json.dumps({"type": "FeatureCollection", "features": feats} if geometry else [f["attributes"] for f in feats]))
+    return gpd.read_file(dest) if geometry else pd.read_json(dest)
+
+
+RULES = [(("Residential-Condominium", "Condominium-"), "condos"),
+         (("Residential-Multi", "Residential-Apartment", "Residential-Cooperative", "Garage-Multifamily"), "apartments"),
+         (("Residential-",), "houses"),
+         (("Commercial-", "Store-", "Hotel", "Restaurant", "Office-", "Parking"), "commercial"),
+         (("Industrial-",), "industrial"), (("Vacant-",), "vacant")]
+
+
+def group(proptype: str) -> str:
+    p = str(proptype or "")
+    for prefixes, g in RULES:
+        if p.startswith(prefixes):
+            return g
+    return "other"
+
+
+def lots() -> tuple[gpd.GeoDataFrame, dict]:
+    owner = arcgis(OWNER, "SSL,SQUARE,CONDOLOT,UNDERLIES_CONDO", DIR / "owner_polygons.geojson", True).to_crs(CRS)
+    owner["geometry"] = owner.geometry.make_valid().buffer(0)
+    owner = owner[owner.geometry.area > 0].reset_index(drop=True)
+    owner["ssl"] = owner["SSL"].astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
+    t = arcgis(ITSPE, FIELDS, DIR / "itspe.json", False)
+    t["ssl"] = t["SSL"].astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
+    t["tax"] = pd.to_numeric(t["ANNUALTAX"], errors="coerce").fillna(0)
+    t["value"] = pd.to_numeric(t["ASSESSMENT"], errors="coerce").fillna(0)
+    t["land"] = pd.to_numeric(t["NEWLAND"], errors="coerce").fillna(0)
+    t["built"] = pd.to_numeric(t["NEWIMPR"], errors="coerce").fillna(0) > 0
+    t["group"] = t["PROPTYPE"].map(group)
+    direct = t[t["ssl"].isin(set(owner["ssl"]))]
+    rest = t[~t["ssl"].isin(set(owner["ssl"]))]
+    by = direct.groupby("ssl").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"),
+                                   group=("group", "first"))
+    p = owner.merge(by, left_on="ssl", right_index=True, how="left").fillna({"tax": 0.0, "value": 0.0, "land": 0.0, "built": False, "group": "other"})
+    # records without a polygon (condominium units above all) go to their square's condominium lots, or failing that,
+    # to all its lots, by area
+    p["area"] = p.geometry.area
+    condo = p["CONDOLOT"].astype(str).eq("Y") | p["UNDERLIES_CONDO"].astype(str).isin(["Y", "1", "True"])
+    placed = 0.0
+    for sq, recs in rest.groupby("SQUARE"):
+        mine = p.index[(p["SQUARE"] == sq) & condo]
+        if not len(mine):
+            mine = p.index[p["SQUARE"] == sq]
+        if not len(mine):
+            continue
+        w = p.loc[mine, "area"] / p.loc[mine, "area"].sum()
+        for col in ("tax", "value", "land"):
+            p.loc[mine, col] += w * recs[col].sum()
+        p.loc[mine, "built"] |= bool(recs["built"].any())
+        if recs["group"].eq("condos").any():
+            p.loc[mine, "group"] = "condos"
+        placed += recs["tax"].sum()
+    p.loc[p["tax"] <= 0, "group"] = "exempt"
+    p["taxed"] = p["tax"] > 0
+    p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
+    info = {"records": int(len(t)), "direct": int(len(direct)), "by_square_tax": float(placed), "tax_records": float(t["tax"].sum()),
+            "placed_pct": float((direct["tax"].sum() + placed) / t["tax"].sum() * 100), "polygons": int(len(p))}
+    return p.drop(columns=["area"]), info
+
+
+def build() -> None:
+    p, roll = lots()
+    roads = arcgis(ROADS, "*", DIR / "roads.geojson", True).to_crs(CRS)
+    spend = {"streets": STREETS * 1e6, "every_lot": EVERY_LOT * 1e6, "taxed_lot": (TOTAL - SCHOOLS - STREETS - EVERY_LOT) * 1e6}
+    cost, info = spread(p, roads.geometry, spend)
+    k = p["tax"].sum() / cost.sum()
+    p["cost"] = cost * k
+    p["net"] = p["tax"] - p["cost"]
+    p["cls"] = p["group"].map(CLASS).fillna("other")
+    g = grid(p, ["tax", "cost", "net", "value", "land"])
+    meta = {"slug": SLUG, "name": "Washington", "country": "United States", "centre": [38.9072, -77.0369], "year": 2026, "currency": "USD"}
+    write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
+    groups = groups_table(p, LABELS)
+    for r in groups:
+        r["class"] = CLASS.get(r["key"], "other")
+    summary = {**meta, "tax_total": float(p["tax"].sum()), "budget": info, "cost_to_tax": k, "left_out": SCHOOLS * 1e6,
+               "left_out_note": "the public education systems", "roll": roll,
+               "lot_ha": float(p.geometry.area.sum() / 1e4), "cells": int(len(g)), "cells_surplus": int((g.net > 0).sum()),
+               "cells_deficit": int((g.net < 0).sum()), "surplus_total": float(g.net[g.net > 0].sum()), "median_net": float(g.net.median()),
+               "groups": groups}
+    write_json(WEB / SLUG / "summary.json", summary, pretty=True)
+    print(f"DC: {roll['records']:,} tax records, {roll['direct']:,} on their own lot, the rest shared over their square; "
+          f"{roll['placed_pct']:.1f}% of the ${roll['tax_records'] / 1e6:,.0f}M placed; {len(p):,} lots; budget spread ${info['total'] / 1e6:,.0f}M "
+          f"(streets {info['street_km']:,.0f} km, {info['placed_pct']:.1f}% placed); cost to tax {k:.3f}; {len(g):,} squares, {summary['cells_surplus']:,} above zero")
+    for r in groups:
+        print(f"  {r['label']}: tax ${r['tax_ha']:,.0f}/ha, cost ${r['cost_ha']:,.0f}/ha, balance ${r['net_ha']:,.0f}/ha, "
+              f"${r['net'] / 1e6:,.1f}M on {r['lot_ha']:,.0f} ha (ratio {r['ratio'] or 0:.2f})")
+
+
+if __name__ == "__main__":
+    build()
