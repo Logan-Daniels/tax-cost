@@ -106,6 +106,8 @@ def diverging(vals: pd.Series) -> dict:
 
 def scale(vals: pd.Series) -> dict:
     v = vals[vals > 0]
+    if v.empty:  # a measure the city doesn't publish (Montréal's values)
+        return {"breaks": [1.0], "max": 0.0, "height_per_unit": 0.0, "missing": True}
     breaks = sorted({sig(float(np.quantile(v, q)), 2) for q in (0.2, 0.4, 0.6, 0.8, 0.95, 0.99)})
     return {"breaks": breaks, "max": float(v.max()), "height_per_unit": 1500 / float(np.quantile(v, 0.999))}
 
