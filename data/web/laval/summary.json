@@ -1,0 +1,231 @@
+{
+ "slug": "laval",
+ "name": "Laval",
+ "country": "Canada",
+ "centre": [
+  45.6066,
+  -73.7124
+ ],
+ "year": 2026,
+ "currency": "CAD",
+ "tax_total": 735014893.0,
+ "budget": {
+  "street_km": 3031.2639941926695,
+  "street_points": 303300,
+  "placed_pct": 98.297725024728,
+  "per_m": 184.69500250475872,
+  "streets": 559859311.0,
+  "every_lot": 208685696.0,
+  "taxed_lot": 519399141.0,
+  "total": 1287944148.0
+ },
+ "functions_2025": {
+  "admin": 174158973.0,
+  "safety": 265852043.0,
+  "transport": 326354251.0,
+  "hygiene": 233505060.0,
+  "health": 36610088.0,
+  "planning": 42778037.0,
+  "leisure": 165752070.0,
+  "financing": 42933626.0
+ },
+ "cost_to_tax": 0.5706884837680087,
+ "left_out": 0.0,
+ "left_out_note": "nothing: water and the other services are in the municipal budget, and the school tax is provincial",
+ "roll": {
+  "units": 154876,
+  "placed": 154876,
+  "taxable_value": 102460390843.0,
+  "categories": {
+   "residual": {
+    "value": 70943829889.0,
+    "rate": 0.004973,
+    "revenue": 352803666.0
+   },
+   "nonres": {
+    "value": 12160711597.0,
+    "rate": 0.022049,
+    "revenue": 268131530.0
+   },
+   "industrial": {
+    "value": 2014421536.0,
+    "rate": 0.021475,
+    "revenue": 43259702.0
+   },
+   "vacant_nr": {
+    "value": 0.0,
+    "rate": 0.0,
+    "revenue": 0.0
+   },
+   "vacant": {
+    "value": 696261799.0,
+    "rate": 0.019892,
+    "revenue": 13850040.0
+   },
+   "six": {
+    "value": 8594049589.0,
+    "rate": 0.006629,
+    "revenue": 56969955.0
+   }
+  }
+ },
+ "lot_ha": 21445.62266000008,
+ "cells": 22549,
+ "cells_surplus": 5812,
+ "cells_deficit": 16737,
+ "surplus_total": 209216436.98807037,
+ "median_net": -5710.451419376648,
+ "groups": [
+  {
+   "key": "apartments",
+   "label": "Apartment buildings (six or more dwellings)",
+   "lot_ha": 324.37604000000437,
+   "tax": 63318830.40932499,
+   "cost": 23040871.31924131,
+   "net": 40277959.09008367,
+   "tax_ha": 195201.93417899834,
+   "cost_ha": 71031.36014374244,
+   "net_ha": 124170.57403525591,
+   "ratio": 2.748109198303094,
+   "lot_share": 1.512551279777125,
+   "tax_share": 8.614632303691973,
+   "class": "multi"
+  },
+  {
+   "key": "commercial",
+   "label": "Commercial and services",
+   "lot_ha": 1895.3454800000097,
+   "tax": 241468144.46600464,
+   "cost": 134565846.9891664,
+   "net": 106902297.47683823,
+   "tax_ha": 127400.59636304586,
+   "cost_ha": 70998.05729832733,
+   "net_ha": 56402.53906471853,
+   "ratio": 1.794423695675506,
+   "lot_share": 8.837913032644968,
+   "tax_share": 32.85214310154184,
+   "class": "commercial"
+  },
+  {
+   "key": "industrial",
+   "label": "Industrial",
+   "lot_ha": 339.89517000001086,
+   "tax": 40036477.06592398,
+   "cost": 21565248.82810147,
+   "net": 18471228.23782251,
+   "tax_ha": 117790.66194415973,
+   "cost_ha": 63446.76456597127,
+   "net_ha": 54343.897378188456,
+   "ratio": 1.856527480163031,
+   "lot_share": 1.5849163038477592,
+   "tax_share": 5.447029365964696,
+   "class": "industrial"
+  },
+  {
+   "key": "condos",
+   "label": "Condominiums",
+   "lot_ha": 515.1909900002122,
+   "tax": 45360252.94910246,
+   "cost": 22906813.193578485,
+   "net": 22453439.755523972,
+   "tax_ha": 88045.50900450294,
+   "cost_ha": 44462.75971085801,
+   "net_ha": 43582.74929364491,
+   "ratio": 1.9802079217993709,
+   "lot_share": 2.4023130415380076,
+   "tax_share": 6.171337939012681,
+   "class": "multi"
+  },
+  {
+   "key": "plexes",
+   "label": "Plexes (three to five dwellings)",
+   "lot_ha": 336.34884999996217,
+   "tax": 23607361.729690637,
+   "cost": 20021459.870071,
+   "net": 3585901.859619635,
+   "tax_ha": 70187.13377403637,
+   "cost_ha": 59525.87579851471,
+   "net_ha": 10661.25797552166,
+   "ratio": 1.1791029167148799,
+   "lot_share": 1.5683799688750135,
+   "tax_share": 3.211820869824285,
+   "class": "multi"
+  },
+  {
+   "key": "houses",
+   "label": "Houses and duplexes (one or two dwellings)",
+   "lot_ha": 5361.379409999888,
+   "tax": 281730554.4231067,
+   "cost": 272333994.5004611,
+   "net": 9396559.922645582,
+   "tax_ha": 52548.14719839284,
+   "cost_ha": 50795.50870667943,
+   "net_ha": 1752.6384917134187,
+   "ratio": 1.0345038082369467,
+   "lot_share": 24.9998775740833,
+   "tax_share": 38.32991101353189,
+   "class": "houses"
+  },
+  {
+   "key": "vacant",
+   "label": "Vacant land",
+   "lot_ha": 2179.0554599999773,
+   "tax": 18346442.74159657,
+   "cost": 20734542.751389094,
+   "net": -2388100.0097925276,
+   "tax_ha": 8419.447360737096,
+   "cost_ha": 9515.380921690405,
+   "net_ha": -1095.9335609533098,
+   "ratio": 0.884825045894367,
+   "lot_share": 10.160840254194646,
+   "tax_share": 2.4960640820099096,
+   "class": "vacant"
+  },
+  {
+   "key": "farm",
+   "label": "Farm land",
+   "lot_ha": 3004.9783799999914,
+   "tax": 5383803.813989223,
+   "cost": 21869039.53564155,
+   "net": -16485235.721652327,
+   "tax_ha": 1791.6281361030087,
+   "cost_ha": 7277.602954215469,
+   "net_ha": -5485.97481811246,
+   "ratio": 0.24618382555003615,
+   "lot_share": 14.012082687647082,
+   "tax_share": 0.7324754729819091,
+   "class": "other"
+  },
+  {
+   "key": "other",
+   "label": "Transport, utilities, recreation and other",
+   "lot_ha": 487.9522999999987,
+   "tax": 15763025.401260799,
+   "cost": 23033675.097827036,
+   "net": -7270649.696566238,
+   "tax_ha": 32304.43918649598,
+   "cost_ha": 47204.76796159604,
+   "net_ha": -14900.328775100063,
+   "ratio": 0.684346954374982,
+   "lot_share": 2.2753002220360656,
+   "tax_share": 2.1445858514408087,
+   "class": "other"
+  },
+  {
+   "key": "exempt",
+   "label": "Exempt (public, institutional, parks)",
+   "lot_ha": 7001.10058000003,
+   "tax": 0.0,
+   "cost": 174943400.91452244,
+   "net": -174943400.91452244,
+   "tax_ha": 0.0,
+   "cost_ha": 24987.985662465897,
+   "net_ha": -24987.985662465897,
+   "ratio": 0.0,
+   "lot_share": 32.64582563535603,
+   "tax_share": 0.0,
+   "class": "public"
+  }
+ ],
+ "points": true
+}
