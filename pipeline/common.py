@@ -1,0 +1,126 @@
+"""Shared steps for every city: costs along streets and by lot area, the balance in tax terms, the hectare grid and
+the web outputs. Each city's builder supplies its lots (tax, values, group, taxed or not), its streets and its budget
+split into the four ways of spreading it (see DECISIONS.md)."""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import shapely
+from pyproj import Transformer
+from shapely.geometry import mapping
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW, WEB = ROOT / "data" / "raw", ROOT / "data" / "web"
+CELL, STEP, REACH = 100, 10, 60  # 100 m squares; street points every 10 m, to the nearest lot within 60 m
+WAYS = ("streets", "every_lot", "taxed_lot")  # how each budget line is spread; anything else is left out
+
+
+def sig(x: float, n: int = 2) -> float:
+    if x == 0 or not math.isfinite(x):
+        return 0.0
+    return round(x, -int(math.floor(math.log10(abs(x)))) + (n - 1))
+
+
+def write_json(path: Path, obj, pretty: bool = False) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=1 if pretty else None, separators=None if pretty else (",", ":"), ensure_ascii=False))
+
+
+def points(lines: gpd.GeoSeries) -> gpd.GeoSeries:
+    """Points every STEP metres along each line (at least one per line)."""
+    out = []
+    for geom in lines:
+        if geom is None or geom.is_empty:
+            continue
+        for part in getattr(geom, "geoms", [geom]):
+            if part.geom_type not in ("LineString", "LinearRing") or part.length == 0:
+                continue
+            n = max(1, int(round(part.length / STEP)))
+            out.extend(shapely.line_interpolate_point(part, (np.arange(n) + 0.5) / n, normalized=True))
+    return gpd.GeoSeries(out, crs=lines.crs)
+
+
+def spread(lots: gpd.GeoDataFrame, streets: gpd.GeoSeries, budget: dict[str, float]) -> tuple[pd.Series, dict]:
+    """Each lot's share of the budget: street spending by the street beside it, the every-lot services by lot area,
+    the taxed-lot services by taxed lot area. The street points that find no lot are spread like everything else, so
+    the shares add up to the whole budget."""
+    area = lots.geometry.area
+    cost = pd.Series(0.0, index=lots.index)
+    pts = points(streets)
+    hit = gpd.sjoin_nearest(gpd.GeoDataFrame(geometry=pts), lots[["geometry"]], how="inner", max_distance=REACH)
+    hit = hit[~hit.index.duplicated()]
+    share = hit.groupby("index_right").size() / len(pts)
+    cost += cost.index.map(share).fillna(0).values * budget["streets"]
+    cost += area / area.sum() * budget["every_lot"]
+    taxed = area * lots["taxed"]
+    cost += taxed / taxed.sum() * budget["taxed_lot"]
+    total = sum(budget[w] for w in WAYS)
+    cost *= total / cost.sum()
+    km = float(streets.length.sum() / 1000)
+    return cost, {"street_km": km, "street_points": len(pts), "placed_pct": len(hit) / len(pts) * 100,
+                  "per_m": budget["streets"] / (km * 1000), **{w: budget[w] for w in WAYS}, "total": total}
+
+
+def grid(lots: gpd.GeoDataFrame, cols: list[str]) -> pd.DataFrame:
+    """Every lot's columns shared over 100 m squares by area of overlap; one row per square with any lot in it."""
+    xmin, ymin, xmax, ymax = lots.total_bounds
+    x0, y0 = np.floor(xmin / CELL) * CELL, np.floor(ymin / CELL) * CELL
+    nx, ny = int(np.ceil((xmax - x0) / CELL)), int(np.ceil((ymax - y0) / CELL))
+    ii, jj = [a.ravel() for a in np.meshgrid(np.arange(nx), np.arange(ny), indexing="ij")]
+    cells = shapely.box(x0 + ii * CELL, y0 + jj * CELL, x0 + (ii + 1) * CELL, y0 + (jj + 1) * CELL)
+    geoms = np.asarray(lots.geometry.values)
+    pi, ci = shapely.STRtree(cells).query(geoms, predicate="intersects")
+    a = shapely.area(shapely.intersection(geoms[pi], cells[ci]))
+    ok = a > 0
+    pi, ci, a = pi[ok], ci[ok], a[ok]
+    f = a / shapely.area(geoms[pi])
+    d = pd.DataFrame({"cell": ci, "lot_area": a, **{c: lots[c].values[pi] * f for c in cols}})
+    g = d.groupby("cell").sum()
+    g["x0"], g["y0"] = x0 + ii[g.index] * CELL, y0 + jj[g.index] * CELL
+    return g
+
+
+def diverging(vals: pd.Series) -> dict:
+    v = vals[vals != 0].abs()
+    side = lambda x: sorted({sig(float(np.quantile(x, q)), 2) for q in (0.5, 0.8, 0.95)}) if len(x) else [0]  # noqa: E731
+    lo, hi = side(-vals[vals < 0]), side(vals[vals > 0])
+    return {"breaks": [-x for x in reversed(lo)] + [0] + hi, "max": float(vals.max()), "min": float(vals.min()),
+            "height_per_unit": 1500 / float(np.quantile(v, 0.999)), "diverging": True}
+
+
+def scale(vals: pd.Series) -> dict:
+    v = vals[vals > 0]
+    breaks = sorted({sig(float(np.quantile(v, q)), 2) for q in (0.2, 0.4, 0.6, 0.8, 0.95, 0.99)})
+    return {"breaks": breaks, "max": float(v.max()), "height_per_unit": 1500 / float(np.quantile(v, 0.999))}
+
+
+def write_grid(g: pd.DataFrame, crs, path: Path, meta: dict) -> None:
+    """The squares as GeoJSON polygons in WGS84, with t (tax), c (cost), n (balance), v (value), l (land value),
+    rounded to the nearest $100 (values to the nearest $1,000)."""
+    to = Transformer.from_crs(crs, 4326, always_xy=True)
+    feats = []
+    for i, r in g.iterrows():
+        xs = [r.x0, r.x0 + CELL, r.x0 + CELL, r.x0, r.x0]
+        ys = [r.y0, r.y0, r.y0 + CELL, r.y0 + CELL, r.y0]
+        lon, lat = to.transform(xs, ys)
+        feats.append({"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[round(a, 5), round(b, 5)] for a, b in zip(lon, lat)]]},
+                      "properties": {"t": int(round(r.tax, -2)), "c": int(round(r.cost, -2)), "n": int(round(r.net, -2)),
+                                     "v": int(round(r.value / 1000)), "l": int(round(r.land / 1000)), "p": int(round(r.lot_area / 100))}})
+    meta = {**meta, "measures": {"n": diverging(g.net), "t": scale(g.tax), "c": scale(g.cost), "v": {**scale(g.value / 1000), "mult": 1000}}}
+    write_json(path, {"type": "FeatureCollection", "meta": meta, "features": feats})
+
+
+def groups_table(lots: gpd.GeoDataFrame, labels: dict[str, str]) -> list[dict]:
+    """Tax, cost and balance per hectare of lot, by group, largest surplus first."""
+    lots = lots.assign(ha=lots.geometry.area / 1e4)
+    by = lots.groupby("group").agg(ha=("ha", "sum"), tax=("tax", "sum"), cost=("cost", "sum"), net=("net", "sum"), value=("value", "sum"))
+    rows = [{"key": k, "label": labels.get(k, k), "lot_ha": float(r.ha), "tax": float(r.tax), "cost": float(r.cost), "net": float(r.net),
+             "tax_ha": float(r.tax / r.ha), "cost_ha": float(r.cost / r.ha), "net_ha": float(r.net / r.ha),
+             "ratio": float(r.tax / r.cost) if r.cost else None, "lot_share": float(r.ha / by.ha.sum() * 100),
+             "tax_share": float(r.tax / by.tax.sum() * 100) if by.tax.sum() else 0.0} for k, r in by.iterrows()]
+    return sorted(rows, key=lambda x: -x["net_ha"])

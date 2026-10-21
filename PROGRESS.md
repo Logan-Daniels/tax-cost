@@ -17,8 +17,12 @@ multi-city version; Vancouver stays as the detailed case study and joins the com
 
 | City | Parcels with tax | Budget by service | Streets | Status |
 |---|---|---|---|---|
-| Boston | FY2026 assessment: 184,552 records with `GROSS_TAX` ($3,588 million) and land and total values; 99.98% join to the 2025 parcels on `GIS_ID`/`MAP_PAR_ID` | FY27 adopted operating budget, open data, by cabinet, department and program ($4.94 billion) | to find (street segments) | pilot, data downloaded |
+| Boston | FY2026 assessment: 184,552 records with `GROSS_TAX` ($3,588 million) and land and total values; 99.98% join to the 2025 parcels on `GIS_ID`/`MAP_PAR_ID` | FY27 adopted operating budget, open data, by cabinet, department and program ($4.94 billion) | Boston Street Segments (SAM), 19,440 segments | pilot built (not yet on the site) |
 | Calgary | Current Year Property Assessments (Parcel), with polygons, assessed value split residential and non-residential, assessment class; tax = value × the year's municipal rates | budget documents | open | next |
 
 ## Done
+- 2026-10-21, run 2: Boston's pipeline (`pipeline/common.py`, `pipeline/cities/boston.py`) runs end to end; outputs in `data/web/boston/` (`grid.geojson`, 14,665 squares, 3.6 MB; `summary.json`). Not on the site yet.
+  - 98,510 lots (2025 parcels dissolved by `MAP_PAR_ID`, made valid), FY2026 tax $3,582 million (99.82% of the roll matched). Budget: FY26 appropriation from the open operating budget ($4,913 million; the file's last row is a grand total, dropped), less schools (Education Cabinet and charter school tuition, $1,959 million): streets cabinet $252 million along 1,719 km of streets (state limited-access highways and ramps, CFCC A1 and A6, left out; 99.8% of points within 60 m of a lot), parks and debt service $347 million over all lots, the other $2,355 million over taxed lots. Costs scaled to the tax total (× 1.212).
+  - Balance per hectare of lot: condominiums +$1.06 million (+$753 million in all), commercial +$576,000 (+$640 million), mixed +$429,000; apartment buildings −$98,000; one- to three-family houses −$240,000 (−$647 million); vacant land −$427,000; exempt land −$73,000 (−$565 million on 7,700 ha, the airport, parks and campuses). 1,743 of 14,665 squares above zero.
+  - To think about before more cities: spreading police, fire and the rest by lot area charges vacant and industrial land as much per hectare as housing; Vancouver does the same, so any change should go to both.
 - 2026-10-21: repo set up; Boston's assessment, parcels and budget downloaded and checked (above).
