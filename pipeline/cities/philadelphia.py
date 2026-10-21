@@ -1,0 +1,113 @@
+"""Philadelphia: every property's FY2026 City real estate tax (taxable value × the City's 0.6159% share of the 1.3998%
+rate; the rest goes to the School District) from the Office of Property Assessment's file, placed in the Water
+Department's parcels (PWD parcels) by its point, against the City's FY2026 General Fund, spread as in DECISIONS.md.
+
+    ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.philadelphia
+"""
+from __future__ import annotations
+
+import glob
+import json
+
+import geopandas as gpd
+import pandas as pd
+import requests
+
+from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+
+SLUG, CRS = "philadelphia", 32618  # WGS 84 / UTM zone 18N
+DIR = RAW / SLUG
+CITY_RATE = 0.006159  # the City's share of the 1.3998% real estate tax (the School District's is 0.7839%)
+STREETS_LAYER = "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Street_Centerline/FeatureServer/0"
+# FY2026 adopted General Fund obligations, $ millions (Budget in Brief): $6,842.6 million in all, less the City's
+# contribution to the School District; sanitation (collection and disposal) and the Streets Department along the
+# streets; Parks & Recreation and the Sinking Fund (debt) over all lots; the rest over taxed lots with buildings
+TOTAL, SCHOOLS = 6842.559, 284.053
+STREETS = 116.776 + 63.238 + 35.485
+EVERY_LOT = 87.316 + 404.772
+GROUPS = {"SINGLE FAMILY": "houses", "MULTI FAMILY": "houses", "GARAGE - RESIDENTIAL": "houses", "APARTMENTS  > 4 UNITS": "apartments",
+          "MIXED USE": "mixed", "COMMERCIAL": "commercial", "OFFICES": "commercial", "HOTEL": "commercial", "RETAIL": "commercial",
+          "GARAGE - COMMERCIAL": "commercial", "INDUSTRIAL": "industrial", "VACANT LAND": "vacant", "VACANT LAND - RESIDENTIAL": "vacant",
+          "VACANT LAND - NON-RESIDENTIAL": "vacant"}
+CLASS = {"houses": "houses", "apartments": "multi", "mixed": "commercial", "commercial": "commercial", "industrial": "industrial",
+         "vacant": "vacant", "exempt": "public", "other": "other"}
+LABELS = {"houses": "Houses (single family and two to four units)", "apartments": "Apartment buildings (more than four units)",
+          "mixed": "Mixed use", "commercial": "Commercial, offices and hotels", "industrial": "Industrial", "vacant": "Vacant land",
+          "exempt": "Exempt (public, institutional, nonprofit)", "other": "Other"}
+
+
+def arcgis(url: str, dest) -> gpd.GeoDataFrame:
+    if not dest.exists():
+        feats, off = [], 0
+        while True:
+            r = requests.get(url + "/query", timeout=300, params={"where": "1=1", "outFields": "*", "outSR": 4326, "f": "geojson",
+                                                                  "resultOffset": off, "resultRecordCount": 2000, "orderByFields": "objectid"})
+            r.raise_for_status()
+            got = r.json().get("features", [])
+            feats += got
+            if len(got) < 2000:
+                break
+            off += len(got)
+        dest.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+    return gpd.read_file(dest)
+
+
+def lots() -> tuple[gpd.GeoDataFrame, dict]:
+    o = pd.read_csv(DIR / "opa.csv", low_memory=False)
+    for c in ("market_value", "taxable_land", "taxable_building", "exempt_land", "exempt_building"):
+        o[c] = pd.to_numeric(o[c], errors="coerce").fillna(0)
+    o["tax"] = (o["taxable_land"] + o["taxable_building"]) * CITY_RATE
+    o["value"], o["land"] = o["market_value"], o["taxable_land"] + o["exempt_land"]
+    o["built"] = pd.to_numeric(o["year_built"], errors="coerce").fillna(0) > 0
+    pts = gpd.GeoDataFrame(o, geometry=gpd.points_from_xy(o["lon"], o["lat"]), crs=4326).dropna(subset=["lon", "lat"]).to_crs(CRS)
+    parcels = pd.concat([gpd.read_file(f) for f in sorted(glob.glob(str(DIR / "pwd_*.geojson")))], ignore_index=True).to_crs(CRS)
+    parcels["geometry"] = parcels.geometry.make_valid().buffer(0)
+    parcels = parcels[parcels.geometry.area > 0].reset_index(drop=True)
+    hit = gpd.sjoin(pts, parcels[["geometry"]], how="inner", predicate="within")
+    hit = hit[~hit.index.duplicated()]
+    top = hit.sort_values("market_value", ascending=False).drop_duplicates("index_right").set_index("index_right")["cat"]
+    by = hit.groupby("index_right").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"))
+    p = parcels.loc[by.index, ["geometry"]].join(by)
+    p["group"] = top.reindex(p.index).map(GROUPS).fillna("other")
+    p.loc[p["tax"] <= 0, "group"] = "exempt"
+    # parcels with no OPA record (rights of way, some public land) count as exempt land
+    rest = parcels.drop(index=by.index).assign(tax=0.0, value=0.0, land=0.0, built=False, group="exempt")
+    p = gpd.GeoDataFrame(pd.concat([p, rest]), geometry="geometry", crs=CRS).reset_index(drop=True)
+    p["taxed"] = p["tax"] > 0
+    p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
+    info = {"opa_records": int(len(o)), "placed": int(len(hit)), "placed_tax_pct": float(hit["tax"].sum() / o["tax"].sum() * 100),
+            "parcels": int(len(parcels)), "opa_tax": float(o["tax"].sum())}
+    return p, info
+
+
+def build() -> None:
+    p, roll = lots()
+    streets = arcgis(STREETS_LAYER, DIR / "street_centerline.geojson").to_crs(CRS)
+    spend = {"streets": STREETS * 1e6, "every_lot": EVERY_LOT * 1e6, "taxed_lot": (TOTAL - SCHOOLS - STREETS - EVERY_LOT) * 1e6}
+    cost, info = spread(p, streets.geometry, spend)
+    k = p["tax"].sum() / cost.sum()
+    p["cost"] = cost * k
+    p["net"] = p["tax"] - p["cost"]
+    p["cls"] = p["group"].map(CLASS).fillna("other")
+    g = grid(p, ["tax", "cost", "net", "value", "land"])
+    meta = {"slug": SLUG, "name": "Philadelphia", "country": "United States", "centre": [39.9526, -75.1652], "year": 2026, "currency": "USD"}
+    write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
+    groups = groups_table(p, LABELS)
+    for r in groups:
+        r["class"] = CLASS.get(r["key"], "other")
+    summary = {**meta, "tax_total": float(p["tax"].sum()), "budget": info, "cost_to_tax": k, "left_out": SCHOOLS * 1e6,
+               "left_out_note": "the City's contribution to the School District", "roll": roll,
+               "lot_ha": float(p.geometry.area.sum() / 1e4), "cells": int(len(g)), "cells_surplus": int((g.net > 0).sum()),
+               "cells_deficit": int((g.net < 0).sum()), "surplus_total": float(g.net[g.net > 0].sum()), "median_net": float(g.net.median()),
+               "groups": groups}
+    write_json(WEB / SLUG / "summary.json", summary, pretty=True)
+    print(f"Philadelphia: {roll['opa_records']:,} OPA records, {roll['placed']:,} placed in parcels ({roll['placed_tax_pct']:.1f}% of the "
+          f"${roll['opa_tax'] / 1e6:,.0f}M City tax); {len(p):,} parcels; budget spread ${info['total'] / 1e6:,.0f}M (streets "
+          f"{info['street_km']:,.0f} km, {info['placed_pct']:.1f}% placed); cost to tax {k:.3f}; {len(g):,} squares, {summary['cells_surplus']:,} above zero")
+    for r in groups:
+        print(f"  {r['label']}: tax ${r['tax_ha']:,.0f}/ha, cost ${r['cost_ha']:,.0f}/ha, balance ${r['net_ha']:,.0f}/ha, "
+              f"${r['net'] / 1e6:,.1f}M on {r['lot_ha']:,.0f} ha (ratio {r['ratio'] or 0:.2f})")
+
+
+if __name__ == "__main__":
+    build()
