@@ -35,6 +35,7 @@ def build() -> None:
     k = p["tax"].sum() / cost.sum()
     p["cost"], p["value"] = cost * k, p["value"]
     p["net"] = p["tax"] - p["cost"]
+    p["cls"] = p["group"].map(CLASS).fillna("other")
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Vancouver", "country": "Canada", "centre": [49.2577, -123.1207], "year": 2026, "currency": "CAD"}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

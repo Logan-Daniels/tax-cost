@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW, WEB = ROOT / "data" / "raw", ROOT / "data" / "web"
 CELL, STEP, REACH = 100, 10, 60  # 100 m squares; street points every 10 m, to the nearest lot within 60 m
 WAYS = ("streets", "every_lot", "taxed_lot")  # how each budget line is spread; anything else is left out
+# land use classes shared by every city, for the map's colours; one letter each in the grid
+CODES = {"houses": "h", "multi": "m", "commercial": "c", "industrial": "i", "public": "p", "vacant": "v", "other": "o"}
 
 
 def sig(x: float, n: int = 2) -> float:
@@ -82,6 +84,15 @@ def grid(lots: gpd.GeoDataFrame, cols: list[str]) -> pd.DataFrame:
     d = pd.DataFrame({"cell": ci, "lot_area": a, **{c: lots[c].values[pi] * f for c in cols}})
     g = d.groupby("cell").sum()
     g["x0"], g["y0"] = x0 + ii[g.index] * CELL, y0 + jj[g.index] * CELL
+    if "cls" in lots:  # each square's land use: the classes' shares of its lot area, the largest first
+        d["cls"] = lots["cls"].fillna("other").map(CODES).fillna("o").values[pi]
+        share = d.groupby(["cell", "cls"])["lot_area"].sum().unstack(fill_value=0)
+        share = share.div(share.sum(axis=1), axis=0)
+        g["u"] = share.idxmax(axis=1).reindex(g.index)
+        taxes = d.groupby(["cell", "cls"])["tax"].sum().unstack(fill_value=0) if "tax" in d else None
+        g["ut"] = taxes.idxmax(axis=1).reindex(g.index).where(taxes.sum(axis=1).reindex(g.index) > 0, g["u"]) if taxes is not None else g["u"]
+        g["mix"] = [",".join(f"{k}{round(v * 100)}" for k, v in row.sort_values(ascending=False).items() if v >= 0.05)
+                    for _, row in share.reindex(g.index).iterrows()]
     return g
 
 
@@ -110,7 +121,8 @@ def write_grid(g: pd.DataFrame, crs, path: Path, meta: dict) -> None:
         lon, lat = to.transform(xs, ys)
         feats.append({"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[round(a, 4), round(b, 4)] for a, b in zip(lon, lat)]]},  # about 10 m
                       "properties": {"t": int(round(r.tax, -2)), "c": int(round(r.cost, -2)), "n": int(round(r.net, -2)),
-                                     "v": int(round(r.value / 1000)), "l": int(round(r.land / 1000)), "p": int(round(r.lot_area / 100))}})
+                                     "v": int(round(r.value / 1000)), "l": int(round(r.land / 1000)), "p": int(round(r.lot_area / 100)),
+                                     **({"u": r.u, "ut": r.ut, "m": r.mix} if "u" in g else {})}})
     meta = {**meta, "measures": {"n": diverging(g.net), "t": scale(g.tax), "c": scale(g.cost), "v": {**scale(g.value / 1000), "mult": 1000}}}
     write_json(path, {"type": "FeatureCollection", "meta": meta, "features": feats})
 

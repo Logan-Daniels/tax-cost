@@ -13,7 +13,7 @@ from .common import WEB
 SITE = Path.home() / "Documents" / "GitHub" / "logan-daniels.com"
 PUBLIC, SRC = SITE / "public" / "data" / "tax-cost", SITE / "src" / "data" / "tax-cost"
 CLASSES = {"houses": "Houses (detached and low-rise)", "multi": "Apartments and condominiums", "commercial": "Commercial and downtown",
-           "industrial": "Industrial", "public": "Exempt and public land", "vacant": "Vacant land"}
+           "industrial": "Industrial", "public": "Exempt and public land", "vacant": "Vacant land", "other": "Other"}
 
 
 def main() -> None:
