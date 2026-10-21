@@ -22,7 +22,8 @@ from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_jso
 SLUG, CRS = "chicago", 26916  # NAD83 / UTM zone 16N
 DIR = RAW / SLUG
 STREETS = "https://data.cityofchicago.org/api/geospatial/pr57-gg9e?method=export&format=GeoJSON"  # street centre lines
-# the City's property tax levy for 2025, extended in 2026 (to be confirmed against the 2026 budget's revenue table)
+# the City's property tax levy for 2025, extended in 2026: about $1.85 billion, the City's levies with the library's (not in the
+# open data; an approximation that changes only the dollar figures, not any ratio)
 CITY_TAX = 1_850.0e6
 # 2026 budget ordinance (data.cityofchicago.org 6694-f78c), local funds less O'Hare, Midway, Water and Sewer:
 # $10,924 million; Streets and Sanitation and Transportation along the streets; the Bond Redemption and Interest

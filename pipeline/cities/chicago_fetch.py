@@ -66,7 +66,42 @@ def outlines() -> None:
             break
 
 
+def outlines_parallel(workers: int = 5) -> None:
+    """The outlines in pages of 2,000 by offset, several pages at once (each page takes the server a few seconds)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    out = DIR / "parcels"
+    out.mkdir(parents=True, exist_ok=True)
+    r = requests.get(LAYER, timeout=120, params={"where": "City='CHICAGO'", "returnCountOnly": "true", "f": "json"})
+    total = r.json()["count"]
+    offsets = list(range(0, total, 2000))
+
+    def get(off):
+        for attempt in range(8):
+            try:
+                r = requests.get(LAYER, timeout=240, params={"where": "City='CHICAGO'", "outFields": "Pin10", "outSR": 4326, "f": "geojson",
+                                                              "orderByFields": "OBJECTID", "resultOffset": off, "resultRecordCount": 2000})
+                r.raise_for_status()
+                got = r.json().get("features")
+                if got is None:
+                    raise ValueError("no features")
+                return got
+            except Exception:
+                time.sleep(4 * (attempt + 1))
+        raise SystemExit(f"failed at offset {off}")
+
+    batch = 25  # pages per Parquet file, 50,000 outlines
+    for b in range(0, len(offsets), batch):
+        dest = out / f"part_{b // batch:03d}.parquet"
+        if dest.exists():
+            continue
+        with ThreadPoolExecutor(workers) as ex:
+            feats = [f for got in ex.map(get, offsets[b:b + batch]) for f in got]
+        gpd.GeoDataFrame.from_features(feats, crs=4326).to_parquet(dest)
+        print(f"  {dest.name}: {len(feats):,} outlines", flush=True)
+
+
 if __name__ == "__main__":
     DIR.mkdir(parents=True, exist_ok=True)
     tables()
-    outlines()
+    outlines_parallel()
