@@ -22,9 +22,11 @@ from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_jso
 SLUG, CRS = "chicago", 26916  # NAD83 / UTM zone 16N
 DIR = RAW / SLUG
 STREETS = "https://data.cityofchicago.org/api/geospatial/pr57-gg9e?method=export&format=GeoJSON"  # street centre lines
-# the City's property tax levy for 2025, extended in 2026: about $1.85 billion, the City's levies with the library's (not in the
-# open data; an approximation that changes only the dollar figures, not any ratio)
-CITY_TAX = 1_850.0e6
+# the City's property tax for tax year 2025 (billed in 2026), from the Cook County Clerk's Abstract of Valuations, Levies, Tax
+# Rates and Tax Extensions (the agency extension by class report): the City of Chicago's corporate extension, $1,675,865,107,
+# and its library fund's, $130,792,507, together $1,806.7 million; it splits them residential 65.8%, commercial 31.2%,
+# industrial 2.8% (apartment buildings of seven units or more are commercial there)
+CITY_TAX = 1_806.66e6
 # 2026 budget ordinance (data.cityofchicago.org 6694-f78c), local funds less O'Hare, Midway, Water and Sewer:
 # $10,924 million; Streets and Sanitation and Transportation along the streets; the Bond Redemption and Interest
 # Series Fund over all lots (the Park District, the schools, transit and the water reclamation district levy their own

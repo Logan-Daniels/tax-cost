@@ -20,9 +20,13 @@ SLUG, CRS = "seattle", 32610  # WGS 84 / UTM zone 10N
 DIR = RAW / SLUG
 LAYER = "https://services.arcgis.com/Ej0PsM5Aw677QF1W/arcgis/rest/services/PARCEL_ADDRESS_PUB_AREA_3069/FeatureServer/0/query"
 FIELDS = "PIN,MAJOR,MINOR,PROPTYPE,PREUSE_CODE,PREUSE_DESC,KCA_ZONING,LOTSQFT,APPRLNDVAL,APPR_IMPR,TAX_LNDVAL,TAX_IMPR"
-# the City's 2026 property tax levies (the regular levy and the voter-approved housing, transportation, families and
-# education and library levies): about $850 million, an approximation (it moves the dollar figures, not the ratios)
-CITY_TAX = 850.0e6
+# the City's 2026 property tax: the General Fund levy, $323.2 million (2026 budget's revenue forecast), and the
+# voter-approved levies: transportation $190.6 million (SDOT's 2026 delivery plan), families, education, preschool and
+# promise about $204.5 million (the first year of at most $1,258.3 million over 2026-2031, rising 1% a year), housing
+# about $138.6 million ($970 million over seven years), library about $31.3 million ($219.1 million over seven) and
+# election vouchers about $4.5 million; the voted bond levies are left out. About $892.7 million, partly estimated
+# (it moves the dollar figures, not the ratios)
+CITY_TAX = 892.7e6
 # 2026 adopted operating budget (data.seattle.gov 8u2j-imqx), $7,308 million, less City Light and Seattle Public
 # Utilities (paid by rates) and the internal service departments (Human Resources, Finance and Administrative
 # Services, IT), whose costs are already in the other departments' budgets: SDOT along the streets; Parks and
