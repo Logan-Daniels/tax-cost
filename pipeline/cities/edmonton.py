@@ -10,8 +10,8 @@ buildings of four or more units), Non-Residential (commercial and industrial tog
 Farmland. Spending, as for Calgary: Parks and Roads Services' road programs and Neighbourhood Renewal along the
 streets; parks and urban forestry, sport and recreation, river valley parks and capital project financing (debt charges
 and the transfer to capital) over all lots; everything else, transit included, over taxed lots with buildings.
-Utilities and enterprises are left out. The tax is scaled to the 2026 budget's taxation revenues, $2,469.9 million. Parks
-outside the assessment parcels (the City's park outlines) are added as untaxed land. Streets: the City's Road Network,
+Utilities and enterprises are left out. The tax is scaled to the 2026 budget's taxation revenues, $2,469.9 million. Parcel squares
+are clipped back from the City's park and river outlines, and the parks are added as untaxed land. Streets: the City's Road Network,
 railways and provincial roads left out.
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.edmonton
@@ -34,6 +34,7 @@ PARCELS = "https://data.edmonton.ca/api/views/dm3i-bp8w/rows.csv?accessType=DOWN
 ROADS = "https://data.edmonton.ca/api/geospatial/9j8t-zm52?method=export&format=GeoJSON"
 BUDGET = "https://data.edmonton.ca/resource/da9s-v9j8.json"
 PARKS = "https://data.edmonton.ca/api/geospatial/gdd9-eqv9?method=export&format=GeoJSON"
+WATER = "https://data.edmonton.ca/api/geospatial/ndtw-vdfy?method=export&format=GeoJSON"  # Hydrographic Features (Rivers and Lakes)
 CITY_TAX = 2_469.9e6  # the 2026 budget's taxation revenues (open data, Approved Operating Budget - Revenues): the roll times the rates comes ~10% higher
 RATE = {"Residential": 0.0077419, "Other Residential": 0.0082064, "Mature Area Derelict Residential": 0.0252216,
         "Non Residential": 0.0252216, "Farmland": 0.0077419}  # Bylaw 21442, 2026 municipal rates
@@ -105,13 +106,28 @@ def lots() -> gpd.GeoDataFrame:
     side = np.sqrt(p["area"].clip(lower=50, upper=400 * 400))  # each parcel as a square of its area, 50 m² to 16 ha
     p["geometry"] = [pt.buffer(s / 2, cap_style="square") for pt, s in zip(p.geometry, side)]
     p = gpd.GeoDataFrame(p, geometry="geometry", crs=CRS)
-    # parks aren't assessment parcels: the City's park outlines, where no parcel covers them, are untaxed lots too
-    parks = get(PARKS, "parks.geojson").to_crs(CRS)
-    open_land = parks.geometry.make_valid().union_all().difference(p.geometry.union_all())
+    # the squares only approximate the parcels, so the City's surveyed outlines win where they meet: squares are clipped
+    # back from the parks and the river (a square lying wholly inside a park is a real parcel there and stays whole);
+    # the parks, less the water, are then untaxed lots, and the river is left a gap like the other cities' rivers
+    import shapely
+    parks = get(PARKS, "parks.geojson").to_crs(CRS).geometry.make_valid()
+    water = get(WATER, "water.geojson").to_crs(CRS).geometry.make_valid()
+    keep = gpd.GeoDataFrame(geometry=pd.concat([parks, water], ignore_index=True), crs=CRS)
+    tree = shapely.STRtree(keep.geometry.values)
+    sq, kp = tree.query(p.geometry.values, predicate="intersects")
+    clipped = 0
+    for i_sq in np.unique(sq):
+        g0 = p.geometry.iat[i_sq]
+        g1 = g0.difference(shapely.union_all(keep.geometry.values[kp[sq == i_sq]]))
+        if g1.area > 0.05 * g0.area:
+            p.loc[p.index[i_sq], "geometry"] = g1
+            clipped += 1
+    park_land = shapely.union_all(parks.values).difference(shapely.union_all(water.values))
+    open_land = park_land.difference(p.geometry.union_all())
     extra = gpd.GeoDataFrame(geometry=gpd.GeoSeries([open_land], crs=CRS).explode(index_parts=False), crs=CRS)
     extra = extra[extra.geometry.area > 500].reset_index(drop=True)
     extra = extra.assign(id=[f"park{i}" for i in range(len(extra))], area=extra.geometry.area, value=0.0, tax=0.0, group="exempt")
-    print(f"  parks: {extra.geometry.area.sum() / 1e4:,.0f} ha outside the assessment parcels added as untaxed land")
+    print(f"  {clipped:,} parcel squares clipped back from parks and water; {extra.geometry.area.sum() / 1e4:,.0f} ha of parks added as untaxed land")
     p = gpd.GeoDataFrame(pd.concat([p, extra], ignore_index=True), geometry="geometry", crs=CRS)
     p["tax"] = p["tax"] * CITY_TAX / p["tax"].sum()
     p["land"] = 0.0  # the roll gives no land value
