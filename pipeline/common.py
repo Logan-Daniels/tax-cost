@@ -93,6 +93,9 @@ def grid(lots: gpd.GeoDataFrame, cols: list[str]) -> pd.DataFrame:
         g["ut"] = taxes.idxmax(axis=1).reindex(g.index).where(taxes.sum(axis=1).reindex(g.index) > 0, g["u"]) if taxes is not None else g["u"]
         g["mix"] = [",".join(f"{k}{round(v * 100)}" for k, v in row.sort_values(ascending=False).items() if v >= 0.05)
                     for _, row in share.reindex(g.index).iterrows()]
+    if "mun" in lots:  # in a region, each square's municipality: the one with most of its lot area
+        d["mun"] = lots["mun"].astype(str).values[pi]
+        g["mn"] = d.groupby(["cell", "mun"])["lot_area"].sum().unstack(fill_value=0).idxmax(axis=1).reindex(g.index)
     return g
 
 
@@ -124,7 +127,7 @@ def write_grid(g: pd.DataFrame, crs, path: Path, meta: dict) -> None:
         feats.append({"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[round(a, 4), round(b, 4)] for a, b in zip(lon, lat)]]},  # about 10 m
                       "properties": {"t": int(round(r.tax, -2)), "c": int(round(r.cost, -2)), "n": int(round(r.net, -2)),
                                      "v": int(round(r.value / 1000)), "l": int(round(r.land / 1000)), "p": int(round(r.lot_area / 100)),
-                                     **({"u": r.u, "ut": r.ut, "m": r.mix} if "u" in g else {})}})
+                                     **({"u": r.u, "ut": r.ut, "m": r.mix} if "u" in g else {}), **({"mn": r.mn} if "mn" in g else {})}})
     meta = {**meta, "measures": {"n": diverging(g.net), "t": scale(g.tax), "c": scale(g.cost), "v": {**scale(g.value / 1000), "mult": 1000}}}
     write_json(path, {"type": "FeatureCollection", "meta": meta, "features": feats})
 
