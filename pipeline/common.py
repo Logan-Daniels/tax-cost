@@ -55,17 +55,20 @@ def spread(lots: gpd.GeoDataFrame, streets: gpd.GeoSeries, budget: dict[str, flo
     area = lots.geometry.area
     cost = pd.Series(0.0, index=lots.index)
     pts = points(streets)
-    hit = gpd.sjoin_nearest(gpd.GeoDataFrame(geometry=pts), lots[["geometry"]], how="inner", max_distance=REACH)
-    hit = hit[~hit.index.duplicated()]
-    share = hit.groupby("index_right").size() / len(pts)
-    cost += cost.index.map(share).fillna(0).values * budget["streets"]
+    if len(pts):
+        hit = gpd.sjoin_nearest(gpd.GeoDataFrame(geometry=pts), lots[["geometry"]], how="inner", max_distance=REACH)
+        hit = hit[~hit.index.duplicated()]
+        share = hit.groupby("index_right").size() / len(pts)
+        cost += cost.index.map(share).fillna(0).values * budget["streets"]
+    else:  # a place with no streets of its own (an island of cottages): its street spending goes with the rest
+        hit = pts
     cost += area / area.sum() * budget["every_lot"]
     served = area * lots["served" if "served" in lots else "taxed"]  # taxed lots with buildings: police, fire and the rest serve people and buildings
     cost += served / served.sum() * budget["taxed_lot"]
     total = sum(budget[w] for w in WAYS)
     cost *= total / cost.sum()
     km = float(streets.length.sum() / 1000)
-    return cost, {"street_km": km, "street_points": len(pts), "placed_pct": len(hit) / len(pts) * 100,
+    return cost, {"street_km": km, "street_points": len(pts), "placed_pct": len(hit) / len(pts) * 100 if len(pts) else 0.0,
                   "per_m": budget["streets"] / (km * 1000), **{w: budget[w] for w in WAYS}, "total": total}
 
 
