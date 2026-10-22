@@ -1,0 +1,132 @@
+"""Detroit: every parcel's share of the City's FY2026 General Fund property tax ($164.9 million adopted), by its
+Michigan taxable value (the City's operating millage is the same on every kind of property), from the City's current
+parcel file, against the FY2026 adopted General Fund, spread as in DECISIONS.md. Parcels on the special act rolls
+(Neighborhood Enterprise Zone homes, industrial facilities exemptions and the like) pay specific taxes in place of the
+ad valorem tax and are left at their ad valorem taxable value only if the file says they're taxable.
+
+    ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.detroit_fetch   # once
+    ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.detroit
+"""
+from __future__ import annotations
+
+import json
+import time
+
+import geopandas as gpd
+import pandas as pd
+import requests
+
+from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+
+SLUG, CRS = "detroit", 32617  # WGS 84 / UTM zone 17N
+DIR = RAW / SLUG
+CITY_TAX = 164.9e6
+# FY2026 adopted General Fund, $1,587.7 million (Office of the Chief Financial Officer); departments from the City's
+# FY2025-2026 Budget in Brief: Public Works ($172.3 million, with its solid waste) and Public Lighting ($20.7 million)
+# along the streets; General Services' parks, forestry and facilities ($122.6 million) and the General Fund's debt
+# service ($72.0 million, from the OCFO's monthly financial report) over all lots; the rest, the legacy pensions of the
+# $314.6 million debt and pensions line included, over taxed lots with buildings. Schools, the library's own millage,
+# the water and sewerage department and the county are outside the fund.
+TOTAL, STREETS_COST, EVERY_LOT = 1_587.7, 172.3 + 20.7, 122.6 + 72.0
+CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "commercial": "commercial", "industrial": "industrial",
+         "vacant": "vacant", "exempt": "public", "other": "other"}
+LABELS = {"houses": "Houses and duplexes", "apartments": "Apartment buildings", "condos": "Condominiums",
+          "commercial": "Commercial and offices", "industrial": "Industrial", "vacant": "Vacant land",
+          "exempt": "Exempt, public, and on the special act rolls", "other": "Other"}
+
+
+def group(cls: str, use: str) -> str:
+    c, u = str(cls or "").upper(), str(use or "").upper()
+    if "VACANT" in c or "VACANT" in u:
+        return "vacant"
+    if "CONDO" in u or "CONDO" in c:
+        return "condos"
+    if "APART" in u:
+        return "apartments"
+    if c.startswith("RESIDENTIAL"):
+        return "houses"
+    if c.startswith("INDUSTRIAL"):
+        return "industrial"
+    if c.startswith("COMMERCIAL"):
+        return "commercial"
+    if "EXEMPT" in c or "EXEMPT" in u:
+        return "exempt"
+    return "other"
+
+
+def lots() -> tuple[gpd.GeoDataFrame, dict]:
+    p = gpd.read_parquet(DIR / "parcels.parquet")
+    p = p[p.geometry.notna()].to_crs(CRS)
+    num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0)  # noqa: E731
+    taxable = p["tax_status"].astype(str).str.upper().eq("TAXABLE")
+    p["taxable"] = num("amt_taxable_value").where(taxable, 0.0)
+    p["value"], p["land"] = num("amt_assessed_value") * 2, num("amt_land_value")  # assessed value is half of market value in Michigan
+    p["built"] = num("is_improved") > 0
+    p["group"] = [group(c, u) for c, u in zip(p["property_class_description"], p["use_code_description"])]
+    p["key"] = p.geometry.normalize().to_wkb(hex=True)
+    agg = p.groupby("key").agg(taxable=("taxable", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"),
+                               group=("group", lambda s: "condos" if (s == "condos").any() else s.mode().iat[0]))
+    p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
+    p["geometry"] = p.geometry.make_valid().buffer(0)
+    p = p[p.geometry.area > 0].reset_index(drop=True)
+    p["tax"] = p["taxable"] * CITY_TAX / p["taxable"].sum()
+    p.loc[p["tax"] <= 0, "group"] = "exempt"
+    p["taxed"] = p["tax"] > 0
+    p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
+    return p, {"lots": int(len(p)), "taxable_value": float(p["taxable"].sum())}
+
+
+def streets(bounds) -> gpd.GeoSeries:
+    f = DIR / "osm_roads.geojson"
+    if not f.exists():
+        w, s_, e, n = bounds
+        q = ('[out:json][timeout:300];area["name"="Detroit"]["boundary"="administrative"]["admin_level"="8"]->.a;'
+             'way(area.a)["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service)$"]'
+             f'({s_:.4f},{w:.4f},{n:.4f},{e:.4f});out geom;')
+        for attempt, url in enumerate(["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+                                       "https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"]):
+            try:
+                r = requests.post(url, data={"data": q}, timeout=600, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
+                r.raise_for_status()
+                break
+            except requests.RequestException:
+                if attempt == 3:
+                    raise
+                time.sleep(20)
+        feats = [{"type": "Feature", "properties": {"highway": el["tags"].get("highway")},
+                  "geometry": {"type": "LineString", "coordinates": [[pt["lon"], pt["lat"]] for pt in el["geometry"]]}}
+                 for el in r.json()["elements"] if el.get("type") == "way" and len(el.get("geometry", [])) > 1]
+        f.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+    return gpd.read_file(f).to_crs(CRS).geometry
+
+
+def build() -> None:
+    p, roll = lots()
+    spend = {"streets": STREETS_COST * 1e6, "every_lot": EVERY_LOT * 1e6, "taxed_lot": (TOTAL - STREETS_COST - EVERY_LOT) * 1e6}
+    cost, info = spread(p, streets(gpd.GeoSeries(p.geometry, crs=CRS).to_crs(4326).total_bounds), spend)
+    k = p["tax"].sum() / cost.sum()
+    p["cost"] = cost * k
+    p["net"] = p["tax"] - p["cost"]
+    p["cls"] = p["group"].map(CLASS).fillna("other")
+    g = grid(p, ["tax", "cost", "net", "value", "land"])
+    meta = {"slug": SLUG, "name": "Detroit", "country": "United States", "centre": [42.3314, -83.0458], "year": 2026, "currency": "USD"}
+    write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
+    groups = groups_table(p, LABELS)
+    for r in groups:
+        r["class"] = CLASS.get(r["key"], "other")
+    summary = {**meta, "tax_total": float(p["tax"].sum()), "budget": info, "cost_to_tax": k, "left_out": 0.0,
+               "left_out_note": "schools, the library's millage, water and sewerage and the county are outside the General Fund", "roll": roll,
+               "lot_ha": float(p.geometry.area.sum() / 1e4), "cells": int(len(g)), "cells_surplus": int((g.net > 0).sum()),
+               "cells_deficit": int((g.net < 0).sum()), "surplus_total": float(g.net[g.net > 0].sum()), "median_net": float(g.net.median()),
+               "groups": groups}
+    write_json(WEB / SLUG / "summary.json", summary, pretty=True)
+    print(f"Detroit: {len(p):,} lots, City tax ${p['tax'].sum() / 1e6:,.0f}M; budget spread ${info['total'] / 1e6:,.0f}M "
+          f"(streets {info['street_km']:,.0f} km, {info['placed_pct']:.1f}% placed); cost to tax {k:.3f}; {len(g):,} squares, "
+          f"{summary['cells_surplus']:,} above zero")
+    for r in groups:
+        print(f"  {r['label']}: tax ${r['tax_ha']:,.0f}/ha, cost ${r['cost_ha']:,.0f}/ha, balance ${r['net_ha']:,.0f}/ha, "
+              f"${r['net'] / 1e6:,.1f}M on {r['lot_ha']:,.0f} ha (ratio {r['ratio'] or 0:.2f})")
+
+
+if __name__ == "__main__":
+    build()
