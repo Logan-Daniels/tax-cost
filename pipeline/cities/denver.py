@@ -62,11 +62,13 @@ import pandas as pd  # noqa: E402
 from ..common import WEB, grid, groups_table, spread, write_grid, write_json  # noqa: E402
 
 COMMERCIAL_RATE = 0.27  # Colorado's non-residential assessment rate for 2025, for commercial condominiums (only appraised values open)
-# 2026 General Fund, $1,660 million (City budget page): Transportation and Infrastructure ($115.1 million: streets, snow
-# and solid waste) along the streets, Parks and Recreation ($86.6 million) over all lots, the rest over taxed lots with
-# buildings (Colorado Politics' reports of the departments' 2026 budgets). Denver International Airport, Wastewater and the
-# other enterprises are outside the fund.
-TOTAL, STREETS_COST, EVERY_LOT = 1_660.0, 115.1, 86.6
+# 2026 General Fund, from the 2027 Proposed Budget book's Schedule 100B (2026 appropriated; the book's pages are text
+# to PyMuPDF though not to pypdf): total expenditures $1,663.1 million (appropriations $1,676.3 million less the
+# estimated unspent); Transportation and Infrastructure ($114.2 million: streets, snow and solid waste) along the streets;
+# Parks and Recreation (administration $5.3 million, parks and planning $47.5 million, recreation $32.6 million: $85.4
+# million; the library and arts and venues are in the same group but are services, not land) over all lots; the rest
+# over taxed lots with buildings. Denver International Airport, Wastewater and the other enterprises are outside the fund.
+TOTAL, STREETS_COST, EVERY_LOT = 1_663.08, 114.24, 85.45
 CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "commercial": "commercial", "industrial": "industrial",
          "vacant": "vacant", "exempt": "public", "other": "other"}
 LABELS = {"houses": "Houses, rowhouses, duplexes and triplexes", "apartments": "Apartment buildings (four or more units)", "condos": "Condominiums",
