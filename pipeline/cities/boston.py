@@ -10,7 +10,7 @@ import zipfile
 import geopandas as gpd
 import pandas as pd
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import TOWER_STOREYS, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "boston", 26986  # NAD83 / Massachusetts Mainland, metres
 DIR = RAW / SLUG
@@ -36,14 +36,16 @@ def lots() -> gpd.GeoDataFrame:
     a["tax"], a["land"], a["value"] = num(a["GROSS_TAX"]), num(a["LAND_VALUE"]), num(a["TOTAL_VALUE"])
     a["gid"] = a["GIS_ID"].astype(str).str.strip()
     a["lu"] = a["LU"].astype(str).str.split(" - ").str[0].str.strip()
+    # a building's storeys: the houses' floors, or the highest floor any of its condominium units is on
+    a["storeys"] = pd.concat([pd.to_numeric(a["RES_FLOOR"], errors="coerce"), pd.to_numeric(a["CD_FLOOR"], errors="coerce")], axis=1).max(axis=1)
     lu = a.groupby("gid")["lu"].agg(lambda s: "CM" if s.isin(["CM", "CD", "CP"]).any() else s.mode().iat[0])
-    by = a.groupby("gid")[["tax", "land", "value"]].sum().assign(lu=lu)
+    by = a.groupby("gid")[["tax", "land", "value"]].sum().assign(lu=lu, storeys=a.groupby("gid")["storeys"].max())
     z = zipfile.ZipFile(PARCELS)
     p = gpd.read_file(f"zip://{PARCELS}!{next(n for n in z.namelist() if n.endswith('.geojson'))}").to_crs(CRS)
     p["gid"] = p["MAP_PAR_ID"].astype(str).str.strip()
     p["geometry"] = p.geometry.make_valid().buffer(0)  # some polygons cross themselves
     p = p.dissolve(by="gid").reset_index()[["gid", "geometry"]]  # a few parcels come in pieces
-    p = p.merge(by, left_on="gid", right_index=True, how="left").fillna({"tax": 0, "land": 0, "value": 0, "lu": ""})
+    p = p.merge(by, left_on="gid", right_index=True, how="left").fillna({"tax": 0, "land": 0, "value": 0, "lu": "", "storeys": 0})
     p["group"] = p["lu"].map(GROUPS).fillna("other")
     p.loc[(p["tax"] <= 0) & (p["group"] != "exempt"), "group"] = "exempt"  # untaxed land, whatever its use
     p["taxed"] = p["tax"] > 0
@@ -76,8 +78,9 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["cls"].eq("multi") & (p["storeys"].fillna(0) >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "Boston", "country": "United States", "centre": [42.3601, -71.0589], "year": 2026, "currency": "USD"}
+    meta = {"slug": SLUG, "name": "Boston", "country": "United States", "centre": [42.3601, -71.0589], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

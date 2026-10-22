@@ -8,6 +8,7 @@
  ],
  "year": 2026,
  "currency": "USD",
+ "heights": true,
  "tax_total": 1013918967.9499706,
  "budget": {
   "street_km": 4661.648724816754,

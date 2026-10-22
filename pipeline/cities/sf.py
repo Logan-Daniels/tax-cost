@@ -12,7 +12,7 @@ import geopandas as gpd
 import pandas as pd
 import pyogrio
 
-from ..common import RAW, WEB, fetch_to, grid, groups_table, spread, write_grid, write_json
+from ..common import RAW, TOWER_STOREYS, WEB, fetch_to, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "sf", 7131  # NAD83(2011) / San Francisco CS13, metres
 DIR = RAW / SLUG
@@ -54,6 +54,9 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     r["net"] = (r["value"] - num("homeowner_exemption_value") - num("misc_exemption_value")).clip(lower=0)
     r["land"] = num("assessed_land_value")
     r["units"] = num("number_of_units")
+    st = pd.read_csv(DIR / "roll_2025_stories.csv", dtype=str)  # the roll's number_of_stories, fetched on its own; a few are impossible (999)
+    storeys = pd.to_numeric(st["number_of_stories"], errors="coerce").where(lambda v: v <= 80)
+    r["storeys"] = r["parcel_number"].map(dict(zip(st["parcel_number"], storeys)))
     r["built"] = num("assessed_improvement_value") > 0
     r["group"] = [group(u, c, n) for u, c, n in zip(r["use_code"], r["property_class_code"], r["units"])]
     parcels = pyogrio.read_dataframe(DIR / "parcels.geojson", columns=["blklot", "mapblklot", "active"])
@@ -61,7 +64,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     to_map = dict(zip(parcels["blklot"], parcels["mapblklot"]))
     r["map"] = r["parcel_number"].map(to_map)
     placed = r["map"].notna()
-    by = r[placed].groupby("map").agg(net=("net", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), units=("units", "sum"),
+    by = r[placed].groupby("map").agg(net=("net", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), units=("units", "sum"), storeys=("storeys", "max"),
                                       group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     shapes = parcels.drop_duplicates("mapblklot").set_index("mapblklot")
     shapes = shapes[shapes.index.isin(by.index) | (shapes["blklot"] == shapes.index)]  # map lots, with or without a roll record
@@ -92,8 +95,9 @@ def build() -> None:
     p["net_bal"] = p["tax"] - p["cost"]
     p = p.drop(columns=["net"]).rename(columns={"net_bal": "net"})
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["cls"].eq("multi") & (p["storeys"].fillna(0) >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "San Francisco", "country": "United States", "centre": [37.7749, -122.4194], "year": 2026, "currency": "USD"}
+    meta = {"slug": SLUG, "name": "San Francisco", "country": "United States", "centre": [37.7749, -122.4194], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

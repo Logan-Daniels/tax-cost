@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import shapely
 
-from ..common import RAW, WEB, fetch_to, grid, groups_table, spread, write_grid, write_json
+from ..common import TOWER_STOREYS, RAW, WEB, fetch_to, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "winnipeg", 26914  # NAD83 / UTM zone 14N
 DIR = RAW / SLUG
@@ -74,9 +74,10 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     a["tax"] = tax * scale
     a["value"] = pd.to_numeric(a["Total Assessed Value"], errors="coerce").fillna(0)
     a["exempt"] = a["tax"] <= 0
+    a["storeys"] = pd.to_numeric(a["Number Floors (Condo)"], errors="coerce")  # a condominium unit's own floors (1 to 4), not its building's, so no towers come of it
     a["built"] = pd.to_numeric(a["Year Built"], errors="coerce").notna() | a["Property Use Code"].fillna("").str[:1].isin(["R", "C", "I", "P"])
     first = a.drop_duplicates("GISID").set_index("GISID")
-    by = a.groupby("GISID").agg(tax=("tax", "sum"), value=("value", "sum"), exempt=("exempt", "all"), built=("built", "any"))
+    by = a.groupby("GISID").agg(tax=("tax", "sum"), value=("value", "sum"), exempt=("exempt", "all"), built=("built", "any"), storeys=("storeys", "max"))
     a["code"] = a["Property Use Code"].fillna("").astype(str).str.split(" - ").str[0]
     # a parcel's use: condominium if any unit is a residential condominium, otherwise the use of its biggest taxpayer
     top = a.sort_values("tax", ascending=False).drop_duplicates("GISID").set_index("GISID")["code"]
@@ -103,8 +104,9 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["cls"].eq("multi") & (p["storeys"].fillna(0) >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "Winnipeg", "country": "Canada", "centre": [49.8951, -97.1384], "year": 2026, "currency": "CAD"}
+    meta = {"slug": SLUG, "name": "Winnipeg", "country": "Canada", "centre": [49.8951, -97.1384], "year": 2026, "currency": "CAD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

@@ -78,11 +78,12 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     t["land"] = pd.to_numeric(t["NEWLAND"], errors="coerce").fillna(0)
     t["built"] = pd.to_numeric(t["NEWIMPR"], errors="coerce").fillna(0) > 0
     t["group"] = t["PROPTYPE"].map(group)
+    t["tall"] = pd.to_numeric(t["USECODE"], errors="coerce").isin([22, 17, 117, 217])  # elevator apartments and vertical condominiums (the codes are numbers)
     direct = t[t["ssl"].isin(set(owner["ssl"]))]
     rest = t[~t["ssl"].isin(set(owner["ssl"]))]
-    by = direct.groupby("ssl").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"),
+    by = direct.groupby("ssl").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
                                    group=("group", "first"))
-    p = owner.merge(by, left_on="ssl", right_index=True, how="left").fillna({"tax": 0.0, "value": 0.0, "land": 0.0, "built": False, "group": "other"})
+    p = owner.merge(by, left_on="ssl", right_index=True, how="left").fillna({"tax": 0.0, "value": 0.0, "land": 0.0, "built": False, "tall": False, "group": "other"})
     # records without a polygon (condominium units above all) go to their square's condominium lots, or failing that,
     # to all its lots, by area
     p["area"] = p.geometry.area
@@ -98,6 +99,8 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
         for col in ("tax", "value", "land"):
             p.loc[mine, col] += w * recs[col].sum()
         p.loc[mine, "built"] |= bool(recs["built"].any())
+        if recs["tax"].sum() > 0 and recs.loc[recs["tall"], "tax"].sum() > recs["tax"].sum() / 2:  # mostly vertical condominium units
+            p.loc[mine, "tall"] = True
         if recs["group"].eq("condos").any():
             p.loc[mine, "group"] = "condos"
         placed += recs["tax"].sum()
@@ -118,8 +121,9 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["cls"].eq("multi") & p["tall"].astype(bool), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "Washington", "country": "United States", "centre": [38.9072, -77.0369], "year": 2026, "currency": "USD"}
+    meta = {"slug": SLUG, "name": "Washington", "country": "United States", "centre": [38.9072, -77.0369], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

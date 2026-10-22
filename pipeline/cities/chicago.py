@@ -69,11 +69,12 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     u["land"] = pd.to_numeric(u["board_land"], errors="coerce").fillna(0)
     u["built"] = pd.to_numeric(u["board_bldg"], errors="coerce").fillna(0) > 0
     u["group"] = u["class"].map(group)
-    by = u.groupby("pin10").agg(av=("av", "sum"), land=("land", "sum"), built=("built", "any"),
+    u["tall"] = u["class"].astype(str).str.replace("-", "").str.strip().eq("391")  # apartment buildings over three storeys, seven units or more
+    by = u.groupby("pin10").agg(av=("av", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
                                 group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     shapes = pd.concat([gpd.read_parquet(f) for f in sorted(glob.glob(str(DIR / "parcels" / "part_*.parquet")))], ignore_index=True)
     shapes = gpd.GeoDataFrame(shapes, geometry="geometry", crs=4326).dissolve(by="Pin10").to_crs(CRS)
-    p = shapes.join(by, how="left").fillna({"av": 0.0, "land": 0.0, "built": False, "group": "exempt"}).reset_index(drop=True)
+    p = shapes.join(by, how="left").fillna({"av": 0.0, "land": 0.0, "built": False, "tall": False, "group": "exempt"}).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
     p["tax"] = p["av"] * CITY_TAX / p["av"].sum()
@@ -106,8 +107,9 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["cls"].eq("multi") & p["tall"].astype(bool), "cls"] = "tower"  # the map's mid- and high-rise apartments: class 391
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "Chicago", "country": "United States", "centre": [41.8781, -87.6298], "year": 2026, "currency": "USD"}
+    meta = {"slug": SLUG, "name": "Chicago", "country": "United States", "centre": [41.8781, -87.6298], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

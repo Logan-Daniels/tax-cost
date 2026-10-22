@@ -13,7 +13,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "philadelphia", 32618  # WGS 84 / UTM zone 18N
 DIR = RAW / SLUG
@@ -59,6 +59,8 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     o["tax"] = (o["taxable_land"] + o["taxable_building"]) * CITY_RATE
     o["value"], o["land"] = o["market_value"], o["taxable_land"] + o["exempt_land"]
     o["built"] = pd.to_numeric(o["year_built"], errors="coerce").fillna(0) > 0
+    st = pd.read_csv(DIR / "opa_stories.csv", dtype=str)  # OPA's number_stories, fetched on its own
+    o["storeys"] = o["parcel_number"].astype(str).str.replace(r"\.0$", "", regex=True).str.zfill(9).map(dict(zip(st["parcel_number"].astype(str).str.replace(r"\.0$", "", regex=True).str.zfill(9), pd.to_numeric(st["number_stories"], errors="coerce"))))
     pts = gpd.GeoDataFrame(o, geometry=gpd.points_from_xy(o["lon"], o["lat"]), crs=4326).dropna(subset=["lon", "lat"]).to_crs(CRS)
     parcels = pd.concat([gpd.read_file(f) for f in sorted(glob.glob(str(DIR / "pwd_*.geojson")))], ignore_index=True).to_crs(CRS)
     parcels["geometry"] = parcels.geometry.make_valid().buffer(0)
@@ -66,7 +68,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     hit = gpd.sjoin(pts, parcels[["geometry"]], how="inner", predicate="within")
     hit = hit[~hit.index.duplicated()]
     top = hit.sort_values("market_value", ascending=False).drop_duplicates("index_right").set_index("index_right")["cat"]
-    by = hit.groupby("index_right").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"))
+    by = hit.groupby("index_right").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), storeys=("storeys", "max"))
     p = parcels.loc[by.index, ["geometry"]].join(by)
     p["group"] = top.reindex(p.index).map(GROUPS).fillna("other")
     p.loc[p["tax"] <= 0, "group"] = "exempt"
@@ -89,8 +91,9 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["cls"].eq("multi") & (p["storeys"].fillna(0) >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "Philadelphia", "country": "United States", "centre": [39.9526, -75.1652], "year": 2026, "currency": "USD"}
+    meta = {"slug": SLUG, "name": "Philadelphia", "country": "United States", "centre": [39.9526, -75.1652], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:
