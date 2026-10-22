@@ -59,7 +59,7 @@ def suburbs() -> gpd.GeoDataFrame:
     by = u.groupby("pin10").agg(av=("av", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
                                 muni=("muni", lambda m: m.mode().iat[0]),
                                 group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
-    shapes = pd.concat([gpd.read_parquet(f) for f in sorted(glob.glob(str(DIR / "parcels" / "part_*.parquet")))], ignore_index=True)
+    shapes = pd.concat([gpd.read_parquet(f) for f in sorted(glob.glob(str(DIR / "parcels_pin" / "area_*.parquet")))], ignore_index=True)
     shapes = gpd.GeoDataFrame(shapes, geometry="geometry", crs=4326).dissolve(by="Pin10").to_crs(CRS)
     p = shapes.join(by, how="inner").reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)

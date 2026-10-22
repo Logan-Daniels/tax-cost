@@ -7,6 +7,7 @@ with mdbtools) are downloaded by hand into data/raw/cook/.
 """
 from __future__ import annotations
 
+import json
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -44,36 +45,43 @@ def tables() -> None:
         print(f"  {name}: {r.content.count(b'\n') - 1:,} rows", flush=True)
 
 
-def outlines(workers: int = 5) -> None:
-    out = DIR / "parcels"
+def outlines(workers: int = 8) -> None:
+    """The outlines by PIN prefix (area and sub-area, the PIN's first four digits), each paged from offset 0: deep
+    offsets make the server count through every earlier row (a quarter of a minute a page past 100,000), and the
+    layer's OBJECTIDs aren't unique, so neither offsets over the whole layer nor ID ranges will do."""
+    out = DIR / "parcels_pin"
     out.mkdir(parents=True, exist_ok=True)
-    where = "City IS NULL OR City <> 'CHICAGO'"
-    total = requests.get(LAYER, timeout=120, params={"where": where, "returnCountOnly": "true", "f": "json"}).json()["count"]
-    offsets = list(range(0, total, 2000))
-    print(f"  outlines: {total:,} in {len(offsets)} pages", flush=True)
+    where = "(City IS NULL OR City <> 'CHICAGO')"
 
-    def get(off):
-        for attempt in range(8):
-            try:
-                r = requests.get(LAYER, timeout=240, params={"where": where, "outFields": "Pin10", "outSR": 4326, "f": "geojson",
-                                                              "orderByFields": "OBJECTID", "resultOffset": off, "resultRecordCount": 2000})
-                r.raise_for_status()
-                got = r.json().get("features")
-                if got is None:
-                    raise ValueError("no features")
-                return got
-            except Exception:
-                time.sleep(4 * (attempt + 1))
-        raise SystemExit(f"failed at offset {off}")
+    def get(prefix):
+        feats, off = [], 0
+        while True:
+            for attempt in range(8):
+                try:
+                    r = requests.get(LAYER, timeout=240, params={"where": f"{where} AND Pin10 LIKE '{prefix}%'", "outFields": "Pin10", "outSR": 4326,
+                                                                  "f": "geojson", "orderByFields": "Pin10", "resultOffset": off, "resultRecordCount": 2000})
+                    r.raise_for_status()
+                    d = r.json()
+                    if "features" not in d:
+                        raise ValueError("no features")
+                    break
+                except (requests.RequestException, ValueError):
+                    time.sleep(4 * (attempt + 1))
+            else:
+                raise SystemExit(f"failed at {prefix} offset {off}")
+            feats += d["features"]
+            if len(d["features"]) < 2000:
+                return feats
+            off += 2000
 
-    batch = 25  # pages per Parquet file, 50,000 outlines
-    for b in range(0, len(offsets), batch):
-        dest = out / f"part_{b // batch:03d}.parquet"
+    for area in range(1, 34):
+        dest = out / f"area_{area:02d}.parquet"
         if dest.exists():
             continue
         with ThreadPoolExecutor(workers) as ex:
-            feats = [f for got in ex.map(get, offsets[b:b + batch]) for f in got]
-        gpd.GeoDataFrame.from_features(feats, crs=4326).to_parquet(dest)
+            feats = [f for got in ex.map(get, [f"{area:02d}{sub:02d}" for sub in range(1, 37)]) for f in got]
+        g = gpd.GeoDataFrame.from_features(feats, crs=4326) if feats else gpd.GeoDataFrame({"Pin10": []}, geometry=[], crs=4326)
+        g.to_parquet(dest)
         print(f"  {dest.name}: {len(feats):,}", flush=True)
 
 
