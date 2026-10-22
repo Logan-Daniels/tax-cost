@@ -3,7 +3,7 @@ property tax and spending from the Division of Local Services (the levy and tax 
 fund), spread over its own lots and streets and scaled to its own tax, so each still adds up to zero.
 
 Lots: Boston's from boston.py (its own assessing file, each parcel's FY2026 tax, scaled to its FY2025 real property
-levy); every other municipality's from MassGIS's property tax parcels (mass_fetch.py), condominium units summed onto
+levy); every other municipality's from MassGIS's property tax parcels (each town's zip, mass_fetch.py), condominium units summed onto
 their building's outline. A parcel's tax is its assessed value times its class's FY2025 rate (residential, open space,
 commercial, industrial: Massachusetts lets each municipality tax business at a higher rate), scaled so each
 municipality's parcels carry its real property levy (the personal property levy has no parcels). Spending: public works
@@ -47,12 +47,16 @@ def group(code: str) -> str:
         return "mixed"
     if n in (101, 103, 104, 105, 109):
         return "houses"
-    if n == 102:
+    if n in (102, 199):  # condominium units, and their parking and storage units
         return "condos"
-    if 111 <= n <= 114 or n == 125:
+    if 111 <= n <= 114 or 121 <= n <= 127:  # apartments, and rooming houses, dormitories and other group quarters
         return "apartments"
     if n in (106, 130, 131, 132, 390, 391, 392, 440, 441, 442):
         return "land"
+    if n == 140:  # child care
+        return "commercial"
+    if 100 <= n < 200:  # any other residential code
+        return "houses"
     if 300 <= n < 400:
         return "commercial"
     if 400 <= n < 500:
@@ -72,8 +76,25 @@ def rate_class(code: str) -> str:
     return {"1": "R", "2": "O", "3": "C", "4": "I"}.get(c[0], "R")
 
 
+def read_town(tid: int) -> gpd.GeoDataFrame:
+    """A town's assessor records on its tax parcel polygons, from its MassGIS zip (file names carry their vintage,
+    e.g. M049TaxPar_CY25_FY26.shp): one row per record, so condominium units are stacked on their building."""
+    import re
+    import zipfile
+
+    import pyogrio
+    path = DIR / "zips" / f"M{tid:03d}.zip"
+    names = zipfile.ZipFile(path).namelist()
+    tax = next(n for n in names if re.search(r"taxpar[^/]*\.shp$", n, re.I))
+    ass = next(n for n in names if re.search(r"assess[^/]*\.dbf$", n, re.I))
+    t = pyogrio.read_dataframe(f"zip://{path}!{tax}", columns=["LOC_ID", "POLY_TYPE"])
+    a = pyogrio.read_dataframe(f"zip://{path}!{ass}", read_geometry=False, columns=["LOC_ID", "TOTAL_VAL", "LAND_VAL", "BLDG_VAL", "USE_CODE", "UNITS", "STORIES"])
+    t = t[t["LOC_ID"].notna()].dissolve(by="LOC_ID").reset_index()[["LOC_ID", "geometry"]]
+    return gpd.GeoDataFrame(a.merge(t, on="LOC_ID", how="inner"), geometry="geometry", crs=t.crs)
+
+
 def town_lots(tid: int, rates: pd.Series) -> gpd.GeoDataFrame:
-    g = gpd.read_parquet(DIR / "parcels" / f"T{tid:03d}.parquet")
+    g = read_town(tid)
     if g.empty:
         return g
     g = g.to_crs(CRS)
@@ -119,6 +140,8 @@ def build() -> None:
     rates = pd.read_excel(DIR / "tax_rates_by_class_2025.xlsx").set_index("DOR Code")
     ex.columns = [c.strip() for c in ex.columns]
     levy.columns = [c.strip() for c in levy.columns]
+    for t in (ex, levy, rates):  # the exports' DOR codes come as text ('001') or as numbers
+        t.index = pd.to_numeric(t.index, errors="coerce").astype("Int64")
     rd = roads()
     parts, members = [], []
     for tid, name in sorted(towns().items(), key=lambda kv: (kv[1] != "Boston", kv[1])):
