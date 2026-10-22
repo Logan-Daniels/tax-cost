@@ -41,7 +41,7 @@ def group(cls: str, use: str) -> str:
         return "vacant"
     if "CONDO" in u or "CONDO" in c:
         return "condos"
-    if "APART" in u:
+    if "APART" in u or u.startswith("APT"):
         return "apartments"
     if c.startswith("RESIDENTIAL"):
         return "houses"
@@ -80,7 +80,7 @@ def streets(bounds) -> gpd.GeoSeries:
     f = DIR / "osm_roads.geojson"
     if not f.exists():
         w, s_, e, n = bounds
-        q = ('[out:json][timeout:300];area["name"="Detroit"]["boundary"="administrative"]["admin_level"="8"]->.a;'
+        q = ('[out:json][timeout:300];area["name"="Detroit"]["boundary"="administrative"]->.a;'
              'way(area.a)["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service)$"]'
              f'({s_:.4f},{w:.4f},{n:.4f},{e:.4f});out geom;')
         for attempt, url in enumerate(["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
