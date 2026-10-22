@@ -1,7 +1,8 @@
 """Pittsburgh: every parcel's 2026 City real estate tax, its local assessed value (Allegheny County's assessments,
-WPRDC) times the City's 8.06 mills (7.56 for the City and 0.5 for its parks tax; Pennsylvania's constitution requires
-one rate for all real property), on the County's parcel outlines, against the City's 2024 General Fund operating
-budget (the latest in the City's open data), spread as in DECISIONS.md.
+WPRDC) times the City's general rate for 2026, 9.67 mills (raised from 8.06 by the Council in December 2025;
+Pennsylvania's constitution requires one rate for all real property), on the County's parcel outlines, against the
+City's 2026 General Fund as adopted and amended, spread as in DECISIONS.md. The parks tax (0.5 mills) and the library
+tax (0.25 mills) go to their own funds, not the General Fund, and are left out like their spending.
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.pittsburgh
 """
@@ -19,7 +20,7 @@ from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_
 
 SLUG, CRS = "pittsburgh", 32617  # WGS 84 / UTM zone 17N
 DIR = RAW / SLUG
-MILLS = 8.06
+MILLS = 9.67  # the general rate for 2026 (8.06 from 2015 to 2025)
 CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "commercial": "commercial", "industrial": "industrial",
          "vacant": "vacant", "exempt": "public", "other": "other"}
 LABELS = {"houses": "Houses, rowhouses and two- and three-family homes", "apartments": "Apartment buildings", "condos": "Condominiums",
@@ -47,16 +48,13 @@ def group(cls: str, use: str) -> str:
 
 
 def budget() -> dict:
-    d = pd.read_csv(DIR / "operating_2024.csv", dtype=str)
-    d["Amount"] = pd.to_numeric(d["Amount"], errors="coerce").fillna(0)
-    e = d[d["Type"] == "Expenditures"]
-    dept = e.groupby("Department")["Amount"].sum()
-    streets = sum(dept.get(k, 0) for k in ("DEPARTMENT OF PUBLIC WORKS - BUREAU OF OPERATIONS", "DEPARTMENT OF PUBLIC WORKS - BUREAU OF ENVIRONMENTAL SERVICES",
-                                           "DEPARTMENT OF MOBILITY AND INFRASTRUCTURE"))
-    fin = e[e["Department"].str.contains("FINANCE", na=False)]
-    debt = fin[fin["Account Description"].str.strip().isin(["Principal", "Interest Expense-Bonds"])]["Amount"].sum()
-    every = dept.get("DEPARTMENT OF PARKS AND RECREATION", 0) + debt
-    return {"total": float(dept.sum()), "streets": float(streets), "every_lot": float(every), "debt": float(debt)}
+    """The 2026 General Fund as adopted and amended (April 2026), by department, from the City's Quarterly Financial and
+    Performance Report for the second quarter of 2026 (the adopted budget column): $721.5 million in all; Public Works'
+    operations ($28.9 million) and environmental services ($20.0 million) and Mobility and Infrastructure ($15.3
+    million) along the streets; Parks and Recreation ($7.5 million) and debt service ($78.3 million, principal and
+    interest, in Finance) over all lots; the rest, pensions and benefits included, over taxed lots with buildings."""
+    total, operations, environment, mobility, parks, debt = 721_521_858, 28_903_104, 19_957_803, 15_342_236, 7_509_981, 78_311_662
+    return {"total": float(total), "streets": float(operations + environment + mobility), "every_lot": float(parks + debt), "debt": float(debt)}
 
 
 def lots() -> tuple[gpd.GeoDataFrame, dict]:
@@ -121,7 +119,8 @@ def build() -> None:
     p["cls"] = p["group"].map(CLASS).fillna("other")
     p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "Pittsburgh", "country": "United States", "centre": [40.4406, -79.9959], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any())  # the assessments give storeys for houses, not apartment buildings}
+    # heights: the assessments give storeys for houses, not apartment buildings, so only a few squares take the colour
+    meta = {"slug": SLUG, "name": "Pittsburgh", "country": "United States", "centre": [40.4406, -79.9959], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any())}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:
@@ -133,7 +132,7 @@ def build() -> None:
                "groups": groups}
     write_json(WEB / SLUG / "summary.json", summary, pretty=True)
     print(f"Pittsburgh: {roll['parcels']:,} parcels, {roll['placed_tax_pct']:.1f}% of the ${roll['city_tax_roll'] / 1e6:,.0f}M City tax placed on "
-          f"{len(p):,} lots; 2024 General Fund ${b['total'] / 1e6:,.0f}M (streets ${b['streets'] / 1e6:,.0f}M, every lot ${b['every_lot'] / 1e6:,.0f}M "
+          f"{len(p):,} lots; 2026 General Fund ${b['total'] / 1e6:,.0f}M (streets ${b['streets'] / 1e6:,.0f}M, every lot ${b['every_lot'] / 1e6:,.0f}M "
           f"incl. debt ${b['debt'] / 1e6:,.0f}M); streets {info['street_km']:,.0f} km, {info['placed_pct']:.1f}% placed; cost to tax {k:.3f}; "
           f"{len(g):,} squares, {summary['cells_surplus']:,} above zero")
     for r in groups:
