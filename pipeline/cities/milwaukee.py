@@ -14,7 +14,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "milwaukee", 32616  # WGS 84 / UTM zone 16N
 DIR = RAW / SLUG
@@ -62,15 +62,16 @@ def group(code) -> str:
 
 def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p = gpd.read_file(DIR / "ppt" / "ParcelPolygonTax.shp", columns=["Taxkey", "FK_LandUse", "AssessValu", "TotalLandV", "AssessExem",
-                                                                      "BLDG_AREA", "NumberOfBu", "InactiveFl"])
+                                                                      "BLDG_AREA", "NumberOfBu", "NR_STORIES", "InactiveFl"])
     p = p[p["InactiveFl"].fillna(0) == 0].to_crs(CRS)
     num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0)  # noqa: E731
     p["assessed"], p["land"] = num("AssessValu"), num("TotalLandV")
     p["value"] = p["assessed"] + num("AssessExem")
     p["built"] = (num("BLDG_AREA") > 0) | (num("NumberOfBu") > 0)
+    p["storeys"] = num("NR_STORIES")
     p["group"] = p["FK_LandUse"].map(group)
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
-    agg = p.groupby("key").agg(assessed=("assessed", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"),
+    agg = p.groupby("key").agg(assessed=("assessed", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), storeys=("storeys", "max"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
@@ -114,8 +115,9 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "Milwaukee", "country": "United States", "centre": [43.0389, -87.9065], "year": 2026, "currency": "USD"}
+    meta = {"slug": SLUG, "name": "Milwaukee", "country": "United States", "centre": [43.0389, -87.9065], "year": 2026, "currency": "USD", "heights": True}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

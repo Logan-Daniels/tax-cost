@@ -15,7 +15,7 @@ import pandas as pd
 import pyogrio
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "pittsburgh", 32617  # WGS 84 / UTM zone 17N
 DIR = RAW / SLUG
@@ -61,11 +61,12 @@ def budget() -> dict:
 
 def lots() -> tuple[gpd.GeoDataFrame, dict]:
     a = pd.read_csv(DIR / "assessments.csv", dtype=str, usecols=["PARID", "MUNICODE", "TAXCODE", "CLASSDESC", "USEDESC", "LOCALLAND",
-                                                                  "LOCALBUILDING", "LOCALTOTAL", "FAIRMARKETTOTAL", "FAIRMARKETLAND"])
+                                                                  "LOCALBUILDING", "LOCALTOTAL", "FAIRMARKETTOTAL", "FAIRMARKETLAND", "STORIES"])
     a = a[a["MUNICODE"].astype(str).str.zfill(3).between("101", "132")].copy()
     num = lambda c: pd.to_numeric(a[c], errors="coerce").fillna(0)  # noqa: E731
     a["tax"] = (num("LOCALTOTAL") * MILLS / 1000).where(a["TAXCODE"] == "T", 0.0)
     a["value"], a["land"], a["built"] = num("FAIRMARKETTOTAL"), num("FAIRMARKETLAND"), num("LOCALBUILDING") > 0
+    a["storeys"] = num("STORIES")
     a["group"] = [group(c, u) for c, u in zip(a["CLASSDESC"], a["USEDESC"])]
     g = pyogrio.read_dataframe(DIR / "parcels_county.geojson", columns=["PIN"])
     g = g[g["PIN"].isin(set(a["PARID"]))].to_crs(CRS)
@@ -73,7 +74,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
     n = p.groupby("key")["PIN"].transform("size")
     p.loc[(n > 1) & p["group"].eq("houses"), "group"] = "condos"
-    agg = p.groupby("key").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"),
+    agg = p.groupby("key").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), storeys=("storeys", "max"),
                                group=("group", lambda s: "condos" if (s == "condos").any() else s.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
@@ -118,8 +119,9 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "Pittsburgh", "country": "United States", "centre": [40.4406, -79.9959], "year": 2026, "currency": "USD"}
+    meta = {"slug": SLUG, "name": "Pittsburgh", "country": "United States", "centre": [40.4406, -79.9959], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any())  # the assessments give storeys for houses, not apartment buildings}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

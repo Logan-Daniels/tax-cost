@@ -8,6 +8,7 @@
  ],
  "year": 2026,
  "currency": "CAD",
+ "heights": true,
  "tax_total": 735014893.0,
  "budget": {
   "street_km": 3031.2639941926695,

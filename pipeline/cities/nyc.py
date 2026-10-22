@@ -75,8 +75,9 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["group"].eq("elevator"), "cls"] = "tower"  # the map's mid- and high-rise apartments: PLUTO's elevator buildings
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "New York City", "country": "United States", "centre": [40.7128, -74.0060], "year": 2026, "currency": "USD"}
+    meta = {"slug": SLUG, "name": "New York City", "country": "United States", "centre": [40.7128, -74.0060], "year": 2026, "currency": "USD", "heights": True}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

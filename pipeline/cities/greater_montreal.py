@@ -19,7 +19,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 from . import montreal as M
 from . import quebec as Q
 
@@ -89,6 +89,7 @@ def member(code: str, name: str) -> tuple[gpd.GeoDataFrame, dict]:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(classes).fillna("other")
+    p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     p["mun"] = code
     groups = groups_table(p, labels)
     for r in groups:
@@ -111,7 +112,7 @@ def build() -> None:
               f"({s['budget']['placed_pct']:.0f}% of street points placed); houses {houses['ratio'] if houses else 0:.2f}; dropped far {s.get('dropped_far', 0)}")
     p = gpd.GeoDataFrame(pd.concat(parts, ignore_index=True), geometry="geometry", crs=CRS)
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "Greater Montréal", "country": "Canada", "centre": [45.53, -73.62], "year": 2026, "currency": "CAD",
+    meta = {"slug": SLUG, "name": "Greater Montréal", "country": "Canada", "centre": [45.53, -73.62], "year": 2026, "currency": "CAD", "heights": True,
             "members": [{"code": m["code"], "name": m["name"], "box": m["box"]} for m in members]}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, {**Q.LABELS, **M.LABELS})

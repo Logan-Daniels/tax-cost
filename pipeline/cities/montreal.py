@@ -15,7 +15,7 @@ import pyogrio
 import requests
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import TOWER_STOREYS, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "montreal", 32188  # NAD83 / MTM zone 8 (Quebec), metres
 DIR = RAW / SLUG
@@ -62,11 +62,12 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     else:
         u["value_unit"] = 0.0
     u["units"] = pd.to_numeric(u["NOMBRE_LOGEMENT"], errors="coerce").fillna(0)
+    u["storeys"] = pd.to_numeric(u["ETAGE_HORS_SOL"], errors="coerce").fillna(0)
     u["built"] = pd.to_numeric(u["SUPERFICIE_BATIMENT"], errors="coerce").fillna(0) > 0
     u["condo"] = u["CATEGORIE_UEF"].astype(str).str.startswith("Condo")
     # condominium units share their building's outline: one lot per outline, its units' taxes summed
     u["key"] = shapely.to_wkb(u.geometry.values, hex=True)
-    by = u.groupby("key").agg(tax=("tax", "sum"), value=("value_unit", "sum"), units=("units", "sum"), built=("built", "any"),
+    by = u.groupby("key").agg(tax=("tax", "sum"), value=("value_unit", "sum"), units=("units", "sum"), built=("built", "any"), storeys=("storeys", "max"),
                               condo=("condo", "any"), code=("CODE_UTILISATION", "first"))
     first = u.drop_duplicates("key").set_index("key")
     p = gpd.GeoDataFrame(by, geometry=first.geometry.reindex(by.index).values, crs=4326).to_crs(CRS).reset_index(drop=True)
@@ -104,8 +105,9 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "Montréal", "country": "Canada", "centre": [45.5019, -73.5674], "year": 2026, "currency": "CAD"}
+    meta = {"slug": SLUG, "name": "Montréal", "country": "Canada", "centre": [45.5019, -73.5674], "year": 2026, "currency": "CAD", "heights": True}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

@@ -21,7 +21,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 
 DIR = RAW / "quebec"
 CRS = 32198  # NAD83 / Quebec Lambert
@@ -87,6 +87,7 @@ def lots(code: str, cats: dict) -> tuple[gpd.GeoDataFrame, dict]:
     exempt_amt = pd.to_numeric(rf["rl0504d"], errors="coerce").groupby(rf["mat18"]).sum()
     num = lambda c: pd.to_numeric(u[c], errors="coerce").fillna(0)  # noqa: E731
     u["value"], u["land"], u["area"], u["units"] = num("rl0404a"), num("rl0402a"), num("rl0302a"), num("rl0311a")
+    u["storeys"] = num("rl0306a")
     u["taxable"] = (u["value"] - u["mat18"].map(exempt_amt).fillna(0)).clip(lower=0)
     u["nr"] = u["rl0502a"].map(NR_SHARE).fillna(0.0)
     u["vacant"] = u["rl0501a"].astype(str) == "1"
@@ -118,7 +119,7 @@ def lots(code: str, cats: dict) -> tuple[gpd.GeoDataFrame, dict]:
     side = np.sqrt(p["area"].clip(lower=50, upper=400 * 400))  # each unit as a square of its land area, 50 m² to 16 ha
     x, y = xy.x.values, xy.y.values
     geom = shapely.box(x - side / 2, y - side / 2, x + side / 2, y + side / 2)
-    out = gpd.GeoDataFrame(p[["tax", "value", "land", "units", "group"]].reset_index(drop=True), geometry=geom, crs=CRS)
+    out = gpd.GeoDataFrame(p[["tax", "value", "land", "units", "storeys", "group"]].reset_index(drop=True), geometry=geom, crs=CRS)
     out["taxed"] = out["tax"] > 0
     out["served"] = out["taxed"] & (pd.to_numeric(p["rl0403a"], errors="coerce").fillna(0).values > 0) & ~out["group"].isin(["vacant", "farm"])
     info = {"units": int(len(u)), "placed": int(len(out)), "taxable_value": float(u["taxable"].sum()),
@@ -165,8 +166,9 @@ def build(slug: str) -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": slug, "name": name, "country": "Canada", "centre": centre, "year": 2026, "currency": "CAD"}
+    meta = {"slug": slug, "name": name, "country": "Canada", "centre": centre, "year": 2026, "currency": "CAD", "heights": True}
     write_grid(g, CRS, WEB / slug / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

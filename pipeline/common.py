@@ -19,7 +19,8 @@ RAW, WEB = ROOT / "data" / "raw", ROOT / "data" / "web"
 CELL, STEP, REACH = 100, 10, 60  # 100 m squares; street points every 10 m, to the nearest lot within 60 m
 WAYS = ("streets", "every_lot", "taxed_lot")  # how each budget line is spread; anything else is left out
 # land use classes shared by every city, for the map's colours; one letter each in the grid
-CODES = {"houses": "h", "multi": "m", "commercial": "c", "industrial": "i", "public": "p", "vacant": "v", "other": "o"}
+TOWER_STOREYS = 5  # apartments and condominiums of five storeys or more count as mid- and high-rise on the map
+CODES = {"houses": "h", "multi": "m", "tower": "r", "commercial": "c", "industrial": "i", "public": "p", "vacant": "v", "other": "o"}
 
 
 def sig(x: float, n: int = 2) -> float:
