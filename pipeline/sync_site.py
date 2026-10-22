@@ -53,7 +53,7 @@ def main() -> None:
                                    "cells_surplus", "cells_deficit", "surplus_total", "median_net", "cost_to_tax", "left_out")}
         entry |= {"budget": s["budget"], "classes": classes(s["groups"]), "groups": s["groups"]}
         if s.get("region"):  # a metro region: one map, its municipalities' own summaries for the map's municipality menu
-            entry |= {"region": True, "members": [{"code": m["code"], "name": m["name"], "box": m["box"], "tax_total": m["tax_total"],
+            entry |= {"region": True, "in_tables": bool(s.get("in_tables")), "members": [{"code": m["code"], "name": m["name"], "box": m["box"], "tax_total": m["tax_total"],
                                                    "lot_ha": m["lot_ha"], "classes": classes(m["groups"])} for m in s["members"]]}
         cities.append(entry)
     cities.sort(key=lambda c: c["name"])  # alphabetical, for the page's lists and the city menu

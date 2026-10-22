@@ -25,6 +25,7 @@ import zipfile
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import shapely
 
 from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
@@ -41,9 +42,13 @@ INDUSTRIAL = re.compile(r"WAREHOUSE|FACTORY|WORKSHOP|WORKS\b|DEPOT|INDUSTRIAL|ST
 # RA 2026-27 columns (row 9 of RA_LA_Data_2026-27), £ thousands
 RA = {"highways": 28, "children": 37, "adults": 56, "public_health": 79, "housing": 87, "cultural": 94, "environment": 123,
       "planning": 132, "police": 133, "fire": 134, "central": 146, "other": 147}
-CLASS = {"houses": "houses", "flats": "multi", "commercial": "commercial", "industrial": "industrial", "exempt": "public"}
+CLASS = {"houses": "houses", "flats": "multi", "commercial": "commercial", "industrial": "industrial", "exempt": "public", "parks": "public"}
+# land no one pays council tax or business rates on, cut out of the output areas (which cover all land) as its own lots
+GREEN = ["park", "forest", "grass", "meadow", "recreation_ground", "cemetery", "allotments", "nature_reserve", "heath", "scrub"]
+MIN_OPEN = 5_000  # m², half a hectare
 LABELS = {"houses": "Mostly houses", "flats": "Mostly flats and maisonettes", "commercial": "Mostly shops, offices and other businesses",
-          "industrial": "Mostly warehouses, factories and workshops", "exempt": "No homes or business properties (parks, public land)"}
+          "industrial": "Mostly warehouses, factories and workshops", "exempt": "No homes or business properties",
+          "parks": "Parks, woods, cemeteries and water"}
 
 
 def num(s: pd.Series) -> pd.Series:
@@ -104,20 +109,59 @@ def budgets(la: pd.DataFrame, lsoa: pd.DataFrame) -> dict[str, dict]:
     r = pd.read_excel(DIR / "ra_2026-27_part1.ods", sheet_name="RA_LA_Data_2026-27", engine="odf", header=None)
     d = r.iloc[10:].copy()
     d.columns = range(d.shape[1])
-    val = lambda row, c: float(pd.to_numeric(row[c], errors="coerce") or 0) * 1000  # noqa: E731
+    def val(row, c) -> float:
+        v = pd.to_numeric(row[c], errors="coerce")
+        return 0.0 if pd.isna(v) else float(v) * 1000
     gla = d[d[2].astype(str).str.strip() == "Greater London Authority"].iloc[0]
     gla_pf = val(gla, RA["police"]) + val(gla, RA["fire"])
     base = lsoa.groupby("la")["base"].sum()
+    rows = {code: d[d[1].astype(str).str.strip() == code].iloc[0] for code in la.index}
+    have = {code: {k: val(r, c) for k, c in RA.items()} for code, r in rows.items()
+            if pd.to_numeric(pd.Series([r[c] for c in RA.values()]), errors="coerce").notna().any()}
+    # an authority that sent no return (Greenwich, for 2026-27): each service at the others' spending per band D
+    # equivalent home, times its own council tax base
+    per = {k: sum(v[k] for v in have.values()) / base[list(have)].sum() for k in RA}
     out = {}
     for code in la.index:
-        row = d[d[1].astype(str).str.strip() == code].iloc[0]
-        v = {k: val(row, c) for k, c in RA.items()}
+        imputed = code not in have
+        v = have.get(code) or {k: per[k] * base[code] for k in RA}
         streets = max(v["highways"], 0) + max(v["environment"], 0)  # parking income can make highways negative (Westminster)
         every = max(v["cultural"], 0)
         rest = sum(x for k, x in v.items() if k not in ("highways", "environment", "cultural"))
         gla_share = gla_pf * base[code] / base.sum()
-        out[code] = {"streets": streets, "every_lot": every, "taxed_lot": max(rest, 0) + gla_share, "services": v, "gla_police_fire": gla_share}
+        out[code] = {"streets": streets, "every_lot": every, "taxed_lot": max(rest, 0) + gla_share, "services": v, "gla_police_fire": gla_share,
+                     "imputed": imputed}
+        if imputed:
+            print(f"  {la.loc[code, 'name']}: no 2026-27 return; services estimated from the other authorities, £{sum(v.values()) / 1e6:,.0f}M")
     return out
+
+
+def open_land(oa: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Each output area split into the part with its homes and businesses and its parks, woods and water (OpenStreetMap
+    land use and water polygons of half a hectare or more): two lots where it has both."""
+    src = f"zip://{DIR / 'greater-london-osm.shp.zip'}!"
+    green = gpd.read_file(src + "gis_osm_landuse_a_free_1.shp", columns=["fclass"])
+    water = gpd.read_file(src + "gis_osm_water_a_free_1.shp", columns=["fclass"])
+    o = pd.concat([green[green["fclass"].isin(GREEN)], water], ignore_index=True).to_crs(CRS)
+    o = o[o.geometry.area >= MIN_OPEN]
+    gi, oi = np.asarray(shapely.make_valid(o.geometry.values)), np.asarray(oa.geometry.values)
+    ai, gj = shapely.STRtree(gi).query(oi, predicate="intersects")
+    pieces = gpd.GeoDataFrame({"oa": ai}, geometry=shapely.intersection(oi[ai], gi[gj]), crs=CRS)
+    pieces = pieces[pieces.geometry.area > 0]
+    opened = pieces.dissolve(by="oa").geometry  # the open land in each output area
+    built = oa.copy()
+    built.loc[opened.index, "geometry"] = shapely.difference(oi[opened.index], opened.values)
+    built = built[built.geometry.area > 1]  # an output area all of open land keeps no built part
+    parks = oa.loc[opened.index, ["OA21CD", "LSOA21CD", "la"]].copy()
+    parks = gpd.GeoDataFrame(parks, geometry=opened.values, crs=CRS)
+    parks = parks[parks.geometry.area >= MIN_OPEN / 5]
+    for c in ("households", "ct", "nndr", "rv", "ind_rv", "tax", "value", "land", "flats"):
+        parks[c] = 0.0
+    parks["group"], parks["taxed"], parks["served"] = "parks", False, False
+    # an output area whose homes or businesses would be left without land keeps its whole area
+    lost = oa.index[(oa["tax"] > 0) & ~oa.index.isin(built.index)]
+    built = pd.concat([built, oa.loc[lost]])
+    return gpd.GeoDataFrame(pd.concat([built, parks], ignore_index=True), geometry="geometry", crs=CRS)
 
 
 def build() -> None:
@@ -142,6 +186,9 @@ def build() -> None:
     oa["value"], oa["land"] = 0.0, 0.0  # homes have bands, not values; business properties have rents
     oa["taxed"] = oa["tax"] > 0
     oa["served"] = oa["taxed"]
+    whole = oa.geometry.area.sum()
+    oa = open_land(oa)
+    print(f"open land cut out: {oa.loc[oa['group'] == 'parks'].geometry.area.sum() / whole * 100:.1f}% of the output areas' area")
     roads = gpd.read_file(f"zip://{DIR / 'greater-london-osm.shp.zip'}!gis_osm_roads_free_1.shp", columns=["fclass"]).to_crs(CRS)
     roads = roads[roads["fclass"].isin(["primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "service"])]
     money = budgets(la, lsoa)
@@ -173,7 +220,7 @@ def build() -> None:
         mm.update({"code": code, "name": row["name"], "tax_total": float(p["tax"].sum()), "council_tax": float(p["ct"].sum()),
                    "business_rates": float(p["nndr"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
                    "cost_total": float(p["cost"].sum()), "net_total": float(p["net"].sum()),
-                   "budget": {**info, "services": b["services"], "gla_police_fire": b["gla_police_fire"]}, "groups": groups,
+                   "budget": {**info, "services": b["services"], "gla_police_fire": b["gla_police_fire"], "imputed": b["imputed"]}, "groups": groups,
                    "box": [round(float(v), 4) for v in box]})
         houses = next((r for r in groups if r["key"] == "houses"), None)
         flats = next((r for r in groups if r["key"] == "flats"), None)
@@ -184,7 +231,9 @@ def build() -> None:
                          geometry="geometry", crs=CRS)
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "London", "country": "United Kingdom", "centre": [51.5074, -0.1278], "year": 2026, "currency": "GBP",
-            "heights": False, "members": [{"code": m["code"], "name": m["name"], "box": m["box"]} for m in members]}
+            "heights": False, "member_noun": "Borough", "all_label": "All of London (33 authorities)",
+            "tax_note": "London’s tax here is council tax, the Mayor’s precept included, and the 67% of business rates kept in London.",
+            "members": [{"code": m["code"], "name": m["name"], "box": m["box"]} for m in members]}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:
