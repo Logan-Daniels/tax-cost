@@ -53,8 +53,10 @@ def main() -> None:
                                    "cells_surplus", "cells_deficit", "surplus_total", "median_net", "cost_to_tax", "left_out")}
         entry |= {"budget": s["budget"], "classes": classes(s["groups"]), "groups": s["groups"]}
         if s.get("region"):  # a metro region: one map, its municipalities' own summaries for the map's municipality menu
+            extra = ("council_tax", "business_rates", "cost_total", "net_total")  # London's authorities, scaled together
             entry |= {"region": True, "in_tables": bool(s.get("in_tables")), "members": [{"code": m["code"], "name": m["name"], "box": m["box"], "tax_total": m["tax_total"],
-                                                   "lot_ha": m["lot_ha"], "classes": classes(m["groups"])} for m in s["members"]]}
+                                                   "lot_ha": m["lot_ha"], "classes": classes(m["groups"]), **{k: m[k] for k in extra if k in m}}
+                                                  for m in s["members"]]}
         cities.append(entry)
     cities.sort(key=lambda c: c["name"])  # alphabetical, for the page's lists and the city menu
     SRC.mkdir(parents=True, exist_ok=True)
