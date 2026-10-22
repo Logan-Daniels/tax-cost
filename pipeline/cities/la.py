@@ -21,13 +21,15 @@ SLUG, CRS = "la", 2229  # NAD83 / California zone 5 (US feet), as the County dra
 METRIC = 32611  # WGS 84 / UTM zone 11N
 DIR = RAW / SLUG
 ROADS = "https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/eGIS_Addressing_ROAD_LINES/FeatureServer/0/query"
-# FY2024-25 General Fund (City open budget): property tax $2,909.1 million (property tax $2,766.5 million and the
-# former CRA increment $142.6 million); appropriations $9,383 million, less the tax and revenue anticipation notes
+# Property tax: the FY2025-26 adopted General Fund's, $3,011.7 million (property tax $2,839.1 million and the former CRA
+# increment $172.6 million; the City's 2025-26 Budget Summary Booklet). Costs: the FY2024-25 General Fund (City open
+# budget, the latest with each department's General Fund appropriation; the 2025-26 books split departments only for
+# all funds, or by share of unrestricted revenue, a different measure): appropriations $9,383 million, less the tax and revenue anticipation notes
 # ($1,431 million, borrowed and repaid within the year) and the unappropriated balance ($338 million). Street Services,
 # Transportation, Street Lighting, Engineering and Sanitation along the streets; Recreation and Parks, Capital
 # Finance Administration (debt) and capital improvements over all lots; the rest over taxed lots with buildings.
 # The schools (LAUSD), Water and Power, the airports and the port are outside the fund.
-CITY_TAX = 2_909.1e6
+CITY_TAX = 3_011.7e6
 TOTAL, LEFT_OUT = 9_383.0, 1_431.0 + 338.0
 STREETS = 208.0 + 217.0 + 51.0 + 121.0 + 417.0
 EVERY_LOT = 290.0 + 212.0 + 24.0
