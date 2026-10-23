@@ -1,6 +1,6 @@
 """New York City: every tax lot in MapPLUTO (NYC Planning, with the Department of Finance's assessed and exempt values),
 taxed at its class's FY2026 rate and scaled to each class's FY2026 levy (DOF's Annual Report, Table 19), against the
-City's FY2026 adopted expense budget by agency (NYC Open Data, Expense Budget), spread as in DECISIONS.md.
+City's FY2027 adopted expense budget by agency (NYC Open Data, Expense Budget), spread as in DECISIONS.md.
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.nyc_fetch   # once, about an hour
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.nyc
@@ -18,10 +18,14 @@ SLUG, CRS = "nyc", 32618  # WGS 84 / UTM zone 18N
 DIR = RAW / "nyc"
 RATE = {1: 0.19843, 2: 0.12439, 3: 0.11108, 4: 0.10848}  # FY2026 final rates, on assessed value
 LEVY = {1: 5_430.3e6, 2: 14_869.4e6, 4: 14_532.0e6}  # FY2026 class levies; class 3 is mostly utility equipment and franchises off the lots
-# FY2026 adopted expense budget (publication of 30 June 2025), $ millions, by agency: $114,330 million in all
-TOTAL, LEFT_OUT = 114_330, 32_682 + 1_369 + 1_677  # schools (Education, CUNY) and water and sewers (Environmental Protection, paid by water rates)
-STREETS = 1_449 + 1_947  # Transportation and Sanitation (collection and street cleaning) along the streets
-EVERY_LOT = 618 + 3_672  # Parks and Recreation and Debt Service over all lots
+# FY2027 adopted expense budget (NYC Open Data mwzb-yiwb, publication of 30 June 2026), $ millions, by agency: $117,791
+# million in all. The tax stays on the FY2026 final rates and levies: the Council hasn't adopted final FY2027 rates (a
+# law signed 25 September 2026 lets it choose a lower class-share cap until 1 December), and Finance bills FY2027 at the
+# FY2026 rates meanwhile. (FY2026: $114,385 million; Education 32,682, CUNY 1,369, DEP 1,677, DOT 1,449, Sanitation
+# 1,947, Parks 618, Debt Service 3,672.)
+TOTAL, LEFT_OUT = 117_791, 34_997 + 1_554 + 1_752  # schools (Education, CUNY) and water and sewers (Environmental Protection, paid by water rates)
+STREETS = 1_503 + 1_988  # Transportation and Sanitation (collection and street cleaning) along the streets
+EVERY_LOT = 688 + 4_874  # Parks and Recreation and Debt Service over all lots
 USE = {"01": "houses", "02": "walkups", "03": "elevator", "04": "mixed", "05": "commercial", "06": "industrial", "07": "transport",
        "08": "institutions", "09": "open", "10": "parking", "11": "vacant"}
 CLASS = {"houses": "houses", "walkups": "multi", "elevator": "multi", "mixed": "commercial", "commercial": "commercial",
