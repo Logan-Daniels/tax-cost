@@ -1,7 +1,7 @@
 """Washington, DC: every property's 2026 real property tax from the Office of Tax and Revenue's records (the
 Integrated Tax System Public Extract, ITSPE), placed on the Common Ownership Lots (Owner Polygons) by square, suffix
 and lot, with condominium units and other records without a polygon of their own shared over the lots of their square,
-against the District's FY2026 local-funds budget, spread as in DECISIONS.md. The District is a city and a state at
+against the District's FY2027 local-funds budget, spread as in DECISIONS.md. The District is a city and a state at
 once; its real property tax is all its own.
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.dc
@@ -23,10 +23,12 @@ OWNER = f"{DCGIS}/Property_and_Land_WebMercator/FeatureServer/40"
 ITSPE = "https://services.arcgis.com/neT9SoYxizqTHZPH/arcgis/rest/services/ITSPE_08172026/FeatureServer/0"
 ROADS = f"{DCGIS}/Transportation_WebMercator/MapServer/162"  # Roadway SubBlock: centrelines, block by block
 FIELDS = "SSL,SQUARE,USECODE,PROPTYPE,CLASSTYPE,ANNUALTAX,ASSESSMENT,NEWLAND,NEWIMPR"
-# FY2026 Local Budget Act (Bill 26-262, as amended 28 July 2025), local funds, $ millions: $12,068.0 million in all
-TOTAL, SCHOOLS = 12_068.0, 3_742.6  # the public education systems title left out
-STREETS = 176.3 + 104.6  # Public Works (collection, street cleaning) and the District Department of Transportation
-EVERY_LOT = 80.6 + 1_321.7 + 42.1 + 11.0  # Parks and Recreation; repayment of loans and interest, pay-as-you-go capital, issuance
+# FY2027 Local Budget Act of 2026 (Bill 26-659, the amendment in the nature of a substitute adopted at second reading,
+# 23 June 2026; data/raw/dc/lba_fy2027.pdf; where the text shows an amount struck and another inserted, the inserted
+# one), local funds, $ millions: $12,242.7 million in all. (FY2026: $12,068.0 million.)
+TOTAL, SCHOOLS = 12_242.67, 3_862.08  # the public education system title left out
+STREETS = 179.23 + 99.41  # Public Works (collection, street cleaning) and the District Department of Transportation
+EVERY_LOT = 74.95 + 1_299.43 + 40.65 + 13.0  # Parks and Recreation; repayment of loans and interest, pay-as-you-go capital, issuance costs
 CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "commercial": "commercial", "industrial": "industrial",
          "vacant": "vacant", "exempt": "public", "other": "other"}
 LABELS = {"houses": "Houses and row houses", "apartments": "Apartment buildings and co-operatives", "condos": "Condominiums",
