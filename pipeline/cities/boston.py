@@ -35,17 +35,30 @@ def lots() -> gpd.GeoDataFrame:
     a.columns = [c.strip() for c in a.columns]
     a["tax"], a["land"], a["value"] = num(a["GROSS_TAX"]), num(a["LAND_VALUE"]), num(a["TOTAL_VALUE"])
     a["gid"] = a["GIS_ID"].astype(str).str.strip()
+    # density: floor area only (GROSS_AREA, square feet to m²). The file's dwelling counts (RES_UNITS) are kept for
+    # condominium buildings alone, not houses or apartment buildings, so there is no homes view for Boston. A
+    # condominium's area is on its units' records; in a few buildings every unit carries the whole building's area,
+    # which then counts once.
+    a["floor"] = num(a["GROSS_AREA"]) * 0.092903
+    cd = a["LU"].astype(str).str.split(" - ").str[0].str.strip().eq("CD")
+    same = a[cd].groupby("GIS_ID")["floor"].transform(lambda v: len(v) > 1 and v.nunique() == 1)
+    repeat = pd.Series(False, index=a.index)
+    repeat[same.index] = same.astype(bool) & a.loc[same.index].duplicated("GIS_ID")
+    a.loc[repeat, "floor"] = 0.0
+    # condominium parking spaces (CP) each carry their garage's whole area: count it once per building
+    cp = a["LU"].astype(str).str.split(" - ").str[0].str.strip().eq("CP")
+    a.loc[cp & a[cp].duplicated("GIS_ID").reindex(a.index, fill_value=False), "floor"] = 0.0
     a["lu"] = a["LU"].astype(str).str.split(" - ").str[0].str.strip()
     # a building's storeys: the houses' floors, or the highest floor any of its condominium units is on
     a["storeys"] = pd.concat([pd.to_numeric(a["RES_FLOOR"], errors="coerce"), pd.to_numeric(a["CD_FLOOR"], errors="coerce")], axis=1).max(axis=1)
     lu = a.groupby("gid")["lu"].agg(lambda s: "CM" if s.isin(["CM", "CD", "CP"]).any() else s.mode().iat[0])
-    by = a.groupby("gid")[["tax", "land", "value"]].sum().assign(lu=lu, storeys=a.groupby("gid")["storeys"].max())
+    by = a.groupby("gid")[["tax", "land", "value", "floor"]].sum().assign(lu=lu, storeys=a.groupby("gid")["storeys"].max())
     z = zipfile.ZipFile(PARCELS)
     p = gpd.read_file(f"zip://{PARCELS}!{next(n for n in z.namelist() if n.endswith('.geojson'))}").to_crs(CRS)
     p["gid"] = p["MAP_PAR_ID"].astype(str).str.strip()
     p["geometry"] = p.geometry.make_valid().buffer(0)  # some polygons cross themselves
     p = p.dissolve(by="gid").reset_index()[["gid", "geometry"]]  # a few parcels come in pieces
-    p = p.merge(by, left_on="gid", right_index=True, how="left").fillna({"tax": 0, "land": 0, "value": 0, "lu": "", "storeys": 0})
+    p = p.merge(by, left_on="gid", right_index=True, how="left").fillna({"tax": 0, "land": 0, "value": 0, "floor": 0, "lu": "", "storeys": 0})
     p["group"] = p["lu"].map(GROUPS).fillna("other")
     p.loc[(p["tax"] <= 0) & (p["group"] != "exempt"), "group"] = "exempt"  # untaxed land, whatever its use
     p["taxed"] = p["tax"] > 0

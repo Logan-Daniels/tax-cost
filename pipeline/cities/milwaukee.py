@@ -70,8 +70,16 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["built"] = (num("BLDG_AREA") > 0) | (num("NumberOfBu") > 0)
     p["storeys"] = num("NR_STORIES")
     p["group"] = p["FK_LandUse"].map(group)
+    # density: building area (square feet to m²), and dwelling units from the Master Property File (MPROP), on
+    # residential land uses only (its NR_UNITS also counts hotel rooms, storage units and the like)
+    p["floor"] = num("BLDG_AREA") * 0.092903
+    mp = pd.read_csv(DIR / "mprop.csv", dtype=str, usecols=["TAXKEY", "NR_UNITS", "LAND_USE"])
+    mp = mp[pd.to_numeric(mp["LAND_USE"], errors="coerce").between(8810, 8899)]
+    units = pd.to_numeric(mp["NR_UNITS"], errors="coerce").fillna(0).groupby(mp["TAXKEY"].str.zfill(10)).sum()
+    p["homes"] = p["Taxkey"].astype(str).str.zfill(10).map(units).fillna(0)
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
     agg = p.groupby("key").agg(assessed=("assessed", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), storeys=("storeys", "max"),
+                               homes=("homes", "sum"), floor=("floor", "sum"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)

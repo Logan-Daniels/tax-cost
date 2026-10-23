@@ -88,7 +88,7 @@ def read_town(tid: int) -> gpd.GeoDataFrame:
     tax = next(n for n in names if re.search(r"taxpar[^/]*\.shp$", n, re.I))
     ass = next(n for n in names if re.search(r"assess[^/]*\.dbf$", n, re.I))
     t = pyogrio.read_dataframe(f"zip://{path}!{tax}", columns=["LOC_ID", "POLY_TYPE"])
-    a = pyogrio.read_dataframe(f"zip://{path}!{ass}", read_geometry=False, columns=["LOC_ID", "TOTAL_VAL", "LAND_VAL", "BLDG_VAL", "USE_CODE", "UNITS", "STORIES"])
+    a = pyogrio.read_dataframe(f"zip://{path}!{ass}", read_geometry=False, columns=["LOC_ID", "TOTAL_VAL", "LAND_VAL", "BLDG_VAL", "USE_CODE", "UNITS", "STORIES", "BLD_AREA"])
     t = t[t["LOC_ID"].notna()].dissolve(by="LOC_ID").reset_index()[["LOC_ID", "geometry"]]
     return gpd.GeoDataFrame(a.merge(t, on="LOC_ID", how="inner"), geometry="geometry", crs=t.crs)
 
@@ -101,6 +101,7 @@ def town_lots(tid: int, rates: pd.Series) -> gpd.GeoDataFrame:
     num = lambda c: pd.to_numeric(g[c], errors="coerce").fillna(0)  # noqa: E731
     g["value"], g["land"], g["bldg"] = num("TOTAL_VAL"), num("LAND_VAL"), num("BLDG_VAL")
     g["storeys"] = pd.to_numeric(g["STORIES"].astype(str).str.extract(r"(\d+(?:\.\d+)?)")[0], errors="coerce").fillna(0)
+    g["floor"] = num("BLD_AREA") * 0.092903  # gross building area, square feet to m² (UNITS is too unevenly kept between towns for homes)
     g["group"] = g["USE_CODE"].map(group)
     g["rc"] = g["USE_CODE"].map(rate_class)
     g["raw_tax"] = g["value"] * g["rc"].map(lambda c: rates.get(c, rates.get("R", 0))) / 1000
@@ -108,7 +109,7 @@ def town_lots(tid: int, rates: pd.Series) -> gpd.GeoDataFrame:
     g["key"] = g["LOC_ID"].fillna("").astype(str)
     g.loc[g["key"] == "", "key"] = g.geometry.normalize().to_wkb(hex=True)
     agg = g.groupby("key").agg(value=("value", "sum"), land=("land", "max"), built=("bldg", lambda s: (s > 0).any()), storeys=("storeys", "max"),
-                               raw_tax=("raw_tax", "sum"), rcs=("rc", lambda s: "C" if s.isin(["C", "I"]).any() and not s.eq("R").any() else "R"),
+                               raw_tax=("raw_tax", "sum"), floor=("floor", "sum"), rcs=("rc", lambda s: "C" if s.isin(["C", "I"]).any() and not s.eq("R").any() else "R"),
                                group=("group", lambda s: "condos" if (s == "condos").any() else s.mode().iat[0]))
     out = gpd.GeoDataFrame(agg, geometry=g.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
     out["geometry"] = out.geometry.make_valid().buffer(0)
@@ -180,7 +181,7 @@ def build() -> None:
         box = gpd.GeoSeries([p.geometry.union_all().envelope], crs=CRS).to_crs(4326).total_bounds
         members.append({"code": code, "name": name, "tax_total": float(p["tax"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
                         "budget": {**info, **spend}, "groups": groups, "box": [round(float(v), 4) for v in box]})
-        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry"]])
+        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "floor"]])
         houses = next((x for x in groups if x["key"] == "houses"), {})
         print(f"  {name}: {len(p):,} lots, tax ${p['tax'].sum() / 1e6:,.1f}M, spending ${info['total'] / 1e6:,.1f}M "
               f"({info['placed_pct']:.0f}% of street points placed); houses {houses.get('ratio') or 0:.2f}", flush=True)

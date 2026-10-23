@@ -9,6 +9,7 @@ DECISIONS.md.
 from __future__ import annotations
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 import pyogrio
 
@@ -59,6 +60,13 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     storeys = pd.to_numeric(st["number_of_stories"], errors="coerce").where(lambda v: v <= 80)
     r["storeys"] = r["parcel_number"].map(dict(zip(st["parcel_number"], storeys)))
     r["built"] = num("assessed_improvement_value") > 0
+    # density: dwelling units on residential records (a built single-family or condominium record is at least one
+    # home; hotel rooms and commercial units are left out), and building area from the roll (property_area, fetched on
+    # its own like the storeys), square feet to m²
+    sres, mres = r["use_code"].eq("SRES"), r["use_code"].eq("MRES")
+    r["homes"] = np.where(mres, r["units"], np.where(sres & r["built"], r["units"].clip(lower=1), 0.0))
+    ar = pd.read_csv(DIR / "roll_2025_area.csv", dtype=str)
+    r["floor"] = r["parcel_number"].map(dict(zip(ar["parcel_number"], pd.to_numeric(ar["property_area"], errors="coerce")))).fillna(0) * 0.092903
     r["group"] = [group(u, c, n) for u, c, n in zip(r["use_code"], r["property_class_code"], r["units"])]
     parcels = pyogrio.read_dataframe(DIR / "parcels.geojson", columns=["blklot", "mapblklot", "active"])
     parcels = parcels[parcels["active"].astype(str).str.lower() == "true"]
@@ -66,6 +74,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     r["map"] = r["parcel_number"].map(to_map)
     placed = r["map"].notna()
     by = r[placed].groupby("map").agg(net=("net", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), units=("units", "sum"), storeys=("storeys", "max"),
+                                      homes=("homes", "sum"), floor=("floor", "sum"),
                                       group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     shapes = parcels.drop_duplicates("mapblklot").set_index("mapblklot")
     shapes = shapes[shapes.index.isin(by.index) | (shapes["blklot"] == shapes.index)]  # map lots, with or without a roll record
