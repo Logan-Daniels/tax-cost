@@ -50,7 +50,7 @@ def tax_class(bc: pd.Series) -> pd.Series:
 def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p = pd.concat([gpd.read_parquet(f) for f in sorted(glob.glob(str(DIR / "pluto" / "part_*.parquet")))], ignore_index=True)
     p = gpd.GeoDataFrame(p, geometry="geometry", crs=4326).to_crs(CRS)
-    for c in ("AssessTot", "ExemptTot", "AssessLand", "BldgArea"):
+    for c in ("AssessTot", "ExemptTot", "AssessLand", "BldgArea", "UnitsRes"):
         p[c] = pd.to_numeric(p[c], errors="coerce").fillna(0)
     p["cls_tax"] = tax_class(p["BldgClass"])
     p["taxable"] = (p["AssessTot"] - p["ExemptTot"]).clip(lower=0)
@@ -66,6 +66,8 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p = p[p.geometry.area > 0].reset_index(drop=True)
     p["taxed"] = p["tax"] > 0
     p["served"] = p["taxed"] & (p["BldgArea"] > 0) & (p["group"] != "vacant")
+    p["homes"] = p["UnitsRes"]  # PLUTO's residential units
+    p["floor"] = p["BldgArea"] * 0.092903  # PLUTO's gross building floor area, square feet to m²
     return p, {"lots": int(len(p)), "scale": {str(k): float(v) for k, v in scale.items()}}
 
 

@@ -72,6 +72,9 @@ def spread(lots: gpd.GeoDataFrame, streets: gpd.GeoSeries, budget: dict[str, flo
                   "per_m": budget["streets"] / (km * 1000), **{w: budget[w] for w in WAYS}, "total": total}
 
 
+DENSITY = ("homes", "floor")  # dwelling units, and building floor area in square metres
+
+
 def grid(lots: gpd.GeoDataFrame, cols: list[str]) -> pd.DataFrame:
     """Every lot's columns shared over 100 m squares by area of overlap; one row per square with any lot in it."""
     xmin, ymin, xmax, ymax = lots.total_bounds
@@ -85,7 +88,9 @@ def grid(lots: gpd.GeoDataFrame, cols: list[str]) -> pd.DataFrame:
     ok = a > 0
     pi, ci, a = pi[ok], ci[ok], a[ok]
     f = a / shapely.area(geoms[pi])
-    d = pd.DataFrame({"cell": ci, "lot_area": a, **{c: lots[c].values[pi] * f for c in cols}})
+    # density, where a city's data have it: dwelling units (homes) and building floor area (m²), shared like the tax
+    cols = list(cols) + [c for c in DENSITY if c in lots and c not in cols and pd.to_numeric(lots[c], errors="coerce").fillna(0).sum() > 0]
+    d = pd.DataFrame({"cell": ci, "lot_area": a, **{c: pd.to_numeric(lots[c], errors="coerce").fillna(0).values[pi] * f for c in cols}})
     g = d.groupby("cell").sum()
     g["x0"], g["y0"] = x0 + ii[g.index] * CELL, y0 + jj[g.index] * CELL
     if "cls" in lots:  # each square's land use: the classes' shares of its lot area, the largest first
@@ -121,7 +126,8 @@ def scale(vals: pd.Series) -> dict:
 
 def write_grid(g: pd.DataFrame, crs, path: Path, meta: dict) -> None:
     """The squares as GeoJSON polygons in WGS84, with t (tax), c (cost), n (balance), v (value), l (land value),
-    rounded to the nearest $100 (values to the nearest $1,000)."""
+    rounded to the nearest $100 (values to the nearest $1,000), and, where the city's lots carry them, h (homes) and f
+    (building floor area, m²)."""
     to = Transformer.from_crs(crs, 4326, always_xy=True)
     feats = []
     for i, r in g.iterrows():
@@ -131,8 +137,14 @@ def write_grid(g: pd.DataFrame, crs, path: Path, meta: dict) -> None:
         feats.append({"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[round(a, 4), round(b, 4)] for a, b in zip(lon, lat)]]},  # about 10 m
                       "properties": {"t": int(round(r.tax, -2)), "c": int(round(r.cost, -2)), "n": int(round(r.net, -2)),
                                      "v": int(round(r.value / 1000)), "l": int(round(r.land / 1000)), "p": int(round(r.lot_area / 100)),
-                                     **({"u": r.u, "ut": r.ut, "m": r.mix} if "u" in g else {}), **({"mn": r.mn} if "mn" in g else {})}})
-    meta = {**meta, "measures": {"n": diverging(g.net), "t": scale(g.tax), "c": scale(g.cost), "v": {**scale(g.value / 1000), "mult": 1000}}}
+                                     **({"u": r.u, "ut": r.ut, "m": r.mix} if "u" in g else {}), **({"mn": r.mn} if "mn" in g else {}),
+                                     **({"h": round(float(r.homes), 1)} if "homes" in g else {}), **({"f": int(round(r.floor, -1))} if "floor" in g else {})}})
+    measures = {"n": diverging(g.net), "t": scale(g.tax), "c": scale(g.cost), "v": {**scale(g.value / 1000), "mult": 1000}}
+    if "homes" in g:  # homes per hectare (each square is a hectare)
+        measures["h"] = scale(g.homes)
+    if "floor" in g:  # floor area per hectare in m²: a floor-area ratio of f / 10,000
+        measures["f"] = scale(g.floor)
+    meta = {**meta, "measures": measures}
     write_json(path, {"type": "FeatureCollection", "meta": meta, "features": feats})
 
 
