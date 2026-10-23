@@ -57,6 +57,7 @@ def lots(p: gpd.GeoDataFrame, tax_total: float, by_major: pd.DataFrame) -> gpd.G
     p.loc[first, "land"] = m["land"].fillna(0).values
     p.loc[first, "built"] = True
     p.loc[condo & ~first, ["taxable", "value", "land"]] = 0.0
+    p["homes"], p["floor"] = S.density(p, first)
     p["group"] = [S.group(t, u) for t, u in zip(p["PROPTYPE"], p["PREUSE_DESC"])]
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
@@ -138,7 +139,7 @@ def build() -> None:
         box = gpd.GeoSeries([p.geometry.union_all().envelope], crs=CRS).to_crs(4326).total_bounds
         members.append({"code": code, "name": name, "tax_total": float(p["tax"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
                         "budget": {**info, "spend_by_function": sp, "debt": c["debt"]}, "groups": groups, "box": [round(float(v), 4) for v in box]})
-        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry"]])
+        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "homes", "floor"]])
         houses = next((r for r in groups if r["key"] == "houses"), {})
         print(f"  {name}: {len(p):,} lots, tax ${p['tax'].sum() / 1e6:,.1f}M, spending ${info['total'] / 1e6:,.1f}M "
               f"({info['placed_pct']:.0f}% of street points placed); houses {houses.get('ratio') or 0:.2f}")

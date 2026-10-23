@@ -85,6 +85,28 @@ def fetch() -> gpd.GeoDataFrame:
     return g
 
 
+def density(p: pd.DataFrame, first: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """Dwelling units and floor area (m²) per parcel from the Assessor's extracts (data/raw/seattle/kc_extracts): houses'
+    living units and living area (EXTR_ResBldg), apartment complexes' units (EXTR_AptComplex), commercial buildings'
+    gross area, apartment buildings included (EXTR_CommBldg), and a condominium's units and their average size
+    (EXTR_CondoComplex) on the first parcel of its building, where its accounts go too."""
+    x = DIR / "kc_extracts"
+    rd = lambda n, cols: pd.read_csv(x / n, dtype=str, encoding="latin-1", usecols=cols)  # noqa: E731
+    pin = lambda d: d["Major"].str.strip().str.zfill(6) + d["Minor"].str.strip().str.zfill(4)  # noqa: E731
+    n = lambda d, c: pd.to_numeric(d[c], errors="coerce").fillna(0)  # noqa: E731
+    res, apt = rd("EXTR_ResBldg.csv", ["Major", "Minor", "NbrLivingUnits", "SqFtTotLiving"]), rd("EXTR_AptComplex.csv", ["Major", "Minor", "NbrUnits"])
+    com, con = rd("EXTR_CommBldg.csv", ["Major", "Minor", "BldgGrossSqFt"]), rd("EXTR_CondoComplex.csv", ["Major", "NbrUnits", "AvgUnitSize"])
+    units = pd.concat([n(res, "NbrLivingUnits").groupby(pin(res)).sum(), n(apt, "NbrUnits").groupby(pin(apt)).sum()]).groupby(level=0).sum()
+    sqft = pd.concat([n(res, "SqFtTotLiving").groupby(pin(res)).sum(), n(com, "BldgGrossSqFt").groupby(pin(com)).sum()]).groupby(level=0).sum()
+    cmaj = con["Major"].str.strip().str.zfill(6)
+    c_units, c_sqft = n(con, "NbrUnits").groupby(cmaj).sum(), (n(con, "NbrUnits") * n(con, "AvgUnitSize")).groupby(cmaj).sum()
+    key = p["MAJOR"].astype(str).str.zfill(6) + p["MINOR"].astype(str).str.zfill(4)
+    major = p["MAJOR"].astype(str).str.zfill(6)
+    homes = key.map(units).fillna(0) + major.map(c_units).fillna(0).where(first, 0.0)
+    floor = (key.map(sqft).fillna(0) + major.map(c_sqft).fillna(0).where(first, 0.0)) * 0.092903
+    return homes, floor
+
+
 def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p = fetch().to_crs(CRS)
     num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0)  # noqa: E731
@@ -109,6 +131,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p.loc[first, "land"] = m["land"].fillna(0).values
     p.loc[first, "built"] = True
     p.loc[condo & ~first, ["taxable", "value", "land"]] = 0.0
+    p["homes"], p["floor"] = density(p, first)
     p["group"] = [group(t, u) for t, u in zip(p["PROPTYPE"], p["PREUSE_DESC"])]
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
