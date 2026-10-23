@@ -65,6 +65,11 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     o["built"] = pd.to_numeric(o["year_built"], errors="coerce").fillna(0) > 0
     st = pd.read_csv(DIR / "opa_stories.csv", dtype=str)  # OPA's number_stories, fetched on its own
     o["storeys"] = o["parcel_number"].astype(str).str.replace(r"\.0$", "", regex=True).str.zfill(9).map(dict(zip(st["parcel_number"].astype(str).str.replace(r"\.0$", "", regex=True).str.zfill(9), pd.to_numeric(st["number_stories"], errors="coerce"))))
+    # floor area: OPA's total_livable_area (fetched on its own; recorded for commercial buildings too), square feet to
+    # m². OPA keeps no dwelling counts, so Philadelphia has no homes view.
+    ar = pd.read_csv(DIR / "opa_area.csv", dtype=str)
+    key9 = lambda s: s.astype(str).str.replace(r"\.0$", "", regex=True).str.zfill(9)  # noqa: E731
+    o["floor"] = key9(o["parcel_number"]).map(dict(zip(key9(ar["parcel_number"]), pd.to_numeric(ar["total_livable_area"], errors="coerce")))).fillna(0) * 0.092903
     pts = gpd.GeoDataFrame(o, geometry=gpd.points_from_xy(o["lon"], o["lat"]), crs=4326).dropna(subset=["lon", "lat"]).to_crs(CRS)
     parcels = pd.concat([gpd.read_file(f) for f in sorted(glob.glob(str(DIR / "pwd_*.geojson")))], ignore_index=True).to_crs(CRS)
     parcels["geometry"] = parcels.geometry.make_valid().buffer(0)
@@ -72,12 +77,13 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     hit = gpd.sjoin(pts, parcels[["geometry"]], how="inner", predicate="within")
     hit = hit[~hit.index.duplicated()]
     top = hit.sort_values("market_value", ascending=False).drop_duplicates("index_right").set_index("index_right")["cat"]
-    by = hit.groupby("index_right").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), storeys=("storeys", "max"))
+    by = hit.groupby("index_right").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), storeys=("storeys", "max"),
+                                        floor=("floor", "sum"))
     p = parcels.loc[by.index, ["geometry"]].join(by)
     p["group"] = top.reindex(p.index).map(GROUPS).fillna("other")
     p.loc[p["tax"] <= 0, "group"] = "exempt"
     # parcels with no OPA record (rights of way, some public land) count as exempt land
-    rest = parcels.drop(index=by.index).assign(tax=0.0, value=0.0, land=0.0, built=False, group="exempt")
+    rest = parcels.drop(index=by.index).assign(tax=0.0, value=0.0, land=0.0, floor=0.0, built=False, group="exempt")
     p = gpd.GeoDataFrame(pd.concat([p, rest]), geometry="geometry", crs=CRS).reset_index(drop=True)
     p["taxed"] = p["tax"] > 0
     p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")

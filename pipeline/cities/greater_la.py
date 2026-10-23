@@ -39,11 +39,12 @@ def city_lots(city: str) -> gpd.GeoDataFrame:
     p["land"] = num("Roll_LandValue")
     p["built"] = num("Roll_ImpValue") > 0
     p["group"] = p["UseCode"].map(L.group)
+    p["homes"], p["floor"] = L.density(p)
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
     n = p.groupby("key")["AIN"].transform("size")
     p.loc[(n > 1) & p["group"].isin(["houses", "condos", "apartments"]), "group"] = "condos"
     agg = p.groupby("key").agg(value=("value", "sum"), net=("net", "sum"), land=("land", "sum"), built=("built", "any"),
-                               group=("group", lambda g: g.mode().iat[0]))
+                               homes=("homes", "sum"), floor=("floor", "sum"), group=("group", lambda g: g.mode().iat[0]))
     out = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
     out["geometry"] = out.geometry.make_valid().buffer(0)
     return out[out.geometry.area > 0].reset_index(drop=True)
@@ -97,7 +98,7 @@ def build() -> None:
         box = gpd.GeoSeries([p.geometry.union_all().envelope], crs=CRS).to_crs(4326).total_bounds
         members.append({"code": code, "name": name, "tax_total": float(p["tax"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
                         "budget": {**info, **spend}, "groups": groups, "box": [round(float(v), 4) for v in box]})
-        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry"]])
+        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "homes", "floor"]])
         houses = next((x for x in groups if x["key"] == "houses"), {})
         print(f"  {name}: {len(p):,} lots, tax ${p['tax'].sum() / 1e6:,.1f}M, spending ${info['total'] / 1e6:,.1f}M "
               f"({info['placed_pct']:.0f}% of street points placed); houses {houses.get('ratio') or 0:.2f}", flush=True)

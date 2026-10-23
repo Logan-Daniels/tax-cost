@@ -75,6 +75,22 @@ def roads() -> gpd.GeoSeries:
     return gpd.read_file(f).to_crs(METRIC).geometry
 
 
+def density(p: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """Each parcel's dwelling units (on residential parcels: commercial "units" are storefronts and suites) and floor
+    area (m²), over all its buildings: the first from the parcel layer, buildings two to five from
+    data/raw/la/extra_buildings.parquet (the 172,205 parcels countywide with a second building)."""
+    num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0) if c in p else pd.Series(0.0, index=p.index)  # noqa: E731
+    units, sqft = num("Units1"), num("SQFTmain1")
+    f = RAW / "la" / "extra_buildings.parquet"
+    if f.exists():
+        x = pd.read_parquet(f).drop_duplicates("AIN").set_index("AIN")
+        for i in (2, 3, 4, 5):
+            units = units + p["AIN"].map(pd.to_numeric(x[f"Units{i}"], errors="coerce")).fillna(0).values
+            sqft = sqft + p["AIN"].map(pd.to_numeric(x[f"SQFTmain{i}"], errors="coerce")).fillna(0).values
+    homes = units.where(p["UseType"].astype(str).eq("Residential"), 0.0)
+    return homes, sqft * 0.092903
+
+
 def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p = pd.concat([gpd.read_parquet(f) for f in sorted(glob.glob(str(DIR / "parcels" / "part_*.parquet")))], ignore_index=True)
     p = gpd.GeoDataFrame(p, geometry="geometry", crs=4326).to_crs(METRIC)
@@ -85,12 +101,13 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["land"] = num("Roll_LandValue")
     p["built"] = num("Roll_ImpValue") > 0
     p["group"] = p["UseCode"].map(group)
+    p["homes"], p["floor"] = density(p)
     # condominium units are drawn as copies of their building's lot, stacked: one lot per outline, the units' values summed
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
     n = p.groupby("key")["AIN"].transform("size")
     p.loc[(n > 1) & p["group"].isin(["houses", "condos", "apartments"]), "group"] = "condos"
     agg = p.groupby("key").agg(value=("value", "sum"), net=("net", "sum"), land=("land", "sum"), built=("built", "any"),
-                               group=("group", lambda g: g.mode().iat[0]))
+                               homes=("homes", "sum"), floor=("floor", "sum"), group=("group", lambda g: g.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=METRIC).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
