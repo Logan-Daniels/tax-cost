@@ -63,11 +63,12 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
         u["value_unit"] = 0.0
     u["units"] = pd.to_numeric(u["NOMBRE_LOGEMENT"], errors="coerce").fillna(0)
     u["storeys"] = pd.to_numeric(u["ETAGE_HORS_SOL"], errors="coerce").fillna(0)
-    u["built"] = pd.to_numeric(u["SUPERFICIE_BATIMENT"], errors="coerce").fillna(0) > 0
+    u["floor"] = pd.to_numeric(u["SUPERFICIE_BATIMENT"], errors="coerce").fillna(0)  # floor area, m² (a condominium unit's own)
+    u["built"] = u["floor"] > 0
     u["condo"] = u["CATEGORIE_UEF"].astype(str).str.startswith("Condo")
     # condominium units share their building's outline: one lot per outline, its units' taxes summed
     u["key"] = shapely.to_wkb(u.geometry.values, hex=True)
-    by = u.groupby("key").agg(tax=("tax", "sum"), value=("value_unit", "sum"), units=("units", "sum"), built=("built", "any"), storeys=("storeys", "max"),
+    by = u.groupby("key").agg(tax=("tax", "sum"), value=("value_unit", "sum"), units=("units", "sum"), floor=("floor", "sum"), built=("built", "any"), storeys=("storeys", "max"),
                               condo=("condo", "any"), code=("CODE_UTILISATION", "first"))
     first = u.drop_duplicates("key").set_index("key")
     p = gpd.GeoDataFrame(by, geometry=first.geometry.reindex(by.index).values, crs=4326).to_crs(CRS).reset_index(drop=True)
@@ -76,6 +77,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["group"] = [group(c, n, k) for c, n, k in zip(p["code"], p["units"], p["condo"])]
     p.loc[p["tax"] <= 0, "group"] = "exempt"
     p["land"] = 0.0  # the tax files carry the taxable value, not land and building apart
+    p["homes"] = p["units"]
     p["taxed"] = p["tax"] > 0
     p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
     matched = float(t[t["ID_CUM"].isin(set(u["id"].dropna()))]["MONTANT_DETAIL"].sum() / t["MONTANT_DETAIL"].sum() * 100)

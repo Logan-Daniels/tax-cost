@@ -88,6 +88,7 @@ def lots(code: str, cats: dict) -> tuple[gpd.GeoDataFrame, dict]:
     num = lambda c: pd.to_numeric(u[c], errors="coerce").fillna(0)  # noqa: E731
     u["value"], u["land"], u["area"], u["units"] = num("rl0404a"), num("rl0402a"), num("rl0302a"), num("rl0311a")
     u["storeys"] = num("rl0306a")
+    u["floor"] = num("rl0308a")  # the roll's floor area (aire d'étages), m²
     u["taxable"] = (u["value"] - u["mat18"].map(exempt_amt).fillna(0)).clip(lower=0)
     u["nr"] = u["rl0502a"].map(NR_SHARE).fillna(0.0)
     u["vacant"] = u["rl0501a"].astype(str) == "1"
@@ -119,7 +120,8 @@ def lots(code: str, cats: dict) -> tuple[gpd.GeoDataFrame, dict]:
     side = np.sqrt(p["area"].clip(lower=50, upper=400 * 400))  # each unit as a square of its land area, 50 m² to 16 ha
     x, y = xy.x.values, xy.y.values
     geom = shapely.box(x - side / 2, y - side / 2, x + side / 2, y + side / 2)
-    out = gpd.GeoDataFrame(p[["tax", "value", "land", "units", "storeys", "group"]].reset_index(drop=True), geometry=geom, crs=CRS)
+    out = gpd.GeoDataFrame(p[["tax", "value", "land", "units", "storeys", "group", "floor"]].reset_index(drop=True), geometry=geom, crs=CRS)
+    out["homes"] = out["units"]  # the roll's dwelling units (logements)
     out["taxed"] = out["tax"] > 0
     out["served"] = out["taxed"] & (pd.to_numeric(p["rl0403a"], errors="coerce").fillna(0).values > 0) & ~out["group"].isin(["vacant", "farm"])
     info = {"units": int(len(u)), "placed": int(len(out)), "taxable_value": float(u["taxable"].sum()),
