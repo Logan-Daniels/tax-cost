@@ -1,6 +1,6 @@
-"""Detroit: every parcel's share of the City's FY2026 General Fund property tax ($164.9 million adopted), by its
+"""Detroit: every parcel's share of the City's FY2027 General City property tax levy ($177.2 million), by its
 Michigan taxable value (the City's operating millage is the same on every kind of property), from the City's current
-parcel file, against the FY2026 adopted General Fund, spread as in DECISIONS.md. Parcels on the special act rolls
+parcel file, against the FY2027 adopted General Fund, spread as in DECISIONS.md. Parcels on the special act rolls
 (Neighborhood Enterprise Zone homes, industrial facilities exemptions and the like) pay specific taxes in place of the
 ad valorem tax and are left at their ad valorem taxable value only if the file says they're taxable.
 
@@ -20,14 +20,16 @@ from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_jso
 
 SLUG, CRS = "detroit", 32617  # WGS 84 / UTM zone 17N
 DIR = RAW / SLUG
-CITY_TAX = 164.9e6
-# FY2026 adopted General Fund, $1,587.7 million (Office of the Chief Financial Officer); departments from the City's
-# FY2025-2026 Budget in Brief: Public Works ($172.3 million, with its solid waste) and Public Lighting ($20.7 million)
-# along the streets; General Services' parks, forestry and facilities ($122.6 million) and the General Fund's debt
-# service ($72.0 million, from the OCFO's monthly financial report) over all lots; the rest, the legacy pensions of the
-# $314.6 million debt and pensions line included, over taxed lots with buildings. Schools, the library's own millage,
-# the water and sewerage department and the county are outside the fund.
-TOTAL, STREETS_COST, EVERY_LOT = 1_587.7, 172.3 + 20.7, 122.6 + 72.0
+CITY_TAX = 177.156e6  # FY2027 General City levy: 19.8123 mills on $8,941 million taxable (the budget book's CFO memorandum, p. 45)
+# FY2027 adopted General Fund, $1,560.6 million, from the FY2027 adopted budget book (detroitmi.gov, FY27 Final
+# Adopted Budget Book; p. 54, General Fund by department, adopted column): Public Works ($3.4 million: its street work
+# is in the Street Fund, paid by the state's gas and weight taxes, and solid waste in its own fee-funded fund) and Public
+# Lighting ($19.5 million) along the streets; General Services, parks, forestry and facilities ($87.7 million) and the
+# General Fund's debt repayment ($86.1 million; p. 226) over all lots; the rest, the legacy pensions ($171.2 million)
+# included, over taxed lots with buildings. Schools, the library's own millage, the water and sewerage department, the
+# voted debt millage's sinking fund and the county are outside the fund. (The FY2026 version counted Public Works across
+# all its funds, $172.3 million, against a General Fund total; the other cities count the General Fund only.)
+TOTAL, STREETS_COST, EVERY_LOT = 1_560.56, 3.42 + 19.50, 87.73 + 86.13
 CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "commercial": "commercial", "industrial": "industrial",
          "vacant": "vacant", "exempt": "public", "other": "other"}
 LABELS = {"houses": "Houses and duplexes", "apartments": "Apartment buildings", "condos": "Condominiums",
