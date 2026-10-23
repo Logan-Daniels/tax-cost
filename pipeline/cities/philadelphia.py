@@ -1,6 +1,6 @@
-"""Philadelphia: every property's FY2026 City real estate tax (taxable value × the City's 0.6159% share of the 1.3998%
+"""Philadelphia: every property's FY2027 City real estate tax (taxable value × the City's 0.6159% share of the 1.3998%
 rate; the rest goes to the School District) from the Office of Property Assessment's file, placed in the Water
-Department's parcels (PWD parcels) by its point, against the City's FY2026 General Fund, spread as in DECISIONS.md.
+Department's parcels (PWD parcels) by its point, against the City's FY2027 General Fund, spread as in DECISIONS.md.
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.philadelphia
 """
@@ -19,12 +19,16 @@ SLUG, CRS = "philadelphia", 32618  # WGS 84 / UTM zone 18N
 DIR = RAW / SLUG
 CITY_RATE = 0.006159  # the City's share of the 1.3998% real estate tax (the School District's is 0.7839%)
 STREETS_LAYER = "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Street_Centerline/FeatureServer/0"
-# FY2026 adopted General Fund obligations, $ millions (Budget in Brief): $6,842.6 million in all, less the City's
-# contribution to the School District; sanitation (collection and disposal) and the Streets Department along the
-# streets; Parks & Recreation and the Sinking Fund (debt) over all lots; the rest over taxed lots with buildings
-TOTAL, SCHOOLS = 6842.559, 284.053
-STREETS = 116.776 + 63.238 + 35.485
-EVERY_LOT = 87.316 + 404.772
+# FY2027 General Fund as adopted, $ millions (the Budget in Brief's General Fund Obligation History, FY2027 adopted
+# column): $7,134.0 million in all, less the City's contribution to the School District ($332.1 million); Sanitation
+# ($124.8 million) and Sanitation-Disposal ($65.3 million) along the streets; Parks and Recreation ($89.4 million) and the
+# Sinking Fund Commission's debt service ($421.9 million) over all lots; the rest over taxed lots with buildings. The
+# Streets Department's paving and traffic work is in the Transportation Fund (gasoline and liquid fuels taxes), not the
+# General Fund, in FY2027, so it's left out like the other funds. (The FY2026 version counted the Sheriff's $35.5
+# million as street spending by mistake: its total sat where the Streets Department's had been expected.)
+TOTAL, SCHOOLS = 7133.965, 332.053
+STREETS = 124.846 + 65.276
+EVERY_LOT = 89.425 + 421.864
 GROUPS = {"SINGLE FAMILY": "houses", "MULTI FAMILY": "houses", "GARAGE - RESIDENTIAL": "houses", "APARTMENTS  > 4 UNITS": "apartments",
           "MIXED USE": "mixed", "COMMERCIAL": "commercial", "OFFICES": "commercial", "HOTEL": "commercial", "RETAIL": "commercial",
           "GARAGE - COMMERCIAL": "commercial", "INDUSTRIAL": "industrial", "VACANT LAND": "vacant", "VACANT LAND - RESIDENTIAL": "vacant",
