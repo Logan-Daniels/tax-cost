@@ -77,11 +77,14 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["built"] = num("CURRIMPR") > 0
     p["group"] = p["USEGROUP"].astype(str).str.strip().map(GROUPS).fillna("other")
     p.loc[(p["group"] != "exempt") & ~p["built"] & (p["tax"] > 0), "group"] = "vacant"
+    # dwelling units; no floor-area view: STRUCTAREA is missing for most exempt property (hospitals, universities,
+    # government), so a floor-area ratio would show the institutions as nearly empty
+    p["homes"] = num("DWELUNIT")
     # condominium units are drawn as copies of their building's lot, stacked: one lot per outline, the units summed
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
     n = p.groupby("key")["BLOCKLOT"].transform("size")
     p.loc[(n > 1) & p["group"].eq("houses"), "group"] = "condos"
-    agg = p.groupby("key").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"),
+    agg = p.groupby("key").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), homes=("homes", "sum"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)

@@ -111,9 +111,11 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p.loc[hit, "value"] = sched[hit].map(unit_val).fillna(0).values
     p.loc[hit, "built"] = True
     p["group"] = p["D_CLASS_CN"].map(group)
+    # dwelling units on residential parcels (TOT_UNITS also counts hotel rooms and the like); no floor area in the file
+    p["homes"] = num("TOT_UNITS").where(p["group"].isin(["houses", "apartments", "condos"]), 0.0)
     # condominium units are drawn as copies of their building's lot, stacked: one lot per outline, the units summed
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
-    agg = p.groupby("key").agg(taxable=("taxable", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"),
+    agg = p.groupby("key").agg(taxable=("taxable", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), homes=("homes", "sum"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)

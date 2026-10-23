@@ -188,6 +188,7 @@ def build() -> None:
     oa["served"] = oa["taxed"]
     whole = oa.geometry.area.sum()
     oa = open_land(oa)
+    oa["homes"] = oa["households"]  # the 2021 census households (parks have none)
     print(f"open land cut out: {oa.loc[oa['group'] == 'parks'].geometry.area.sum() / whole * 100:.1f}% of the output areas' area")
     roads = gpd.read_file(f"zip://{DIR / 'greater-london-osm.shp.zip'}!gis_osm_roads_free_1.shp", columns=["fclass"]).to_crs(CRS)
     roads = roads[roads["fclass"].isin(["primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "service"])]
@@ -227,7 +228,7 @@ def build() -> None:
         print(f"  {row['name']}: net £{p['net'].sum() / 1e6:+,.0f}M; {len(p):,} output areas, council tax £{p['ct'].sum() / 1e6:,.0f}M, business rates (67%) £{p['nndr'].sum() / 1e6:,.0f}M, "
               f"spending £{info['total'] / 1e6:,.0f}M ({info['placed_pct']:.0f}% of street points placed); houses {(houses or {}).get('ratio') or 0:.2f}, "
               f"flats {(flats or {}).get('ratio') or 0:.2f}")
-    p = gpd.GeoDataFrame(pd.concat([q[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry"]] for q in parts], ignore_index=True),
+    p = gpd.GeoDataFrame(pd.concat([q[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "homes"]] for q in parts], ignore_index=True),
                          geometry="geometry", crs=CRS)
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "London", "country": "United Kingdom", "centre": [51.5074, -0.1278], "year": 2026, "currency": "GBP",

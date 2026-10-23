@@ -63,9 +63,11 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["value"], p["land"] = num("amt_assessed_value") * 2, num("amt_land_value")  # assessed value is half of market value in Michigan
     p["built"] = num("is_improved") > 0
     p["group"] = [group(c, u) for c, u in zip(p["property_class_description"], p["use_code_description"])]
+    p["floor"] = num("total_floor_area") * 0.092903  # floor area, square feet to m² (the file has no dwelling counts)
     p["elev"] = p["use_code_description"].astype(str).str.upper().str.contains("ELEVATOR")  # "APT-W/ ELEVATOR"
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
     agg = p.groupby("key").agg(taxable=("taxable", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), elev=("elev", "any"),
+                               floor=("floor", "sum"),
                                group=("group", lambda s: "condos" if (s == "condos").any() else s.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)

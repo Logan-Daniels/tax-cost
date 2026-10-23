@@ -77,7 +77,9 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     a["storeys"] = pd.to_numeric(a["Number Floors (Condo)"], errors="coerce")  # a condominium unit's own floors (1 to 4), not its building's, so no towers come of it
     a["built"] = pd.to_numeric(a["Year Built"], errors="coerce").notna() | a["Property Use Code"].fillna("").str[:1].isin(["R", "C", "I", "P"])
     first = a.drop_duplicates("GISID").set_index("GISID")
-    by = a.groupby("GISID").agg(tax=("tax", "sum"), value=("value", "sum"), exempt=("exempt", "all"), built=("built", "any"), storeys=("storeys", "max"))
+    a["homes"] = pd.to_numeric(a["Dwelling Units"], errors="coerce").fillna(0)  # the roll's dwelling units (its living area leaves out business buildings)
+    by = a.groupby("GISID").agg(tax=("tax", "sum"), value=("value", "sum"), exempt=("exempt", "all"), built=("built", "any"), storeys=("storeys", "max"),
+                                homes=("homes", "sum"))
     a["code"] = a["Property Use Code"].fillna("").astype(str).str.split(" - ").str[0]
     # a parcel's use: condominium if any unit is a residential condominium, otherwise the use of its biggest taxpayer
     top = a.sort_values("tax", ascending=False).drop_duplicates("GISID").set_index("GISID")["code"]
