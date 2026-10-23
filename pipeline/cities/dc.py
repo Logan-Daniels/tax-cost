@@ -79,11 +79,26 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     t["built"] = pd.to_numeric(t["NEWIMPR"], errors="coerce").fillna(0) > 0
     t["group"] = t["PROPTYPE"].map(group)
     t["tall"] = pd.to_numeric(t["USECODE"], errors="coerce").isin([22, 17, 117, 217])  # elevator apartments and vertical condominiums (the codes are numbers)
+    # density from the assessor's appraisal records (CAMA): dwelling units (houses' units, one per condominium unit, and
+    # apartment buildings' units; hotel rooms and office suites in the commercial file left out) and gross building area
+    cama = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/FeatureServer/{}"
+    res = arcgis(cama.format(25), "SSL,NUM_UNITS,GBA", DIR / "cama_residential.json", False)
+    con = arcgis(cama.format(24), "SSL,LIVING_GBA", DIR / "cama_condominium.json", False)
+    com = arcgis(cama.format(23), "SSL,NUM_UNITS,LIVING_GBA", DIR / "cama_commercial.json", False)
+    key = lambda d: d["SSL"].astype(str).str.replace(r"\s+", " ", regex=True).str.strip()  # noqa: E731
+    n = lambda d, c: pd.to_numeric(d[c], errors="coerce").fillna(0)  # noqa: E731
+    homes = pd.concat([n(res, "NUM_UNITS").groupby(key(res)).sum(), pd.Series(1.0, index=key(con)).groupby(level=0).sum()]).groupby(level=0).sum()
+    com_units = n(com, "NUM_UNITS").groupby(key(com)).sum()
+    floor = pd.concat([n(res, "GBA").groupby(key(res)).sum(), n(con, "LIVING_GBA").groupby(key(con)).sum(),
+                       n(com, "LIVING_GBA").groupby(key(com)).sum()]).groupby(level=0).sum() * 0.092903
+    t["homes"] = t["ssl"].map(homes).fillna(0) + t["ssl"].map(com_units).fillna(0).where(t["group"].isin(["apartments", "condos", "houses"]), 0.0)
+    t["floor"] = t["ssl"].map(floor).fillna(0)
     direct = t[t["ssl"].isin(set(owner["ssl"]))]
     rest = t[~t["ssl"].isin(set(owner["ssl"]))]
     by = direct.groupby("ssl").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
-                                   group=("group", "first"))
-    p = owner.merge(by, left_on="ssl", right_index=True, how="left").fillna({"tax": 0.0, "value": 0.0, "land": 0.0, "built": False, "tall": False, "group": "other"})
+                                   homes=("homes", "sum"), floor=("floor", "sum"), group=("group", "first"))
+    p = owner.merge(by, left_on="ssl", right_index=True, how="left").fillna({"tax": 0.0, "value": 0.0, "land": 0.0, "homes": 0.0, "floor": 0.0,
+                                                                              "built": False, "tall": False, "group": "other"})
     # records without a polygon (condominium units above all) go to their square's condominium lots, or failing that,
     # to all its lots, by area
     p["area"] = p.geometry.area
@@ -96,7 +111,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
         if not len(mine):
             continue
         w = p.loc[mine, "area"] / p.loc[mine, "area"].sum()
-        for col in ("tax", "value", "land"):
+        for col in ("tax", "value", "land", "homes", "floor"):
             p.loc[mine, col] += w * recs[col].sum()
         p.loc[mine, "built"] |= bool(recs["built"].any())
         if recs["tax"].sum() > 0 and recs.loc[recs["tall"], "tax"].sum() > recs["tax"].sum() / 2:  # mostly vertical condominium units
