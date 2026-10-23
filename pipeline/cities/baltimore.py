@@ -1,6 +1,6 @@
-"""Baltimore: every parcel's own Fiscal 2026 City real property tax (`CITY_TAX` in the City's Real Property
-Information layer), against the City's Fiscal 2026 General Fund by agency (the Agency Detail volumes, with Public
-Works' solid waste services from the Executive Summary), spread as in DECISIONS.md. Baltimore is a city outside any
+"""Baltimore: every parcel's own City real property tax (`CITY_TAX` in the City's Real Property Information layer),
+against the City's Fiscal 2027 General Fund by agency and service (the Fiscal 2027 Executive Summary), spread as in
+DECISIONS.md. Baltimore is a city outside any
 county, so its property tax is all its own.
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.baltimore
@@ -21,16 +21,22 @@ SLUG, CRS = "baltimore", 32618  # WGS 84 / UTM zone 18N
 DIR = RAW / SLUG
 LAYER = "https://geodata.baltimorecity.gov/egis/rest/services/CityView/Realproperty_OB/FeatureServer/0/query"
 FIELDS = "BLOCKLOT,USEGROUP,ZONECODE,CURRLAND,CURRIMPR,FULLCASH,CITY_TAX,DWELUNIT,NO_IMPRV,YEAR_BUILD,STRUCTAREA"
-# Fiscal 2026 General Fund, $ millions: the 54 agencies of the Agency Detail volumes ($2,472.2 million) and Public Works'
-# solid waste services 660 to 664 ($145.3 million; its water, wastewater and stormwater services are utilities paid by
-# their own rates). City Schools ($410.3 million) and Educational Grants ($12.7 million) are left out, as schools are
-# elsewhere. Transportation and Public Works' solid waste (collection, recycling, street and alley cleaning) along the
-# streets; Recreation and Parks and debt service (general $83.3 million, TIF $25.7 million, conditional purchase
-# agreements $2.5 million, the Convention Center Hotel $13.6 million) over all lots; the rest over taxed lots with buildings.
-TOTAL = 2_472.2 + 145.3
-LEFT_OUT = 410.3 + 12.7
-STREETS_COST = 158.2 + 145.3
-EVERY_LOT = 61.3 + 83.3 + 25.7 + 2.5 + 13.6
+# Fiscal 2027 General Fund, $ millions, from the Fiscal 2027 Executive Summary (data/raw/baltimore/
+# fy2027_executive_summary.pdf): the total is the summary by fund's General Fund, $2,609.7 million (pages 14 and 200);
+# the lines are the General rows of its service tables (pages 180-199, read by position and font into
+# fy27_general_fund_by_agency.json). City Schools ($411.7 million) and Educational Grants ($10.4 million) are left out,
+# as schools are elsewhere. Transportation ($162.1 million) and Public Works' solid waste services 660 to 664 ($126.3
+# million: collection, recycling, street and alley cleaning; its water, wastewater and stormwater services are
+# utilities paid by their own rates) along the streets; Recreation and Parks ($67.4 million) and debt service (general
+# $85.5 million, TIF $35.1 million, conditional purchase agreements $1.8 million, the Convention Center Hotel $10.2
+# million) over all lots; the rest over taxed lots with buildings. The service tables' General rows sum to more than
+# the fund's total (they carry internal charges the summary nets out), so the rest is the official total less the
+# named lines. (The Fiscal 2026 version summed a hand-built agency table to $2,617.5 million against a $2,457.8 million
+# General Fund, so its share over buildings was too large.)
+TOTAL = 2_609.66
+LEFT_OUT = 411.67 + 10.40
+STREETS_COST = 162.11 + 126.25
+EVERY_LOT = 67.38 + 85.49 + 35.05 + 1.76 + 10.18
 CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "commercial": "commercial", "industrial": "industrial",
          "vacant": "vacant", "exempt": "public", "other": "other"}
 LABELS = {"houses": "Rowhouses and houses", "apartments": "Apartment buildings", "condos": "Condominiums",
