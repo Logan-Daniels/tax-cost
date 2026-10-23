@@ -1,7 +1,7 @@
-"""San Francisco: every parcel's share of the City's FY2025-26 property tax, from the Assessor's secured roll (closed
+"""San Francisco: every parcel's share of the City's FY2026-27 property tax, from the Assessor's secured roll (closed
 roll 2025: land, improvement, fixtures and personal property values less exemptions; under Proposition 13 every
 parcel pays the same 1% general levy on its assessed value, so the City's General Fund share follows the net value),
-on the City's parcels (condominium units on their map lot), against the FY2025-26 General Fund, spread as in
+on the City's parcels (condominium units on their map lot), against the FY2026-27 General Fund, spread as in
 DECISIONS.md.
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.sf
@@ -17,12 +17,13 @@ from ..common import RAW, TOWER_STOREYS, WEB, fetch_to, grid, groups_table, spre
 SLUG, CRS = "sf", 7131  # NAD83(2011) / San Francisco CS13, metres
 DIR = RAW / SLUG
 STREETS_URL = "https://data.sf.gov/api/geospatial/3psu-pn9h?method=export&format=GeoJSON"
-# FY2025-26 General Fund (open data budget, fiscal year 2026), $ millions: property taxes $2,437 million (current year
-# $1,699.1 million, other property tax $719.9 million, supplementals $18.0 million); spending $5,772.3 million: Public
-# Works along the streets, Recreation and Park over all lots, the rest over taxed lots with buildings. The schools
-# (SFUSD) and the enterprises (the airport, the Public Utilities Commission, SFMTA, the port) are outside the fund.
-CITY_TAX = 2_437.0e6
-TOTAL, STREETS, EVERY_LOT = 5_772.3, 107.0, 141.0
+# FY2026-27 General Fund (the City's open budget, data.sf.gov xdgd-c79v, fiscal year 2027), $ millions: property taxes
+# $2,407.0 million (current year $1,654.4 million, other property tax $741.6 million, supplementals $11.0 million);
+# spending $6,181.1 million: Public Works ($145.5 million) along the streets, Recreation and Park ($148.6 million) over all
+# lots, the rest over taxed lots with buildings. The schools (SFUSD) and the enterprises (the airport, the Public
+# Utilities Commission, SFMTA, the port) are outside the fund. (FY2025-26: $2,437 million and $5,772.3 million.)
+CITY_TAX = 2_407.0e6
+TOTAL, STREETS, EVERY_LOT = 6_181.1, 145.5, 148.6
 CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "commercial": "commercial", "industrial": "industrial",
          "vacant": "vacant", "exempt": "public", "other": "other"}
 LABELS = {"houses": "Houses and flats (up to three units)", "apartments": "Apartment buildings (four or more units)", "condos": "Condominiums",
