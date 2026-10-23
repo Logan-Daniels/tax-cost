@@ -48,10 +48,19 @@ def county_lots(code: str) -> gpd.GeoDataFrame:
     g["storeys"] = num("BLDG_STORY")
     g["group"] = g["LU"].astype(str).str.strip().map(GROUPS).fillna("other")
     g.loc[(g["group"] != "exempt") & ~g["built"] & (g["value"] > 0), "group"] = "vacant"
+    # homes: SDAT's BLDG_UNITS; a built house or condominium account without it is one home, and an apartment
+    # building without it (15-22% of them in Anne Arundel and Baltimore County) takes the county's median apartment
+    # building; mixed commercial-residential properties count only the units they record
+    lu = g["LU"].astype(str).str.strip()
+    units = num("BLDG_UNITS")
+    apt_median = float(units[(lu == "M") & (units > 0)].median()) if ((lu == "M") & (units > 0)).any() else 0.0
+    g["homes"] = np.select([lu.isin(["R", "TH", "U"]), lu.eq("M"), lu.isin(["CR", "RC"])],  # TH: townhouses, a code of their own
+                           [np.where(units > 0, units, g["built"].astype(float)), np.where(units > 0, units, apt_median), units], 0.0)
     g["key"] = g.geometry.to_wkb(hex=True)  # condominium units share their building's point
     n = g.groupby("key")["ACCTID"].transform("size")
     g.loc[(n > 1) & g["group"].eq("houses"), "group"] = "condos"
     agg = g.groupby("key").agg(value=("value", "sum"), land=("land", "max"), built=("built", "any"), area=("area", "max"), storeys=("storeys", "max"),
+                               homes=("homes", "sum"),
                                group=("group", lambda s: "condos" if (s == "condos").any() else s.mode().iat[0]))
     pts = g.drop_duplicates("key").set_index("key").geometry.reindex(agg.index)
     side = np.sqrt(agg["area"].clip(lower=50, upper=400 * 400).values)  # each parcel a square of its land area, 50 m² to 16 ha
@@ -112,7 +121,7 @@ def build() -> None:
         box = gpd.GeoSeries([p.geometry.union_all().envelope], crs=CRS).to_crs(4326).total_bounds
         members.append({"code": code, "name": name, "tax_total": float(p["tax"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
                         "budget": {**info, **spend}, "groups": groups, "box": [round(float(v), 4) for v in box]})
-        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry"]])
+        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "homes"]])
         houses = next((x for x in groups if x["key"] == "houses"), {})
         print(f"  {name}: {len(p):,} lots, tax ${p['tax'].sum() / 1e6:,.1f}M, spending ${info['total'] / 1e6:,.1f}M "
               f"({info['placed_pct']:.0f}% of street points placed); houses {houses.get('ratio') or 0:.2f}", flush=True)
