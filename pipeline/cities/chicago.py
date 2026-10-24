@@ -74,9 +74,11 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     u["tall"] = u["class"].astype(str).str.replace("-", "").str.strip().eq("391")  # apartment buildings over three storeys, seven units or more
     by = u.groupby("pin10").agg(av=("av", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
                                 group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
+    from .cook_homes import homes_by_pin10
+    by["homes"] = pd.Series(by.index.map(homes_by_pin10()), index=by.index).fillna(0.0)  # dwelling units (cook_homes.py)
     shapes = pd.concat([gpd.read_parquet(f) for f in sorted(glob.glob(str(DIR / "parcels" / "part_*.parquet")))], ignore_index=True)
     shapes = gpd.GeoDataFrame(shapes, geometry="geometry", crs=4326).dissolve(by="Pin10").to_crs(CRS)
-    p = shapes.join(by, how="left").fillna({"av": 0.0, "land": 0.0, "built": False, "tall": False, "group": "exempt"}).reset_index(drop=True)
+    p = shapes.join(by, how="left").fillna({"av": 0.0, "land": 0.0, "homes": 0.0, "built": False, "tall": False, "group": "exempt"}).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
     p["tax"] = p["av"] * CITY_TAX / p["av"].sum()

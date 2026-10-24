@@ -59,6 +59,8 @@ def suburbs() -> gpd.GeoDataFrame:
     by = u.groupby("pin10").agg(av=("av", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
                                 muni=("muni", lambda m: m.mode().iat[0]),
                                 group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
+    from .cook_homes import homes_by_pin10
+    by["homes"] = pd.Series(by.index.map(homes_by_pin10()), index=by.index).fillna(0.0)  # dwelling units (cook_homes.py)
     shapes = pd.concat([gpd.read_parquet(f) for f in sorted(glob.glob(str(DIR / "parcels_pin" / "area_*.parquet")))], ignore_index=True)
     shapes = gpd.GeoDataFrame(shapes, geometry="geometry", crs=4326).dissolve(by="Pin10").to_crs(CRS)
     p = shapes.join(by, how="inner").reset_index(drop=True)
@@ -115,7 +117,7 @@ def build() -> None:
         box = gpd.GeoSeries([p.geometry.union_all().envelope], crs=CRS).to_crs(4326).total_bounds
         members.append({"code": code, "name": name, "tax_total": float(p["tax"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
                         "budget": {**info, "by_function": m["by_function"]}, "groups": groups, "box": [round(float(v), 4) for v in box]})
-        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry"]])
+        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "homes"]])
         houses = next((r for r in groups if r["key"] == "houses"), {})
         print(f"  {name}: {len(p):,} lots, tax ${p['tax'].sum() / 1e6:,.1f}M, spending ${info['total'] / 1e6:,.1f}M "
               f"({info['placed_pct']:.0f}% of street points placed); houses {houses.get('ratio') or 0:.2f}")
