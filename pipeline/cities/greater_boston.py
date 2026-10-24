@@ -26,7 +26,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import census_blocks, census_homes, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 from . import boston as B
 from .mass_fetch import towns
 
@@ -37,6 +37,16 @@ KEEP = {"S1200", "S1400", "S1730"}
 STREETS, EVERY = ["Public Works"], ["Culture and Recreation", "Debt Service"]
 TAXED = ["General Government", "Public Safety", "Human Services", "Fixed Costs", "Other Expenditures"]
 
+
+
+_blocks = None
+
+
+def BLOCKS():
+    global _blocks
+    if _blocks is None:
+        _blocks = census_blocks("25", ('025', '017', '021', '009', '023', '027', '005'), CRS)
+    return _blocks
 
 def group(code: str) -> str:
     c = str(code or "").strip()[:3]
@@ -167,6 +177,7 @@ def build() -> None:
         p["served"] = p["taxed"] & p["built"].astype(bool) & (p["group"] != "land")
         row = ex.loc[tid]
         spend = {"streets": float(row[STREETS].sum()), "every_lot": float(row[EVERY].sum()), "taxed_lot": float(row[TAXED].sum())}
+        p["homes"] = census_homes(p, BLOCKS())  # 2020 census housing units by block (common.census_homes)
         cost, info = spread(p, clip(rd, p), spend)
         k = p["tax"].sum() / cost.sum()
         p["cost"] = cost * k
@@ -181,7 +192,7 @@ def build() -> None:
         box = gpd.GeoSeries([p.geometry.union_all().envelope], crs=CRS).to_crs(4326).total_bounds
         members.append({"code": code, "name": name, "tax_total": float(p["tax"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
                         "budget": {**info, **spend}, "groups": groups, "box": [round(float(v), 4) for v in box]})
-        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "floor"]])
+        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "floor", "homes"]])
         houses = next((x for x in groups if x["key"] == "houses"), {})
         print(f"  {name}: {len(p):,} lots, tax ${p['tax'].sum() / 1e6:,.1f}M, spending ${info['total'] / 1e6:,.1f}M "
               f"({info['placed_pct']:.0f}% of street points placed); houses {houses.get('ratio') or 0:.2f}", flush=True)

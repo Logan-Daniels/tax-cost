@@ -16,7 +16,7 @@ import pandas as pd
 import pyogrio
 import requests
 
-from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import census_blocks, census_homes, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "pittsburgh", 32617  # WGS 84 / UTM zone 17N
 DIR = RAW / SLUG
@@ -27,6 +27,16 @@ LABELS = {"houses": "Houses, rowhouses and two- and three-family homes", "apartm
           "commercial": "Commercial and offices", "industrial": "Industrial", "vacant": "Vacant land",
           "exempt": "Exempt (public, institutional, nonprofit)", "other": "Utilities and other"}
 
+
+
+_blocks = None
+
+
+def BLOCKS():
+    global _blocks
+    if _blocks is None:
+        _blocks = census_blocks("42", ('003',), CRS)
+    return _blocks
 
 def group(cls: str, use: str) -> str:
     c, u = str(cls or "").upper(), str(use or "").upper()
@@ -112,6 +122,7 @@ def build() -> None:
     p, roll = lots()
     b = budget()
     spend = {"streets": b["streets"], "every_lot": b["every_lot"], "taxed_lot": b["total"] - b["streets"] - b["every_lot"]}
+    p["homes"] = census_homes(p, BLOCKS())  # 2020 census housing units by block (common.census_homes)
     cost, info = spread(p, streets(gpd.GeoSeries(p.geometry, crs=CRS).to_crs(4326).total_bounds), spend)
     k = p["tax"].sum() / cost.sum()
     p["cost"] = cost * k

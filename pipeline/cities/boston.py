@@ -10,7 +10,7 @@ import zipfile
 import geopandas as gpd
 import pandas as pd
 
-from ..common import TOWER_STOREYS, RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import census_blocks, census_homes, TOWER_STOREYS, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "boston", 26986  # NAD83 / Massachusetts Mainland, metres
 DIR = RAW / SLUG
@@ -29,6 +29,16 @@ CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "mixed": 
          "industrial": "industrial", "exempt": "public", "land": "vacant", "other": "other"}  # for comparing cities
 num = lambda s: pd.to_numeric(s.astype(str).str.replace(r"[\$,\s]", "", regex=True), errors="coerce").fillna(0)  # noqa: E731
 
+
+
+_blocks = None
+
+
+def BLOCKS():
+    global _blocks
+    if _blocks is None:
+        _blocks = census_blocks("25", ('025',), CRS)
+    return _blocks
 
 def lots() -> gpd.GeoDataFrame:
     a = pd.read_csv(ASSESS, dtype=str, low_memory=False, encoding="utf-8-sig")
@@ -86,6 +96,7 @@ def build() -> None:
     spend, b = budget()
     streets = gpd.read_file(STREETS).to_crs(CRS)
     streets = streets[~streets["CFCC"].astype(str).str.startswith(("A1", "A6"))]  # leave out the state's limited-access highways and ramps
+    p["homes"] = census_homes(p, BLOCKS())  # 2020 census housing units by block (common.census_homes)
     cost, info = spread(p, streets.geometry, spend)
     k = p["tax"].sum() / cost.sum()  # costs in tax terms, so the balance adds up to zero
     p["cost"] = cost * k

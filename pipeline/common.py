@@ -172,3 +172,33 @@ def fetch_to(url: str, dest: Path) -> Path:
                     f.write(chunk)
             tmp.rename(dest)
     return dest
+
+
+RESIDENTIAL = ("houses", "condos", "apartments", "mixed")
+
+
+def census_blocks(state: str, counties: tuple[str, ...], crs) -> gpd.GeoDataFrame:
+    """The Census Bureau's 2020 blocks with housing units (TIGER/Line 2020 TABBLOCK20, HOUSING20) for some counties."""
+    f = RAW / "census" / f"tl_2020_{state}_tabblock20.zip"
+    if not f.exists():
+        fetch_to(f"https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/tl_2020_{state}_tabblock20.zip", f)
+    import pyogrio
+    b = pyogrio.read_dataframe(f"zip://{f}", columns=["COUNTYFP20", "GEOID20", "HOUSING20"], where="HOUSING20 > 0")
+    return b[b["COUNTYFP20"].isin(counties)].to_crs(crs)  # (the county test in OGR's SQL matches nothing here)
+
+
+def census_homes(lots: gpd.GeoDataFrame, blocks: gpd.GeoDataFrame) -> pd.Series:
+    """Homes for cities whose rolls don't count dwellings: each 2020 census block's housing units shared among the
+    residential lots whose interior points fall in it, by building value (value less land) or, without one, by lot
+    area; a block whose homes find no residential lot shares them among all its lots by area."""
+    pts = gpd.GeoDataFrame(geometry=lots.geometry.representative_point(), crs=lots.crs)
+    j = gpd.sjoin(pts, blocks[["GEOID20", "HOUSING20", "geometry"]], how="inner", predicate="within")
+    j = j[~j.index.duplicated()]
+    res = lots.loc[j.index, "group"].isin(RESIDENTIAL)
+    bldg = (pd.to_numeric(lots.loc[j.index, "value"], errors="coerce").fillna(0) - pd.to_numeric(lots.loc[j.index, "land"], errors="coerce").fillna(0)).clip(lower=0)
+    area = lots.loc[j.index].geometry.area
+    w = pd.Series(np.where(bldg > 0, bldg, area), index=j.index).where(res, 0.0)
+    wsum = w.groupby(j["GEOID20"]).transform("sum")
+    asum = area.groupby(j["GEOID20"]).transform("sum")
+    homes = np.where(wsum > 0, j["HOUSING20"] * w / wsum.replace(0, np.nan), j["HOUSING20"] * area / asum)
+    return pd.Series(homes, index=j.index).reindex(lots.index).fillna(0.0)

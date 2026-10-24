@@ -27,7 +27,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import census_blocks, census_homes, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 from . import milwaukee as M
 
 SLUG, CRS = "greater-milwaukee", M.CRS
@@ -44,6 +44,16 @@ LABELS = {**M.LABELS, "houses": "Houses and condominiums (in the suburbs, Wiscon
           "commercial": "Commercial (in the suburbs, apartment buildings of four or more units too)"}
 ALIASES = {"STFRANCIS": "SAINTFRANCIS"}
 
+
+
+_blocks = None
+
+
+def BLOCKS():
+    global _blocks
+    if _blocks is None:
+        _blocks = census_blocks("55", ('079',), CRS)
+    return _blocks
 
 def key(name: str) -> str:
     n = re.sub(r"^(CITY|VILLAGE|TOWN) OF ", "", str(name).upper().strip())
@@ -135,6 +145,8 @@ def build() -> None:
         p["taxed"] = p["tax"] > 0
         p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
         spend = {"streets": float(m[STREETS].sum()), "every_lot": float(m[EVERY].sum()), "taxed_lot": float(m[TAXED].sum())}
+        if "homes" not in p or p["homes"].sum() == 0:  # the City of Milwaukee has its own counts
+            p["homes"] = census_homes(p, BLOCKS())  # 2020 census housing units by block (common.census_homes)
         cost, info = spread(p, clip(rd, p), spend)
         k = p["tax"].sum() / cost.sum()
         p["cost"] = cost * k
@@ -149,7 +161,7 @@ def build() -> None:
         box = gpd.GeoSeries([p.geometry.union_all().envelope], crs=CRS).to_crs(4326).total_bounds
         members.append({"code": code, "name": name, "tax_total": float(p["tax"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
                         "budget": {**info, **spend}, "groups": groups, "box": [round(float(v), 4) for v in box]})
-        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry"]])
+        parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "homes"]])
         houses = next((r for r in groups if r["key"] == "houses"), {})
         print(f"  {name}: {len(p):,} lots, tax ${p['tax'].sum() / 1e6:,.1f}M, spending ${info['total'] / 1e6:,.1f}M "
               f"({info['placed_pct']:.0f}% of street points placed); houses {houses.get('ratio') or 0:.2f}")
