@@ -18,7 +18,8 @@ import pymupdf
 from ..common import RAW
 
 DIR = RAW / "maryland"
-PAGES = {"Anne Arundel": 45, "Baltimore City": 46, "Baltimore County": 47, "Carroll": 50, "Harford": 56, "Howard": 57, "Queen Anne's": 61}
+PAGES = {"Anne Arundel": 45, "Baltimore City": 46, "Baltimore County": 47, "Carroll": 50, "Harford": 56, "Howard": 57, "Queen Anne's": 61,
+         "Montgomery": 59, "Prince George's": 60}
 COLUMNS = [("op", 190, 250), ("cap", 250, 300), ("ep", 300, 350), ("county", 350, 400), ("boe", 400, 460), ("cc", 460, 510), ("health", 510, 555),
            ("library", 555, 605), ("total", 605, 655)]
 WAYS = {"streets": ["Transportation", "Sewer/Solid Waste/Water", "Other (Public Works)"],
@@ -28,9 +29,26 @@ WAYS = {"streets": ["Transportation", "Sewer/Solid Waste/Water", "Other (Public 
 NUM = re.compile(r"^\(?[\d,]+\)?$")
 
 
+def columns(words) -> list[float]:
+    """The page's columns, found from its numbers: they are right-aligned, so their right edges cluster; pages differ
+    (Montgomery's and Prince George's add the parks commission, the water authority and transit)."""
+    edges = sorted(w[2] for w in words if NUM.match(w[4]) and len(w[4]) >= 5)
+    centres, group = [], []
+    for e in edges:
+        if group and e - group[-1] > 12:
+            centres.append(sum(group) / len(group)); group = []
+        group.append(e)
+    if group:
+        centres.append(sum(group) / len(group))
+    return centres
+
+
 def rows(page) -> list[tuple[str, dict[str, float]]]:
-    """Each line of the page as (label, {column: amount}); 'Other' takes its section's name."""
+    """Each line of the page as (label, {column: amount}) for the first four columns (governmental operating,
+    governmental capital, enterprise, county total); 'Other' takes its section's name."""
     words = page.get_text("words")
+    cols = columns(words)
+    names = ["op", "cap", "ep", "county"]
     lines: dict[int, list] = {}
     for w in words:
         lines.setdefault(round(w[1] / 3), []).append(w)
@@ -40,11 +58,11 @@ def rows(page) -> list[tuple[str, dict[str, float]]]:
         label = " ".join(w[4] for w in ws if not NUM.match(w[4]) and not w[4].endswith("%"))
         vals = {}
         for w in ws:
-            if NUM.match(w[4]):
-                for name, lo, hi in COLUMNS:
-                    if lo <= w[0] < hi:
-                        v = float(w[4].strip("()").replace(",", ""))
-                        vals[name] = -v if w[4].startswith("(") else v
+            if NUM.match(w[4]) and cols:
+                c = min(range(len(cols)), key=lambda k: abs(cols[k] - w[2]))
+                if c < len(names) and abs(cols[c] - w[2]) < 15:
+                    v = float(w[4].strip("()").replace(",", ""))
+                    vals[names[c]] = -v if w[4].startswith("(") else v
         if label in ("Public Safety", "Public Works", "Debt Service"):
             section = label
         if label == "Other" and section:

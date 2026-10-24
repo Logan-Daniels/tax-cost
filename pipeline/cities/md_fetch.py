@@ -18,7 +18,8 @@ from ..common import RAW
 DIR = RAW / "maryland" / "points"
 LAYER = "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_PropertyData/MapServer/0/query"
 FIELDS = "JURSCODE,ACCTID,LU,DESCLU,RESITYP,ACRES,LANDAREA,LUOM,NFMLNDVL,NFMIMPVL,NFMTTLVL,EXCLASS,BLDG_STORY,BLDG_UNITS,PTYPE,CIUSE"
-COUNTIES = {"ANNE": "Anne Arundel", "BACO": "Baltimore County", "CARR": "Carroll", "HARF": "Harford", "HOWA": "Howard", "QUEE": "Queen Anne's"}
+COUNTIES = {"ANNE": "Anne Arundel", "BACO": "Baltimore County", "CARR": "Carroll", "HARF": "Harford", "HOWA": "Howard", "QUEE": "Queen Anne's",
+            "MONT": "Montgomery", "PRIN": "Prince George's"}
 UA = {"User-Agent": "Mozilla/5.0 (tax-cost research, logan-daniels.com)"}
 
 
