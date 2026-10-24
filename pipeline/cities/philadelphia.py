@@ -13,7 +13,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import census_blocks, census_homes, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "philadelphia", 32618  # WGS 84 / UTM zone 18N
 DIR = RAW / SLUG
@@ -96,6 +96,7 @@ def build() -> None:
     p, roll = lots()
     streets = arcgis(STREETS_LAYER, DIR / "street_centerline.geojson").to_crs(CRS)
     spend = {"streets": STREETS * 1e6, "every_lot": EVERY_LOT * 1e6, "taxed_lot": (TOTAL - SCHOOLS - STREETS - EVERY_LOT) * 1e6}
+    p["homes"] = census_homes(p, census_blocks("42", ("101",), CRS))  # 2020 census housing units by block (OPA keeps no dwelling counts)
     cost, info = spread(p, streets.geometry, spend)
     k = p["tax"].sum() / cost.sum()
     p["cost"] = cost * k
