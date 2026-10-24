@@ -10,7 +10,7 @@ import geopandas as gpd
 import pandas as pd
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import census_homes, statcan_das, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 from ..common import fetch_to
 
 SLUG, CRS = "calgary", 3776  # NAD83 / Alberta 3TM ref merid 114 W, metres
@@ -92,6 +92,7 @@ def build() -> None:
     if "ownership" in streets.columns:
         streets = streets[~streets["ownership"].astype(str).str.contains("Province|Provincial", case=False, na=False)]
     spend = {"streets": STREETS * 1e6, "every_lot": EVERY_LOT * 1e6, "taxed_lot": (TAX_SUPPORTED - STREETS - EVERY_LOT) * 1e6}
+    p["homes"] = census_homes(p, statcan_das("48", CRS))  # 2021 census dwellings by dissemination area (common.census_homes)
     cost, info = spread(p, streets.geometry, spend)
     k = p["tax"].sum() / cost.sum()
     p["cost"] = cost * k

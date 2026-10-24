@@ -12,7 +12,7 @@ from pathlib import Path
 
 import geopandas as gpd
 
-from ..common import WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import census_homes, statcan_das, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "vancouver", 26910
 VL = Path.home() / "Documents" / "GitHub" / "vancouver-land"
@@ -31,6 +31,7 @@ def build() -> None:
     p["taxed"] = p["group"] != "exempt"
     p["served"] = p["taxed"] & (p["impr"] > 0)  # with a building
     streets = gpd.read_file(VL / "data" / "raw" / "pavement-condition-rating-2023.geojson").to_crs(CRS)
+    p["homes"] = census_homes(p, statcan_das("59", CRS), residential=('houses', 'rt', 'apartments', 'cd1'))  # 2021 census dwellings by dissemination area (common.census_homes)
     cost, info = spread(p, streets.geometry, {k: v * 1e6 for k, v in BUDGET.items()})
     k = p["tax"].sum() / cost.sum()
     p["cost"], p["value"] = cost * k, p["value"]

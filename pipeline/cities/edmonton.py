@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import census_homes, statcan_das, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "edmonton", 32612  # WGS 84 / UTM zone 12N
 DIR = RAW / SLUG
@@ -147,6 +147,7 @@ def streets() -> gpd.GeoSeries:
 def build() -> None:
     p = lots()
     b = budget()
+    p["homes"] = census_homes(p, statcan_das("48", CRS))  # 2021 census dwellings by dissemination area (common.census_homes)
     cost, info = spread(p, streets(), {k: b[k] for k in ("streets", "every_lot", "taxed_lot")})
     k = p["tax"].sum() / cost.sum()
     p["cost"] = cost * k

@@ -174,7 +174,7 @@ def fetch_to(url: str, dest: Path) -> Path:
     return dest
 
 
-RESIDENTIAL = ("houses", "condos", "apartments", "mixed")
+RESIDENTIAL = ("houses", "townhouses", "condos", "apartments", "mixed")
 
 
 def census_blocks(state: str, counties: tuple[str, ...], crs) -> gpd.GeoDataFrame:
@@ -187,14 +187,41 @@ def census_blocks(state: str, counties: tuple[str, ...], crs) -> gpd.GeoDataFram
     return b[b["COUNTYFP20"].isin(counties)].to_crs(crs)  # (the county test in OGR's SQL matches nothing here)
 
 
-def census_homes(lots: gpd.GeoDataFrame, blocks: gpd.GeoDataFrame) -> pd.Series:
+def statcan_das(pruid: str, crs) -> gpd.GeoDataFrame:
+    """Canada's 2021 dissemination areas with their total private dwellings, from Esri Canada's republication of the census
+    counts (StatsCan2021_Generalized, layer 0; Statistics Canada's own downloads sit behind a browser check). Named like
+    the US blocks (GEOID20, HOUSING20) so census_homes takes either."""
+    dest = RAW / "census" / f"das_2021_{pruid}.parquet"
+    if not dest.exists():
+        import requests
+        url = "https://services.arcgis.com/wjcPoefzjpzCgffS/arcgis/rest/services/StatsCan2021_Generalized/FeatureServer/0/query"
+        feats, off = [], 0
+        while True:
+            r = requests.get(url, timeout=300, params={"where": f"DAUID LIKE '{pruid}%'", "outFields": "DAUID,TotPrivDwellings2021", "outSR": 4326,
+                                                       "f": "geojson", "resultOffset": off, "resultRecordCount": 2000})
+            r.raise_for_status()
+            got = r.json()["features"]
+            feats += got
+            if len(got) < 2000:
+                break
+            off += len(got)
+        g = gpd.GeoDataFrame.from_features(feats, crs=4326)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        g.to_parquet(dest)
+    g = gpd.read_parquet(dest)
+    g = g.rename(columns={"DAUID": "GEOID20", "TotPrivDwellings2021": "HOUSING20"})
+    g["HOUSING20"] = pd.to_numeric(g["HOUSING20"], errors="coerce").fillna(0)
+    return g[g["HOUSING20"] > 0].to_crs(crs)
+
+
+def census_homes(lots: gpd.GeoDataFrame, blocks: gpd.GeoDataFrame, residential: tuple[str, ...] = RESIDENTIAL) -> pd.Series:
     """Homes for cities whose rolls don't count dwellings: each 2020 census block's housing units shared among the
     residential lots whose interior points fall in it, by building value (value less land) or, without one, by lot
     area; a block whose homes find no residential lot shares them among all its lots by area."""
     pts = gpd.GeoDataFrame(geometry=lots.geometry.representative_point(), crs=lots.crs)
     j = gpd.sjoin(pts, blocks[["GEOID20", "HOUSING20", "geometry"]], how="inner", predicate="within")
     j = j[~j.index.duplicated()]
-    res = lots.loc[j.index, "group"].isin(RESIDENTIAL)
+    res = lots.loc[j.index, "group"].isin(residential)
     bldg = (pd.to_numeric(lots.loc[j.index, "value"], errors="coerce").fillna(0) - pd.to_numeric(lots.loc[j.index, "land"], errors="coerce").fillna(0)).clip(lower=0)
     area = lots.loc[j.index].geometry.area
     w = pd.Series(np.where(bldg > 0, bldg, area), index=j.index).where(res, 0.0)
