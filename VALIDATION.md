@@ -25,3 +25,22 @@ store's 34 acres in Urban3's day may have included land since split off). The ol
 BUILDING CONDO" (base PIN 9649304764, 43 Haywood Street and 84 Walnut Street): exactly Urban3's 0.19 acres. Values have
 risen and rates fallen since, but the totals land almost exactly on Urban3's: about $630,000 and $6,400 per acre in
 total tax against their $634,000 and $6,500, and the ratio is the same, about 98 to 1.
+
+## 2. Eugene: the Mapping Value booklet (Phase I, tax year 2016)
+
+Urban3's revenue model for Eugene (Mapping Value in Eugene, Oregon, May 2017; attached to the Planning Commission's
+14 May 2019 agenda) maps taxable value per acre for every tax lot (six classes up to $22,736,898 per acre) and on a
+one-acre grid (up to $6,947,828 per acre), and compares a $170,000 house, a $215,000 coffee kiosk, a $2,775,000 four-storey
+downtown office building and an $11,495,000 big-box store on 12.19 acres. It can't be reproduced from open data: the
+City's tax lot layer (EugTaxlots, 72,302 lots) carries outlines only, and Lane County's values are in its subscription
+database (RLID).
+
+## 3. South Bend: testing the cost-of-service conclusions
+
+Urban3's South Bend cost model (Board of Works contracts, 2018 and 2019) covers the street network, stormwater and
+sewers; ours spreads the City's tax-supported operating budget, so the figures differ by design. Their conclusion,
+that low-density single-family housing rarely pays for itself and dense infill does, can be tested. South Bend's parcel
+layer (gis.southbendin.gov LandRecords/Parcels MapServer/0, `data/raw/south-bend/parcels.parquet`) has 47,272 parcels with
+land and improvement values, exemptions, class codes, tax districts and each parcel's net tax payable in 2026 ($140.3M
+across all units, after Indiana's circuit-breaker caps). Next: the City's share of each district's certified rate, and
+the City's 2026 budget by department.
