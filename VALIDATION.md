@@ -44,3 +44,13 @@ layer (gis.southbendin.gov LandRecords/Parcels MapServer/0, `data/raw/south-bend
 land and improvement values, exemptions, class codes, tax districts and each parcel's net tax payable in 2026 ($140.3M
 across all units, after Indiana's circuit-breaker caps). Next: the City's share of each district's certified rate, and
 the City's 2026 budget by department.
+
+### South Bend results (built with `pipeline/cities/south_bend.py`)
+
+City tax $76.2M (each parcel's net 2026 tax times the City's share of its district rate); costs the 2026 certified
+budgets of the City's levied funds (General Fund over taxed lots with buildings; parks, park bond and cumulative capital
+over all lots; the state-funded street and pension funds left out). Houses as a group pay 1.19 times their costs, but
+by lot size: under 0.10 acre 3.78 (2,583 houses), 0.10-0.15 1.35 (15,269), 0.15-0.25 1.25 (11,185), 0.25-0.5 1.00
+(4,254), 0.5-1 0.69 (678), over 1 acre 0.25 (214). Housing squares: under 10 homes per hectare 1.09, 10-20 1.27,
+20-30 2.39, over 30 4.10. Urban3's conclusion holds: low-density single-family housing doesn't pay its way and compact
+housing does; South Bend's houses come out ahead as a group only because its older stock is mostly on small city lots.
