@@ -29,9 +29,11 @@ def ids_for(where: str, bbox: str | None, tiles: int) -> list[int]:
             env = f"{x0 + (x1 - x0) * i / tiles},{y0 + (y1 - y0) * j / tiles},{x0 + (x1 - x0) * (i + 1) / tiles},{y0 + (y1 - y0) * (j + 1) / tiles}"
             for attempt in range(6):
                 try:
-                    r = requests.get(Q, timeout=300, params={"where": where, "geometry": env, "geometryType": "esriGeometryEnvelope", "inSR": 4326,
+                    r = requests.get(Q, timeout=90, params={"where": where, "geometry": env, "geometryType": "esriGeometryEnvelope", "inSR": 4326,
                                                              "spatialRel": "esriSpatialRelIntersects", "returnIdsOnly": "true", "f": "json"})
-                    out.update(r.json().get("objectIds") or [])
+                    got = r.json().get("objectIds") or []
+                    out.update(got)
+                    print(f"  tile {i * tiles + j + 1}/{tiles * tiles}: {len(got):,} ids ({len(out):,} so far)", flush=True)
                     break
                 except Exception:
                     time.sleep(10 * (attempt + 1))
