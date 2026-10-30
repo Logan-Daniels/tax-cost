@@ -1,0 +1,120 @@
+"""Tampa: every parcel's share of the City's FY2027 property tax, against its General Fund, spread as in DECISIONS.md.
+
+Florida taxes each parcel's taxable value for non-school levies: just (market) value, less the Homestead exemptions,
+with homesteads' assessed value capped by Save Our Homes (3% a year) and other property's by 10%. The City's tax is
+that taxable value times 6.2076 mills (the FY2027 General Fund millage, Ordinance 2026-95), from the Department of
+Revenue's 2026 roll on every parcel (the FloridaGIO statewide cadastral layer); part of it passes to the Community
+Redevelopment Agencies as tax increment. Costs: the General Fund's shares by function (FY2025 adopted, the latest
+breakdown found: public safety 61.5%, central government 17.5%, parks and recreation 10.3%, public works 5.5%,
+economic development 5.2%), only the shares mattering since costs are scaled to the tax: public works along the
+streets; parks over all lots; the rest over taxed lots with buildings. Homes are the roll's residential units.
+
+    ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.fl_fetch 39 TA tampa   # once
+    ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.tampa
+"""
+from __future__ import annotations
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import requests
+
+from ..common import RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
+
+SLUG, CRS = "tampa", 32617  # WGS 84 / UTM zone 17N
+DIR = RAW / SLUG
+MILLAGE = 6.2076 / 1000
+SHARES = {"streets": 35.7, "every_lot": 67.6, "taxed_lot": 401.4 + 114.1 + 34.1}  # FY2025 General Fund by function, $M
+TIGER = "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_12057_roads.zip"
+KEEP = {"S1200", "S1400", "S1730"}
+LABELS = {"houses": "Houses and mobile homes", "condos": "Condominiums and co-operatives", "apartments": "Apartment buildings", "commercial": "Commercial",
+          "industrial": "Industrial", "exempt": "Exempt, institutional and public land", "vacant": "Vacant land", "farm": "Agricultural", "other": "Other"}
+CLASS = {"houses": "houses", "condos": "multi", "apartments": "multi", "commercial": "commercial", "industrial": "industrial", "exempt": "public",
+         "vacant": "vacant", "farm": "other", "other": "other"}
+
+
+def group(code) -> str:
+    c = pd.to_numeric(str(code)[:3], errors="coerce")
+    if np.isnan(c):
+        return "other"
+    c = int(c)
+    if c in (0, 10, 40):
+        return "vacant"
+    if c in (1, 2, 6, 7):
+        return "houses"
+    if c in (4, 5):
+        return "condos"
+    if c in (3, 8):
+        return "apartments"
+    if 11 <= c <= 39:
+        return "commercial"
+    if 41 <= c <= 49:
+        return "industrial"
+    if 50 <= c <= 69:
+        return "farm"
+    if 70 <= c <= 89:
+        return "exempt"
+    return "other"
+
+
+def lots() -> gpd.GeoDataFrame:
+    p = gpd.read_parquet(DIR / "parcels.parquet").to_crs(CRS)
+    num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0)  # noqa: E731
+    p["value"], p["land"], p["tv"] = num("JV"), num("LND_VAL"), num("TV_NSD")
+    p["built"] = p["value"] > p["land"]
+    p["group"] = p["DOR_UC"].map(group)
+    p["homes"] = num("NO_RES_UNT").where(p["group"].isin(["houses", "condos", "apartments"]), 0.0)
+    p["key"] = p.geometry.normalize().to_wkb(hex=True)  # condominium units stacked on their building's outline
+    agg = p.groupby("key").agg(value=("value", "sum"), land=("land", "max"), tv=("tv", "sum"), built=("built", "any"), homes=("homes", "sum"),
+                               group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
+    out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
+    out["geometry"] = out.geometry.make_valid().buffer(0)
+    out = out[out.geometry.area > 0].reset_index(drop=True)
+    out["tax"] = out["tv"] * MILLAGE
+    out.loc[(out["tax"] <= 0) & ~out["group"].isin(["other", "vacant"]), "group"] = "exempt"
+    return out
+
+
+def streets() -> gpd.GeoSeries:
+    f = DIR / "tl_roads_12057.zip"
+    if not f.exists():
+        r = requests.get(TIGER, timeout=600, headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        f.write_bytes(r.content)
+    r = gpd.read_file(f"zip://{f}")
+    return r[r["MTFCC"].isin(KEEP)].to_crs(CRS).geometry
+
+
+def build() -> None:
+    p = lots()
+    p["taxed"] = p["tax"] > 0
+    p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
+    total = p["tax"].sum()
+    spend = {k: total * v / sum(SHARES.values()) for k, v in SHARES.items()}
+    rd = streets()
+    x0, y0, x1, y1 = p.total_bounds
+    rd = gpd.clip(gpd.GeoSeries(rd, crs=CRS).cx[x0 - 100:x1 + 100, y0 - 100:y1 + 100], p.geometry.buffer(60).union_all().simplify(20))
+    cost, info = spread(p, rd, spend)
+    k = p["tax"].sum() / cost.sum()
+    p["cost"] = cost * k
+    p["net"] = p["tax"] - p["cost"]
+    p["cls"] = p["group"].map(CLASS).fillna("other")
+    g = grid(p, ["tax", "cost", "net", "value", "land"])
+    meta = {"slug": SLUG, "name": "Tampa", "country": "United States", "centre": [27.96, -82.46], "year": 2026, "currency": "USD", "heights": False}
+    write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
+    groups = groups_table(p, LABELS)
+    for r in groups:
+        r["class"] = CLASS.get(r["key"], "other")
+    summary = {**meta, "tax_total": float(p["tax"].sum()), "budget": info, "cost_to_tax": k, "left_out": 0.0,
+               "lot_ha": float(p.geometry.area.sum() / 1e4), "cells": int(len(g)), "cells_surplus": int((g.net > 0).sum()),
+               "cells_deficit": int((g.net < 0).sum()), "surplus_total": float(g.net[g.net > 0].sum()), "median_net": float(g.net.median()), "groups": groups}
+    write_json(WEB / SLUG / "summary.json", summary, pretty=True)
+    print(f"Tampa: tax ${summary['tax_total'] / 1e6:,.0f}M on {len(p):,} lots; budget spread ${info['total'] / 1e6:,.0f}M "
+          f"(streets {info['street_km']:,.0f} km, {info['placed_pct']:.1f}% placed); cost to tax {k:.3f}; {len(g):,} squares, {summary['cells_surplus']:,} above zero; "
+          f"homes {p['homes'].sum():,.0f}")
+    for r in groups:
+        print(f"  {r['label']}: {r['lot_ha']:,.0f} ha, tax ${r['tax'] / 1e6:,.1f}M, ratio {r['ratio'] or 0:.2f}")
+
+
+if __name__ == "__main__":
+    build()
