@@ -1,6 +1,6 @@
-"""The Twin Cities (Hennepin and Ramsey counties) on one map: Minneapolis and Saint Paul as on their own maps, with every
-suburban city in the two counties, each with its own property tax and spending, spread over its own lots and streets
-and scaled to its own tax, so each still adds up to zero. Townships and the other five counties are left out.
+"""The Twin Cities (the seven metro counties) on one map: Minneapolis and Saint Paul as on their own maps, with every
+suburban city in the seven counties (Anoka, Carver, Dakota, Hennepin, Ramsey, Scott, Washington), each with its own property tax and spending, spread over its own lots and streets
+and scaled to its own tax, so each still adds up to zero. Townships are left out.
 
 - Minneapolis and Saint Paul: their own builders (2026 levies and budgets).
 - The suburbs: the State Auditor's 2023 city finances (cired_23_data.xlsx, governmental funds): each city's tax rate is
@@ -45,7 +45,9 @@ TAXED_COLS = ["Governing Board Current Expend", "Administration and Finance Curr
               "Library current Expenditures", "Housing & Urban Redevelopment Current Expend", "Economic Development Current Expenditures",
               "Conservation of Natural Resources Current Expend", "Airport Current Expend", "Transit Current Expend", "Cemetery Current Expend",
               "Unallocated Pension costs", "Unallocated Insurance Costs", "All Other Current Expend"]
-COUNTIES = {"hennepin": ("053", "tl_2025_27053_roads.zip"), "ramsey": ("123", "tl_2025_27123_roads.zip")}
+COUNTIES = {"hennepin": ("053", "tl_2025_27053_roads.zip"), "ramsey": ("123", "tl_2025_27123_roads.zip"), "anoka": ("003", "tl_2025_27003_roads.zip"),
+            "carver": ("019", "tl_2025_27019_roads.zip"), "dakota": ("037", "tl_2025_27037_roads.zip"), "scott": ("139", "tl_2025_27139_roads.zip"),
+            "washington": ("163", "tl_2025_27163_roads.zip")}
 
 
 def key(name: str) -> str:
@@ -63,7 +65,7 @@ def group(u: str) -> str:
     return M.group(s)
 
 
-def suburb_lots(p: gpd.GeoDataFrame, rate: float, ramsey: bool) -> gpd.GeoDataFrame:
+def suburb_lots(p: gpd.GeoDataFrame, rate: float) -> gpd.GeoDataFrame:
     num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0)  # noqa: E731
     p = p.copy()
     p["value"], p["land"], p["ntc"] = num("EMV_TOTAL"), num("EMV_LAND"), num("TAX_CAPAC")
@@ -72,12 +74,12 @@ def suburb_lots(p: gpd.GeoDataFrame, rate: float, ramsey: bool) -> gpd.GeoDataFr
     exempt = p["TAX_EXEMPT"].astype(str).eq("Y")
     p.loc[exempt, "group"] = "exempt"
     p.loc[exempt, "ntc"] = 0.0
-    p["homes_roll"] = num("NUM_UNITS").where(p["group"].isin(["houses", "condos", "apartments"]), 0.0) if ramsey else 0.0
+    p["homes_roll"] = num("NUM_UNITS").where(p["group"].isin(["houses", "condos", "apartments"]) & p["units_roll"], 0.0)  # counties that count dwellings
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
     n = p.groupby("key")["COUNTY_PIN"].transform("size")
     p.loc[(n > 1) & p["group"].eq("houses"), "group"] = "condos"
     agg = p.groupby("key").agg(value=("value", "sum"), land=("land", "max"), ntc=("ntc", "sum"), built=("built", "any"), homes_roll=("homes_roll", "sum"),
-                               group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
+                               units_roll=("units_roll", "all"), group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
     out["geometry"] = out.geometry.make_valid().buffer(0)
     out = out[out.geometry.area > 0].reset_index(drop=True)
@@ -116,27 +118,38 @@ def build() -> None:
     members.append(("MPLS", "Minneapolis", p, clip(gpd.GeoDataFrame(geometry=M.streets(), crs=CRS), p), {k: M.LEVY * v / total for k, v in M.SHARES.items()}))
     p = S.lots()
     members.append(("STP", "Saint Paul", p, clip(gpd.GeoDataFrame(geometry=S.streets(), crs=CRS), p), dict(S.SPEND)))  # as their own maps clip them
-    blocks = census_blocks("27", ("053",), CRS)
-    for county in ("hennepin", "ramsey"):
-        par = gpd.read_parquet(RAW / county / "parcels.parquet").to_crs(CRS)
-        rd = roads(county)
-        for city, sub in par.groupby("CTU_NAME"):
-            if city in ("Minneapolis", "Saint Paul") or key(city) not in osa.index:
-                if city not in ("Minneapolis", "Saint Paul"):
-                    print(f"  {city} ({county}): not in the Auditor's city data (a township?), left out")
-                continue
-            r = osa.loc[key(city)]
-            if r["TaxLevy*"] <= 0 or r["TaxCap*"] <= 0:
-                print(f"  {city}: no levy or tax capacity, left out")
-                continue
-            lots = suburb_lots(sub, r["TaxLevy*"] / r["TaxCap*"], county == "ramsey")
-            if lots.empty or lots["tax"].sum() <= 0:
-                continue
-            share = min(1.0, lots["ntc"].sum() / r["TaxCap*"])  # a city reaching into another county keeps its share here
-            spend = {"streets": float(r[STREET_COLS].sum()) * share, "every_lot": float(r[EVERY_COLS].sum()) * share,
-                     "taxed_lot": float(r[TAXED_COLS].sum()) * share}
-            lots["homes"] = lots["homes_roll"] if county == "ramsey" else census_homes(lots, blocks)
-            members.append((f"{county[:3].upper()}-{key(city)[:12]}", f"{city}{'' if share > 0.98 else ' (part)'}", lots, clip(rd, lots), spend))
+    allp, rds = [], []
+    for county in COUNTIES:
+        f = RAW / county / "parcels.parquet"
+        if not f.exists():
+            continue
+        par = gpd.read_parquet(f).to_crs(CRS)
+        par["units_roll"] = pd.to_numeric(par["NUM_UNITS"], errors="coerce").fillna(0).sum() > 0.5 * len(par)  # does this county count dwellings?
+        allp.append(par)
+        rds.append(roads(county))
+        print(f"  {county}: {len(par):,} parcels; dwelling units {'from the roll' if par['units_roll'].iat[0] else 'from the census'}", flush=True)
+    par = gpd.GeoDataFrame(pd.concat(allp, ignore_index=True), geometry="geometry", crs=CRS)
+    rd = gpd.GeoDataFrame(pd.concat(rds, ignore_index=True), geometry="geometry", crs=CRS)
+    blocks = census_blocks("27", tuple(v[0] for v in COUNTIES.values()), CRS)
+    for city, sub in par.groupby("CTU_NAME"):
+        if city in ("Minneapolis", "Saint Paul"):
+            continue
+        if key(city) not in osa.index:
+            print(f"  {city}: not in the Auditor's city data (a township or unorganized territory), left out")
+            continue
+        r = osa.loc[key(city)]
+        if r["TaxLevy*"] <= 0 or r["TaxCap*"] <= 0:
+            print(f"  {city}: no levy or tax capacity, left out")
+            continue
+        lots = suburb_lots(sub, r["TaxLevy*"] / r["TaxCap*"])
+        if lots.empty or lots["tax"].sum() <= 0:
+            continue
+        share = min(1.0, lots["ntc"].sum() / r["TaxCap*"])  # a city reaching beyond the seven counties keeps its share here
+        spend = {"streets": float(r[STREET_COLS].sum()) * share, "every_lot": float(r[EVERY_COLS].sum()) * share,
+                 "taxed_lot": float(r[TAXED_COLS].sum()) * share}
+        census = census_homes(lots, blocks)
+        lots["homes"] = np.where(lots["units_roll"], lots["homes_roll"], census)
+        members.append((f"C-{key(city)[:14]}", f"{city}{'' if share > 0.98 else ' (part)'}", lots, clip(rd, lots), spend))
     parts, out = [], []
     for code, name, p, streets, spend in members:
         p = p.reset_index(drop=True)

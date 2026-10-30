@@ -3,6 +3,7 @@ FeatureServer, one layer per county: values, tax capacity, total tax, use class,
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.metc_fetch Minneapolis 3 minneapolis
 """
+import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -25,7 +26,7 @@ def fetch(city: str, layer: int) -> list:
     def get(chunk):
         for a in range(8):
             try:
-                r = requests.post(q, timeout=300, data={"objectIds": ",".join(map(str, chunk)), "outFields": FIELDS, "f": "geojson", "outSR": 4326})
+                r = requests.post(q, timeout=int(os.environ.get("METC_TIMEOUT", 300)), data={"objectIds": ",".join(map(str, chunk)), "outFields": FIELDS, "f": "geojson", "outSR": 4326})
                 r.raise_for_status()
                 return r.json()["features"]
             except Exception:
@@ -33,7 +34,8 @@ def fetch(city: str, layer: int) -> list:
         raise SystemExit("failed")
 
     with ThreadPoolExecutor(6) as ex:
-        return [f for got in ex.map(get, [ids[i:i + 1000] for i in range(0, len(ids), 1000)]) for f in got]
+        n = int(os.environ.get("METC_CHUNK", 1000))  # smaller chunks for a layer whose big requests time out (Dakota)
+        return [f for got in ex.map(get, [ids[i:i + n] for i in range(0, len(ids), n)]) for f in got]
 
 
 if __name__ == "__main__":
