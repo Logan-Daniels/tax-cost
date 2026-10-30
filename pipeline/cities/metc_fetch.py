@@ -26,7 +26,8 @@ def fetch(city: str, layer: int) -> list:
     def get(chunk):
         for a in range(8):
             try:
-                r = requests.post(q, timeout=int(os.environ.get("METC_TIMEOUT", 300)), data={"objectIds": ",".join(map(str, chunk)), "outFields": FIELDS, "f": "geojson", "outSR": 4326})
+                r = requests.post(q, timeout=int(os.environ.get("METC_TIMEOUT", 300)), data={"objectIds": ",".join(map(str, chunk)), "outFields": FIELDS, "f": "geojson", "outSR": 4326,
+                                                                                    **({"maxAllowableOffset": os.environ["METC_OFFSET"], "geometryPrecision": 6} if os.environ.get("METC_OFFSET") else {})})
                 r.raise_for_status()
                 return r.json()["features"]
             except Exception:
