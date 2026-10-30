@@ -19,7 +19,8 @@ FIELDS = ("COUNTY_PIN,CTU_NAME,EMV_LAND,EMV_BLDG,EMV_TOTAL,TAX_CAPAC,TOTAL_TAX,S
 
 def fetch(city: str, layer: int) -> list:
     q = URL.format(layer)
-    ids = sorted(requests.get(q, timeout=300, params={"where": f"CTU_NAME='{city}'", "returnIdsOnly": "true", "f": "json"}).json()["objectIds"])
+    where = "1=1" if city == "ALL" else f"CTU_NAME='{city}'"  # ALL: the whole county layer
+    ids = sorted(requests.get(q, timeout=300, params={"where": where, "returnIdsOnly": "true", "f": "json"}).json()["objectIds"])
 
     def get(chunk):
         for a in range(8):
