@@ -57,17 +57,48 @@ def group(code) -> str:
     return "other"
 
 
+def water() -> gpd.GeoSeries:
+    """Hillsborough County's water areas (TIGER 2025 AREAWATER), to take the bay bottoms out of the lots."""
+    f = DIR / "tl_areawater_12057.zip"
+    if not f.exists():
+        r = requests.get("https://www2.census.gov/geo/tiger/TIGER2025/AREAWATER/tl_2025_12057_areawater.zip", timeout=600, headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        f.write_bytes(r.content)
+    return gpd.read_file(f"zip://{f}").to_crs(CRS).geometry
+
+
 def lots() -> gpd.GeoDataFrame:
+    """The roll's parcels. Florida's condominium units carry zero-area outlines inside their complex's common-element
+    parcel, so each unit is folded into the parcel that contains it; large parcels are clipped back from the water (the
+    roll includes submerged bay bottoms as public land)."""
     p = gpd.read_parquet(DIR / "parcels.parquet").to_crs(CRS)
     num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0)  # noqa: E731
     p["value"], p["land"], p["tv"] = num("JV"), num("LND_VAL"), num("TV_NSD")
     p["built"] = p["value"] > p["land"]
     p["group"] = p["DOR_UC"].map(group)
     p["homes"] = num("NO_RES_UNT").where(p["group"].isin(["houses", "condos", "apartments"]), 0.0)
-    p["key"] = p.geometry.normalize().to_wkb(hex=True)  # condominium units stacked on their building's outline
-    agg = p.groupby("key").agg(value=("value", "sum"), land=("land", "max"), tv=("tv", "sum"), built=("built", "any"), homes=("homes", "sum"),
-                               group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
-    out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
+    unit = p.geometry.area < 20  # condominium units and other point-like records
+    base = p[~unit].copy()
+    base["key"] = base.geometry.normalize().to_wkb(hex=True)
+    agg = base.groupby("key").agg(value=("value", "sum"), land=("land", "max"), tv=("tv", "sum"), built=("built", "any"), homes=("homes", "sum"),
+                                  group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
+    out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=base.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
+    u = p[unit]
+    pts = gpd.GeoDataFrame(u[["value", "tv", "homes", "group"]].reset_index(drop=True), geometry=u.geometry.representative_point().values, crs=CRS)
+    j = gpd.sjoin_nearest(pts, out[["geometry"]], how="inner", max_distance=150)  # units sit on their complex's edges
+    j = j[~j.index.duplicated()]
+    add = j.groupby("index_right").agg(value=("value", "sum"), tv=("tv", "sum"), homes=("homes", "sum"), condo=("group", lambda g: (g == "condos").any()))
+    out.loc[add.index, "value"] += add["value"]
+    out.loc[add.index, "tv"] += add["tv"]
+    out.loc[add.index, "homes"] += add["homes"]
+    out.loc[add.index[add["condo"].values], "group"] = "condos"
+    out.loc[add.index, "built"] = True
+    print(f"  {len(u):,} unit records folded into {len(add):,} parcels ({len(j) / max(len(u), 1) * 100:.1f}% placed)")
+    big = out.geometry.area > 50e4
+    if big.any():
+        w = water()
+        w = w[w.intersects(out.loc[big].geometry.union_all())].union_all()
+        out.loc[big, "geometry"] = out.loc[big].geometry.difference(w)
     out["geometry"] = out.geometry.make_valid().buffer(0)
     out = out[out.geometry.area > 0].reset_index(drop=True)
     out["tax"] = out["tv"] * MILLAGE
