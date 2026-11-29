@@ -41,7 +41,8 @@ def ids_for(where: str, bbox: str | None, tiles: int) -> list[int]:
 
 
 def main(county: str, auth: str, slug: str, bbox: str | None = None, tiles: str = "6") -> None:
-    ids = sorted(ids_for(f"CO_NO={county} AND TAX_AUTH_C='{auth}'", bbox, int(tiles)))
+    where = f"CO_NO={county}" if auth == "ALL" else f"CO_NO={county} AND TAX_AUTH_C='{auth}'"  # ALL: the whole county
+    ids = sorted(ids_for(where, bbox, int(tiles)))
     print(f"{len(ids):,} object ids", flush=True)
 
     def get(chunk):
