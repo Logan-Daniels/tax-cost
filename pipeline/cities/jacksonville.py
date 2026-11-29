@@ -20,6 +20,8 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import requests
+import shapely
+import shapely.errors
 
 from ..common import RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
 
@@ -98,9 +100,20 @@ def lots() -> gpd.GeoDataFrame:
     print(f"  {len(u):,} unit records folded into {len(add):,} parcels ({len(j) / max(len(u), 1) * 100:.1f}% placed)")
     big = out.geometry.area > 50e4
     if big.any():
-        w = water()
-        w = w[w.intersects(out.loc[big].geometry.union_all())].union_all()
-        out.loc[big, "geometry"] = out.loc[big].geometry.difference(w)
+        w = water().make_valid()
+        w = shapely.make_valid(w[w.intersects(out.loc[big].geometry.union_all())].union_all())
+
+        def clip_water(g):
+            g = shapely.make_valid(g)
+            try:
+                return g.difference(w)
+            except shapely.errors.GEOSException:  # a bad ring: snap to a 10 cm grid and try again
+                try:
+                    return shapely.difference(g, w, grid_size=0.1)
+                except shapely.errors.GEOSException:
+                    return g
+
+        out.loc[big, "geometry"] = out.loc[big].geometry.map(clip_water)
     out["geometry"] = out.geometry.make_valid().buffer(0)
     out = out[out.geometry.area > 0].reset_index(drop=True)
     out["tax"] = out["tv"] * MILLAGE
