@@ -65,6 +65,8 @@ def main() -> None:
     print(f"{len(cities)} cities and regions synced: {', '.join(c['name'] for c in cities)}; public/data/tax-cost {mb:.1f} MB")
     from . import density_bands
     density_bands.main()  # the page's "Does density pay?" table
+    from . import places_csv
+    places_csv.main()  # the page's downloadable spreadsheet of every place
 
 
 if __name__ == "__main__":
