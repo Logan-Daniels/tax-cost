@@ -10,6 +10,7 @@ so it stays in on both sides.
 from __future__ import annotations
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 import pyogrio
 import requests
@@ -50,6 +51,44 @@ def group(code: str, units: float, condo: bool) -> str:
     return "other"
 
 
+def merge_stacked(p: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """One piece of land drawn more than once is one lot. Some condominium complexes give every unit its own copy of the
+    whole common lot, each digitised a little differently (a Pierrefonds complex's 55 units each carry an 11.4-hectare
+    outline of 113,958 to 114,368 m2), so the exact-outline merge above misses them and the land, and the costs spread
+    by area, would count once per unit. Any two outlines each covering 90% of the smaller are merged: their taxes,
+    values and units summed, on the largest outline."""
+    g = p.geometry.values
+    area = shapely.area(g)
+    i, j = shapely.STRtree(g).query(g, predicate="intersects")
+    keep = i < j
+    i, j = i[keep], j[keep]
+    b = shapely.bounds(g)
+    w = np.clip(np.minimum(b[i, 2], b[j, 2]) - np.maximum(b[i, 0], b[j, 0]), 0, None)
+    h = np.clip(np.minimum(b[i, 3], b[j, 3]) - np.maximum(b[i, 1], b[j, 1]), 0, None)
+    box = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
+    near = w * h >= 0.9 * np.minimum(box[i], box[j])  # only outlines whose boxes nearly coincide need the exact test
+    i, j = i[near], j[near]
+    same = shapely.area(shapely.intersection(g[i], g[j])) >= 0.9 * np.minimum(area[i], area[j])
+    parent = list(range(len(g)))
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for a, c in zip(i[same], j[same]):
+        ra, rc = find(int(a)), find(int(c))
+        if ra != rc:
+            parent[rc] = ra
+    p = p.assign(_root=[find(k) for k in range(len(g))], _area=area)
+    if p["_root"].nunique() == len(p):
+        return p.drop(columns=["_root", "_area"])
+    agg = p.groupby("_root").agg(tax=("tax", "sum"), value=("value", "sum"), units=("units", "sum"), floor=("floor", "sum"), built=("built", "any"),
+                                 storeys=("storeys", "max"), condo=("condo", "any"), code=("code", "first"))
+    biggest = p.sort_values("_area", ascending=False).drop_duplicates("_root").set_index("_root").geometry
+    print(f"  stacked outlines merged: {len(p) - len(agg):,} copies folded into {int((p.groupby('_root').size() > 1).sum()):,} lots")
+    return gpd.GeoDataFrame(agg, geometry=biggest.reindex(agg.index).values, crs=p.crs).reset_index(drop=True)
+
+
 def lots() -> tuple[gpd.GeoDataFrame, dict]:
     u = pyogrio.read_dataframe(UEF, where="MUNICIPALITE = '50'")  # the City of Montréal, not the island's other cities
     u["id"] = pd.to_numeric(u["ID_UEV"], errors="coerce")
@@ -74,6 +113,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p = gpd.GeoDataFrame(by, geometry=first.geometry.reindex(by.index).values, crs=4326).to_crs(CRS).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
+    p = merge_stacked(p)
     p["group"] = [group(c, n, k) for c, n, k in zip(p["code"], p["units"], p["condo"])]
     p.loc[p["tax"] <= 0, "group"] = "exempt"
     p["land"] = 0.0  # the tax files carry the taxable value, not land and building apart
