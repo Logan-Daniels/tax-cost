@@ -63,6 +63,7 @@ def main() -> None:
     (SRC / "cities.json").write_text(json.dumps({"classes": CLASSES, "cities": cities}, indent=1, ensure_ascii=False))
     mb = sum(f.stat().st_size for f in PUBLIC.rglob("*") if f.is_file()) / 1e6
     print(f"{len(cities)} cities and regions synced: {', '.join(c['name'] for c in cities)}; public/data/tax-cost {mb:.1f} MB")
+    shutil.copy2(WEB.parent / "gaps.json", SRC / "gaps.json")  # the blank areas on each map (curated, checked by pipeline.gaps)
     from . import density_bands
     density_bands.main()  # the page's "Does density pay?" table
     from . import places_csv

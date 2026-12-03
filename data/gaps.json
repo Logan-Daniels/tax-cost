@@ -1,0 +1,96 @@
+{
+ "_about": "Blank areas on each place's map, shown in the site's dashboard and notes. Checked against data/web/gaps_found.json (pipeline.gaps: the holes in each map's squares and which region members fill them), MAMH's municipal list (data/raw/quebec/PF-2024-2025.csv) against its 2025 financial reports and 2026 budget forecasts, and each builder's own notes. Written 3 December 2026.",
+ "all": "Blank land inside a map has no lot on the assessment roll: water, roads and rail lines, and some parks and public sites. Land beyond the place’s own limits is blank too.",
+ "quebec_roll": "Quebec’s open roll gives each property as a point, drawn here as a square of its own land area, so farms, woods and large sites can leave gaps between them.",
+ "quebec_roll_places": [
+  "quebec",
+  "laval",
+  "longueuil",
+  "gatineau",
+  "sherbrooke",
+  "greater-montreal",
+  "greater-quebec"
+ ],
+ "places": {
+  "montreal": [
+   "The blank areas on the island are its 15 other municipalities: Baie-D’Urfé, Beaconsfield, Côte-Saint-Luc, Dollard-des-Ormeaux, Dorval, Hampstead, Kirkland, L’Île-Dorval, Mont-Royal, Montréal-Est, Montréal-Ouest, Pointe-Claire, Sainte-Anne-de-Bellevue, Senneville and Westmount. They share the island’s police, fire, water and transit but keep their own taxes and budgets, so they aren’t on the City’s map. Choose Greater Montréal to see them (all but L’Île-Dorval).",
+   "Mount Royal Park, which has no account in the City’s tax files, is blank too."
+  ],
+  "greater-montreal": [
+   "Eight of the metropolitan community’s 82 municipalities are missing. Saint-Constant, Mercier and Léry, on the South Shore, and Terrasse-Vaudreuil and L’Île-Cadieux, near Vaudreuil-Dorion, have no 2025 financial report or 2026 budget in the province’s open data (MAMH), so their spending can’t be measured. Oka and Saint-Sulpice have 2026 budgets there but no property tax rates in them. L’Île-Dorval, an island of summer cottages, is left out.",
+   "Kahnawake, on the South Shore, and Kanesatake, beside Oka, are Mohawk territories, not municipalities, so no municipal roll covers them."
+  ],
+  "quebec": [
+   "L’Ancienne-Lorette, which the city surrounds, is a separate municipality: choose Greater Québec to see it. Wendake, the Huron-Wendat Nation’s territory, isn’t a municipality, so no municipal roll covers it."
+  ],
+  "greater-quebec": [
+   "Lac-Saint-Joseph, one of the metropolitan community’s 27 municipalities, has no 2025 financial report or 2026 budget in the province’s open data, so it’s missing. Wendake, the Huron-Wendat Nation’s territory inside Québec City, isn’t a municipality, so no municipal roll covers it."
+  ],
+  "chicago": [
+   "The large hole on the northwest side is Norridge and Harwood Heights, two villages that Chicago surrounds: choose Greater Chicago to see them."
+  ],
+  "greater-chicago": [
+   "The region is Cook County’s municipalities, so unincorporated Cook County is blank."
+  ],
+  "la": [
+   "The largest holes are other cities that Los Angeles all but surrounds: Beverly Hills, Culver City, San Fernando and West Hollywood (choose Greater Los Angeles to see them). Most of the rest is unincorporated county land, such as Marina del Rey, Universal City and the Baldwin Hills around View Park–Windsor Hills and Ladera Heights."
+  ],
+  "greater-la": [
+   "The region is Los Angeles County’s cities, so unincorporated county land, such as East Los Angeles and Marina del Rey, is blank."
+  ],
+  "pittsburgh": [
+   "The hole south of the rivers is Mount Oliver, a borough that Pittsburgh surrounds: choose Greater Pittsburgh to see it."
+  ],
+  "milwaukee": [
+   "The hole on the south side is a piece of Greenfield, a separate city: choose Greater Milwaukee to see it."
+  ],
+  "detroit": [
+   "The large hole is Hamtramck and Highland Park, two cities that Detroit surrounds."
+  ],
+  "denver": [
+   "The two largest holes are Glendale, a city that Denver surrounds, and Holly Hills, a pocket of unincorporated Arapahoe County."
+  ],
+  "portland": [
+   "Maywood Park, a small city that Portland surrounds, is the hole in the northeast."
+  ],
+  "jacksonville": [
+   "The map is the City’s General Services District, so the three beach cities (Atlantic Beach, Neptune Beach and Jacksonville Beach) and the town of Baldwin, to the west, are blank."
+  ],
+  "minneapolis": [
+   "The holes are its lakes, Bde Maka Ska, Lake Harriet and Lake Nokomis among them."
+  ],
+  "philadelphia": [
+   "The largest holes are parkland with no lot on the roll, in Pennypack Park and the Wissahickon Valley."
+  ],
+  "dc": [
+   "The few holes are water and parkland, such as the Tidal Basin."
+  ],
+  "raleigh": [
+   "Raleigh’s limits are ragged, and the pockets of unincorporated Wake County inside them are blank."
+  ],
+  "london": [
+   "Census output areas, which stand in for lots here, leave out parks, woods and water, so those are blank."
+  ],
+  "greater-twin-cities": [
+   "Townships, which the region leaves out, and Fort Snelling, which belongs to no city, are blank."
+  ],
+  "greater-tampa-bay": [
+   "Unincorporated Pinellas County and all of Hillsborough County outside Tampa are blank."
+  ],
+  "greater-washington": [
+   "Alexandria, Falls Church and the City of Fairfax publish no open assessment rolls, so they’re blank."
+  ],
+  "greater-philadelphia": [
+   "Delaware and Bucks counties publish no open assessment rolls, and five Chester County municipalities levy no property tax, so they’re blank, as is the New Jersey side."
+  ],
+  "greater-edmonton": [
+   "Strathcona County publishes residential assessments only, and Edmonton’s other neighbours no open rolls, so only Edmonton, St. Albert and Leduc are drawn."
+  ],
+  "greater-seattle": [
+   "The region is King County’s cities and towns, so unincorporated King County, such as White Center and Skyway beside Seattle, is blank."
+  ],
+  "greater-baltimore": [
+   "The counties’ parcels are the State’s points, drawn as squares of their land area, so farms, woods and parks can leave gaps."
+  ]
+ }
+}

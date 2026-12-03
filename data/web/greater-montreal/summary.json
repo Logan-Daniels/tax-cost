@@ -9,7 +9,7 @@
  "year": 2026,
  "currency": "CAD",
  "heights": true,
- "all_label": "All 76 municipalities",
+ "all_label": "All 74 municipalities",
  "region": true,
  "members": [
   {
@@ -6658,48 +6658,6 @@
    "dropped_far": 0
   },
   {
-   "code": "72032",
-   "name": "Oka",
-   "tax_total": 0.0,
-   "lot_ha": 2590.7690859813274,
-   "cost_to_tax": NaN,
-   "budget": {
-    "street_km": 142.75950516800845,
-    "street_points": 14312,
-    "placed_pct": 99.90217998882058,
-    "per_m": 35.46546336120669,
-    "streets": 5063032.0,
-    "every_lot": 1932875.0,
-    "taxed_lot": 4885339.0,
-    "total": 11881246.0
-   },
-   "groups": [
-    {
-     "key": "exempt",
-     "label": "Exempt (public, institutional, parks)",
-     "lot_ha": 2590.7690859813274,
-     "tax": 0.0,
-     "cost": 0.0,
-     "net": 0.0,
-     "tax_ha": 0.0,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
-     "lot_share": 100.0,
-     "tax_share": 0.0,
-     "class": "public"
-    }
-   ],
-   "box": [
-    -74.1733,
-    45.4572,
-    -73.9989,
-    45.537
-   ],
-   "points": true,
-   "dropped_far": 0
-  },
-  {
    "code": "57030",
    "name": "Otterburn Park",
    "tax_total": 13303999.0,
@@ -10222,48 +10180,6 @@
    "dropped_far": 0
   },
   {
-   "code": "60020",
-   "name": "Saint-Sulpice",
-   "tax_total": 0.0,
-   "lot_ha": 1988.3486041113435,
-   "cost_to_tax": NaN,
-   "budget": {
-    "street_km": 31.38884166587508,
-    "street_points": 3145,
-    "placed_pct": 99.90461049284579,
-    "per_m": 66.28221653243979,
-    "streets": 2080522.0,
-    "every_lot": 999133.0,
-    "taxed_lot": 2658890.0,
-    "total": 5738545.0
-   },
-   "groups": [
-    {
-     "key": "exempt",
-     "label": "Exempt (public, institutional, parks)",
-     "lot_ha": 1988.3486041113435,
-     "tax": 0.0,
-     "cost": 0.0,
-     "net": 0.0,
-     "tax_ha": 0.0,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
-     "lot_share": 100.0,
-     "tax_share": 0.0,
-     "class": "public"
-    }
-   ],
-   "box": [
-    -73.4158,
-    45.7836,
-    -73.2932,
-    45.8676
-   ],
-   "points": true,
-   "dropped_far": 0
-  },
-  {
    "code": "66117",
    "name": "Sainte-Anne-de-Bellevue",
    "tax_total": 18353429.28129934,
@@ -12417,16 +12333,16 @@
  ],
  "tax_total": 8431535249.157685,
  "budget": {
-  "total": 14399581817.0
+  "total": 14381962026.0
  },
- "cost_to_tax": 0.5855402855660364,
+ "cost_to_tax": 0.586257649263361,
  "left_out": 0.0,
- "lot_ha": 244081.09160499912,
- "cells": 277137,
+ "lot_ha": 239501.9739149064,
+ "cells": 271938,
  "cells_surplus": 70146,
  "cells_deficit": 201792,
  "surplus_total": 2912472096.882273,
- "median_net": -1191.1953761274276,
+ "median_net": -1296.0355253253656,
  "groups": [
   {
    "key": "commercial",
@@ -12439,7 +12355,7 @@
    "cost_ha": 100133.27239611647,
    "net_ha": 86516.1348111975,
    "ratio": 1.8640098614669152,
-   "lot_share": 5.688870858702377,
+   "lot_share": 5.797638267838605,
    "tax_share": 30.738322797353902,
    "class": "commercial"
   },
@@ -12454,7 +12370,7 @@
    "cost_ha": 137927.90085590328,
    "net_ha": 83596.10386640062,
    "ratio": 1.6060855225639628,
-   "lot_share": 1.3849325037899822,
+   "lot_share": 1.411411487758366,
    "tax_share": 8.881306928203594,
    "class": "multi"
   },
@@ -12469,7 +12385,7 @@
    "cost_ha": 140375.18796941018,
    "net_ha": 58636.34830128461,
    "ratio": 1.4177116280269013,
-   "lot_share": 1.826345213237637,
+   "lot_share": 1.8612637132293064,
    "tax_share": 10.521765052330148,
    "class": "multi"
   },
@@ -12484,7 +12400,7 @@
    "cost_ha": 78147.03445791565,
    "net_ha": 28405.408500806967,
    "ratio": 1.3634867106326864,
-   "lot_share": 1.831151098485843,
+   "lot_share": 1.866161483791846,
    "tax_share": 5.64826507560814,
    "class": "industrial"
   },
@@ -12499,7 +12415,7 @@
    "cost_ha": 7916.887633892945,
    "net_ha": 580.6855064993617,
    "ratio": 1.073347700934063,
-   "lot_share": 7.901939290281675,
+   "lot_share": 8.053019088910068,
    "tax_share": 1.9438201375776014,
    "class": "vacant"
   },
@@ -12514,7 +12430,7 @@
    "cost_ha": 2114.615530617091,
    "net_ha": -1637.5444471626856,
    "ratio": 0.2256065353474376,
-   "lot_share": 33.50638549793366,
+   "lot_share": 34.147005197457155,
    "tax_share": 0.46274118181139834,
    "class": "other"
   },
@@ -12529,7 +12445,7 @@
    "cost_ha": 152792.97586977758,
    "net_ha": -6470.933434019184,
    "ratio": 0.9576490123503175,
-   "lot_share": 1.365353702016901,
+   "lot_share": 1.3914583523792416,
    "tax_share": 5.783388988641867,
    "class": "multi"
   },
@@ -12544,7 +12460,7 @@
    "cost_ha": 60760.0605560447,
    "net_ha": -10688.554158937388,
    "ratio": 0.8240858540771476,
-   "lot_share": 21.877509288710044,
+   "lot_share": 22.29579264630229,
    "tax_share": 31.71144347642003,
    "class": "houses"
   },
@@ -12559,25 +12475,28 @@
    "cost_ha": 58766.5460192343,
    "net_ha": -13553.395763684995,
    "ratio": 0.76936885555178,
-   "lot_share": 3.2921441516099477,
+   "lot_share": 3.3550877477588807,
    "tax_share": 4.308946362053334,
    "class": "other"
   },
   {
    "key": "exempt",
    "label": "Exempt (public, institutional, parks)",
-   "lot_ha": 52051.191967869614,
+   "lot_ha": 47472.07427777694,
    "tax": 0.0,
    "cost": 1048292765.5664651,
    "net": -1048292765.5664651,
    "tax_ha": 0.0,
-   "cost_ha": 20139.649562944876,
-   "net_ha": -20139.649562944876,
+   "cost_ha": 22082.30378627465,
+   "net_ha": -22082.30378627465,
    "ratio": 0.0,
-   "lot_share": 21.325368395231944,
+   "lot_share": 19.821162014574238,
    "tax_share": 0.0,
    "class": "public"
   }
  ],
- "left_out_members": []
+ "left_out_members": [
+  "Oka",
+  "Saint-Sulpice"
+ ]
 }

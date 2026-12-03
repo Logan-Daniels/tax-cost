@@ -111,6 +111,8 @@ def member(code: str, name: str, crs) -> tuple[gpd.GeoDataFrame, dict]:
         s, labels, classes = M.streets().to_crs(crs), M.LABELS, M.CLASS
     else:
         cats, fn = Q.finance(code)
+        if not any(c["rate"] > 0 for c in cats.values()):  # Oka and Saint-Sulpice: blank rates in the 2026 forecasts, which would draw as empty squares
+            raise ValueError("no 2026 general property tax rates in MAMH's budget forecasts")
         p, roll = Q.lots(code, cats)
         p = p.to_crs(crs)
         # a few units carry a placeholder location far outside their municipality: keep those near the rest of it
