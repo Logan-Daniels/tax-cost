@@ -5,6 +5,14 @@ property tax against its share of what City services cost. Logan asked (21 Octob
 cities, choosing those with the best data on the cost of municipal services against tax revenue. This repo holds the
 multi-city version; Vancouver stays as the detailed case study and joins the comparison.
 
+## 3 to 5 December 2026, in brief (runs 135 to 151)
+
+- The page is now "Who pays for the city?" (slug tax-cost), the site's lead project: a dashboard first (place picker, headline, four figures, 3D model and street map, two hectares to see, who pays for whom, comparisons, density, blank areas, notes, link and CSV), then the analysis (findings, why it matters, how I built it, method, Urban3 check, robustness, which places, caveats, downloads, notes). The old page is tagged tax-cost-v1 in the site repo.
+- Data fixed: land drawn more than once (Montréal, Laval and the Quebec places, Chicago, Fairfax, the Maryland counties, DC, Vancouver), non-streets in Chicago's street file, streets drawn as parcels in Boston and Saint Paul, Oka and Saint-Sulpice (no tax rates) left out by name, points outside their city dropped. The main findings held; the figures moved where noted below.
+- Checks that stay: pipeline/audit.py after every sync (0 of 48 flagged), pipeline/robustness.py (findings under three other cost rules), tools/smoke_site.py (48 of 48 places load and read correctly).
+- Speed: compact map files (1.3 GB to 210 MB), instanced columns (the biggest region 1 GB to 221 MB on a phone), Lighthouse 98/100/100/100.
+- For Logan to decide: making this repo public for recruiters; the About page's new example; the site's -ise spelling.
+
 ## Plan
 
 1. Boston (pilot): build the common pipeline on it. Then a site page with a city selector, the 3D hectare map and a
