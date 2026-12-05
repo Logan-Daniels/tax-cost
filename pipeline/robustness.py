@@ -16,7 +16,8 @@ from pathlib import Path
 
 from .common import WEB, spread as base_spread
 
-CITIES = ["montreal", "calgary", "vancouver", "chicago", "boston", "seattle"]
+SAMPLE = ["montreal", "calgary", "vancouver", "chicago", "boston", "seattle"]  # the first sample; the check now covers every North American city
+CITIES = sorted(d.name for d in WEB.iterdir() if (d / "summary.json").exists() and not json.loads((d / "summary.json").read_text()).get("region"))
 RULES = ["baseline", "streets", "every_lot", "taxed_lot"]  # the study's own, then the whole budget one way
 OUT = WEB.parent / "robustness"
 SITE = Path.home() / "Documents" / "GitHub" / "logan-daniels.com" / "src" / "data" / "tax-cost" / "robustness.json"
@@ -24,14 +25,26 @@ SITE = Path.home() / "Documents" / "GitHub" / "logan-daniels.com" / "src" / "dat
 
 def run(rule: str, cities: list[str]) -> None:
     for city in cities:
-        M = importlib.import_module(f"pipeline.cities.{city}")
+        Q = importlib.import_module("pipeline.cities.quebec")
+        if city in Q.CITIES:  # the five Quebec cities share one builder, called with the city's slug
+            M, go = Q, (lambda _c=city: Q.build(_c))
+        else:
+            mod = city.replace("-", "_")
+            try:
+                M = importlib.import_module(f"pipeline.cities.{mod}")
+            except ModuleNotFoundError:
+                print(f"robustness: {city} has no builder module named {mod}", flush=True)
+                continue
+            go = M.build
         old = (M.spread, M.WEB)
         if rule != "baseline":
             M.spread = lambda lots, streets, budget, _r=rule: base_spread(lots, streets, {k: (sum(budget.values()) if k == _r else 0.0) for k in ("streets", "every_lot", "taxed_lot")})
         M.WEB = OUT / rule
         try:
-            M.build()
+            go()
             print(f"robustness: {city} under {rule} done", flush=True)
+        except Exception as e:  # one city's failure doesn't stop the rest
+            print(f"robustness: {city} under {rule} FAILED: {type(e).__name__}: {e}"[:300], flush=True)
         finally:
             M.spread, M.WEB = old
 
@@ -52,7 +65,9 @@ def summarise() -> None:
     out = {"rules": RULES, "cities": {}}
     for city in CITIES:
         name = json.loads((WEB / city / "summary.json").read_text())["name"]
-        out["cities"][city] = {"name": name, **{r: measures(OUT / r / city) for r in RULES if (OUT / r / city / "summary.json").exists()}}
+        runs = {r: measures(OUT / r / city) for r in RULES[1:] if (OUT / r / city / "summary.json").exists()}
+        if len(runs) == len(RULES) - 1:  # only cities with every alternative rule
+            out["cities"][city] = {"name": name, "baseline": measures(WEB / city), **runs}
     (WEB.parent / "robustness.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     SITE.write_text(json.dumps(out, indent=1, ensure_ascii=False))
     for city, d in out["cities"].items():
