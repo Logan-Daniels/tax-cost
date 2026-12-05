@@ -17,7 +17,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "chicago", 26916  # NAD83 / UTM zone 16N
 DIR = RAW / SLUG
@@ -81,6 +81,8 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p = shapes.join(by, how="left").fillna({"av": 0.0, "land": 0.0, "homes": 0.0, "built": False, "tall": False, "group": "exempt"}).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
+    p, folded = merge_stacked(p, {"av": "sum", "land": "sum", "homes": "sum", "built": "any", "tall": "any", "group": "first"}, order="av")  # air-rights and divided parcels on one outline
+    print(f"  stacked outlines merged: {folded:,} copies")
     p["tax"] = p["av"] * CITY_TAX / p["av"].sum()
     p["value"] = p["av"]  # assessed value (10% of market for homes, 25% for business)
     p.loc[p["tax"] <= 0, "group"] = "exempt"
@@ -97,9 +99,12 @@ def streets() -> gpd.GeoSeries:
         r.raise_for_status()
         f.write_bytes(r.content)
     s = gpd.read_file(f).to_crs(CRS)
-    for col in ("class", "CLASS"):
-        if col in s.columns:  # expressways (class 1) are the state's
-            s = s[s[col].astype(str) != "1"]
+    for col in ("class", "CLASS"):  # expressways (class 1) and their ramps (9) are the state's; 99 is O'Hare's runways and
+        if col in s.columns:        # taxiways, haul and tank-farm roads; RIV is the rivers and canals
+            s = s[~s[col].astype(str).isin(["1", "9", "99", "RIV"])]
+    name = next((c for c in ("street_nam", "STREET_NAM") if c in s.columns), None)
+    if name:  # the Riverwalk is a promenade, not a street
+        s = s[~s[name].astype(str).str.contains("RIVERWALK", case=False, na=False)]
     return s.geometry
 
 

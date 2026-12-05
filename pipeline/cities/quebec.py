@@ -116,6 +116,11 @@ def lots(code: str, cats: dict) -> tuple[gpd.GeoDataFrame, dict]:
     xy = gpd.GeoSeries(p.geometry.values, crs=pts.crs).to_crs(CRS)
     key = xy.x.round(1).astype(str) + "," + xy.y.round(1).astype(str)
     stacked = key.map(key.value_counts()) > 2  # three or more units at one point: condominiums
+    # some condominium complexes give several units a copy of the whole common lot's area at the complex's one point
+    # (195 units at one Laval point claimed 201 ha), which would draw, and charge, the land once per copy: at points of
+    # three or more units, a land area of 1,000 m2 or more carried by several units counts once; the copies keep their taxes
+    copies = stacked & (p["area"] >= 1000) & pd.Series(list(zip(key, p["area"].round())), index=p.index).duplicated()
+    p.loc[copies, "area"] = 0.0
     p["group"] = [group(c, n, s, t <= 0) for c, n, s, t in zip(p["rl0105a"], p["units"], stacked, p["tax"])]
     side = np.sqrt(p["area"].clip(lower=50, upper=400 * 400))  # each unit as a square of its land area, 50 m² to 16 ha
     x, y = xy.x.values, xy.y.values
@@ -157,6 +162,10 @@ def build(slug: str) -> None:
     code, name, centre = CITIES[slug]
     cats, fn = finance(code)
     p, roll = lots(code, cats)
+    from .qc_bounds import boundary  # the city's own limits: a few roll points sit far outside them (two Gatineau units near Trois-Rivières and south of Montréal)
+    inside = p.geometry.centroid.within(boundary(slug).to_crs(CRS).iloc[0].buffer(100))
+    roll["outside_limits"] = int((~inside).sum())
+    p = p[inside].reset_index(drop=True)
     # 2025 spending by function: transport (roads, snow, public transit) and environmental health (water, sewers,
     # waste) along the streets; recreation and culture and financing charges over all lots; the rest over taxed lots
     total = sum(fn.values())

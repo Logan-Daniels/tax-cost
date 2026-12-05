@@ -24,7 +24,7 @@ import geopandas as gpd
 import pandas as pd
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 from . import chicago as C
 
 SLUG, CRS = "greater-chicago", 26916  # NAD83 / UTM zone 16N, as for Chicago
@@ -66,6 +66,9 @@ def suburbs() -> gpd.GeoDataFrame:
     p = shapes.join(by, how="inner").reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
+    agg = {c: "sum" if c in ("av", "land", "homes") else "any" if p[c].dtype == bool else "first" for c in p.columns if c != "geometry"}
+    p, folded = merge_stacked(p, agg, order="av")  # air-rights and divided parcels on one outline, as in chicago.py; the rest from the most valuable
+    print(f"  suburbs: stacked outlines merged: {folded:,} copies")
     print(f"suburban Cook: {len(u):,} PINs on {len(p):,} outlines; {by.loc[by.index.isin(shapes.index), 'av'].sum() / by['av'].sum() * 100:.1f}% of assessed value placed")
     return p
 

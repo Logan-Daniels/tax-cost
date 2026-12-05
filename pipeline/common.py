@@ -229,3 +229,42 @@ def census_homes(lots: gpd.GeoDataFrame, blocks: gpd.GeoDataFrame, residential: 
     asum = area.groupby(j["GEOID20"]).transform("sum")
     homes = np.where(wsum > 0, j["HOUSING20"] * w / wsum.replace(0, np.nan), j["HOUSING20"] * area / asum)
     return pd.Series(homes, index=j.index).reindex(lots.index).fillna(0.0)
+
+
+def merge_stacked(p: gpd.GeoDataFrame, agg: dict[str, str], order: str | None = None, cover: float = 0.9) -> tuple[gpd.GeoDataFrame, int]:
+    """One piece of land drawn more than once is one lot. Any two outlines each covering `cover` of the smaller are
+    merged on the largest outline, their columns combined by `agg` ({column: "sum", "any", "max" or "first"}; "first"
+    takes the member with the largest `order`, or the largest outline). Returns the lots and the number of copies
+    folded. Without it the land, and the costs spread by area, count once per copy: Montréal's condominium complexes
+    give each unit a copy of the common lot, and Chicago's Loop has air-rights and divided parcels on one outline."""
+    g = p.geometry.values
+    area = shapely.area(g)
+    i, j = shapely.STRtree(g).query(g, predicate="intersects")
+    keep = i < j
+    i, j = i[keep], j[keep]
+    b = shapely.bounds(g)
+    w = np.clip(np.minimum(b[i, 2], b[j, 2]) - np.maximum(b[i, 0], b[j, 0]), 0, None)
+    h = np.clip(np.minimum(b[i, 3], b[j, 3]) - np.maximum(b[i, 1], b[j, 1]), 0, None)
+    box = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
+    near = w * h >= cover * np.minimum(box[i], box[j])  # only outlines whose boxes nearly coincide need the exact test
+    i, j = i[near], j[near]
+    same = shapely.area(shapely.intersection(g[i], g[j])) >= cover * np.minimum(area[i], area[j])
+    parent = list(range(len(g)))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for a, c in zip(i[same], j[same]):
+        ra, rc = find(int(a)), find(int(c))
+        if ra != rc:
+            parent[rc] = ra
+    roots = [find(k) for k in range(len(g))]
+    if len(set(roots)) == len(g):
+        return p, 0
+    q = p.assign(_root=roots, _area=area).sort_values(order or "_area", ascending=False)
+    out = q.groupby("_root", sort=False).agg(**{k: (k, f) for k, f in agg.items()})
+    geom = q.sort_values("_area", ascending=False).drop_duplicates("_root").set_index("_root").geometry
+    return gpd.GeoDataFrame(out, geometry=geom.reindex(out.index).values, crs=p.crs).reset_index(drop=True), len(p) - len(out)
