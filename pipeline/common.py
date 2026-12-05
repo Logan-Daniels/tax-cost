@@ -55,8 +55,19 @@ def spread(lots: gpd.GeoDataFrame, streets: gpd.GeoSeries, budget: dict[str, flo
     area = lots.geometry.area
     cost = pd.Series(0.0, index=lots.index)
     pts = points(streets)
+    row = 0
     if len(pts):
-        hit = gpd.sjoin_nearest(gpd.GeoDataFrame(geometry=pts), lots[["geometry"]], how="inner", max_distance=REACH)
+        P = gpd.GeoDataFrame(geometry=pts)
+        cand = lots[["geometry"]]
+        inside = gpd.sjoin(P, cand, how="inner", predicate="within")
+        if inside.index.nunique() > 0.5 * len(pts):  # the parcel map includes the streets themselves (right-of-way parcels, as in
+            counts = inside.groupby("index_right").size()  # Boston, Saint Paul and Nashville): untaxed lots holding 30 m or more of
+            untaxed = ~(lots["taxed"] if "taxed" in lots else lots["tax"] > 0).astype(bool)  # centreline are streets, so each street point goes
+            row_like = counts.index[(counts >= 3) & untaxed.reindex(counts.index).fillna(False).values]  # to the lots beside the street; taxed
+            # lots that reach the road's centre, common in townships and London's output areas, keep their frontage
+            cand = cand.drop(index=row_like)
+            row = len(row_like)
+        hit = gpd.sjoin_nearest(P, cand, how="inner", max_distance=REACH)
         hit = hit[~hit.index.duplicated()]
         share = hit.groupby("index_right").size() / len(pts)
         cost += cost.index.map(share).fillna(0).values * budget["streets"]
@@ -68,7 +79,7 @@ def spread(lots: gpd.GeoDataFrame, streets: gpd.GeoSeries, budget: dict[str, flo
     total = sum(budget[w] for w in WAYS)
     cost *= total / cost.sum()
     km = float(streets.length.sum() / 1000)
-    return cost, {"street_km": km, "street_points": len(pts), "placed_pct": len(hit) / len(pts) * 100 if len(pts) else 0.0,
+    return cost, {"street_km": km, "street_points": len(pts), "row_lots_skipped": row, "placed_pct": len(hit) / len(pts) * 100 if len(pts) else 0.0,
                   "per_m": budget["streets"] / (km * 1000), **{w: budget[w] for w in WAYS}, "total": total}
 
 
