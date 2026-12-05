@@ -1,0 +1,434 @@
+[
+ {
+  "slug": "baltimore",
+  "squares": 21801,
+  "over_150": 0,
+  "worst_cover": 124,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "boston",
+  "squares": 14665,
+  "over_150": 0,
+  "worst_cover": 100,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "calgary",
+  "squares": 81375,
+  "over_150": 0,
+  "worst_cover": 104,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "chicago",
+  "squares": 60231,
+  "over_150": 35,
+  "worst_cover": 232,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "dc",
+  "squares": 16520,
+  "over_150": 397,
+  "worst_cover": 385,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "denver",
+  "squares": 41284,
+  "over_150": 0,
+  "worst_cover": 138,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "detroit",
+  "squares": 36540,
+  "over_150": 2,
+  "worst_cover": 205,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "edmonton",
+  "squares": 65579,
+  "over_150": 2124,
+  "worst_cover": 386,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "gatineau",
+  "squares": 25112,
+  "over_150": 1107,
+  "worst_cover": 385,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.03,
+  "flags": []
+ },
+ {
+  "slug": "greater-baltimore",
+  "squares": 536186,
+  "over_150": 23759,
+  "worst_cover": 459,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-boston",
+  "squares": 375919,
+  "over_150": 1993,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-chicago",
+  "squares": 201104,
+  "over_150": 41,
+  "worst_cover": 232,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-edmonton",
+  "squares": 75171,
+  "over_150": 2144,
+  "worst_cover": 386,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-la",
+  "squares": 388894,
+  "over_150": 514,
+  "worst_cover": 1161,
+  "stacked_cost_pct": 0.001,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-milwaukee",
+  "squares": 63254,
+  "over_150": 0,
+  "worst_cover": 139,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-montreal",
+  "squares": 271413,
+  "over_150": 28173,
+  "worst_cover": 885,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-philadelphia",
+  "squares": 341802,
+  "over_150": 9,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-pittsburgh",
+  "squares": 190949,
+  "over_150": 441,
+  "worst_cover": 342,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-quebec",
+  "squares": 139705,
+  "over_150": 18863,
+  "worst_cover": 722,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-seattle",
+  "squares": 119388,
+  "over_150": 46,
+  "worst_cover": 332,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-tampa-bay",
+  "squares": 88287,
+  "over_150": 389,
+  "worst_cover": 356,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-twin-cities",
+  "squares": 458329,
+  "over_150": 1069,
+  "worst_cover": 400,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "greater-washington",
+  "squares": 334812,
+  "over_150": 10083,
+  "worst_cover": 454,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "jacksonville",
+  "squares": 189466,
+  "over_150": 0,
+  "worst_cover": 100,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "la",
+  "squares": 124980,
+  "over_150": 169,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "laval",
+  "squares": 22544,
+  "over_150": 2282,
+  "worst_cover": 830,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "london",
+  "squares": 159688,
+  "over_150": 45,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "longueuil",
+  "squares": 10204,
+  "over_150": 368,
+  "worst_cover": 396,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "milwaukee",
+  "squares": 25742,
+  "over_150": 0,
+  "worst_cover": 139,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "minneapolis",
+  "squares": 14481,
+  "over_150": 10,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "montreal",
+  "squares": 37943,
+  "over_150": 123,
+  "worst_cover": 510,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "nashville",
+  "squares": 129434,
+  "over_150": 19,
+  "worst_cover": 248,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "nyc",
+  "squares": 81345,
+  "over_150": 0,
+  "worst_cover": 111,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "philadelphia",
+  "squares": 33956,
+  "over_150": 0,
+  "worst_cover": 101,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "pittsburgh",
+  "squares": 15265,
+  "over_150": 10,
+  "worst_cover": 267,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "portland",
+  "squares": 36425,
+  "over_150": 0,
+  "worst_cover": 100,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "quebec",
+  "squares": 36119,
+  "over_150": 3963,
+  "worst_cover": 980,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.03,
+  "flags": []
+ },
+ {
+  "slug": "raleigh",
+  "squares": 42705,
+  "over_150": 0,
+  "worst_cover": 100,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "saint-paul",
+  "squares": 14916,
+  "over_150": 27,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "salt-lake-city",
+  "squares": 29489,
+  "over_150": 0,
+  "worst_cover": 100,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.01,
+  "flags": []
+ },
+ {
+  "slug": "saskatoon",
+  "squares": 23105,
+  "over_150": 0,
+  "worst_cover": 120,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "seattle",
+  "squares": 29590,
+  "over_150": 34,
+  "worst_cover": 332,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "sf",
+  "squares": 13156,
+  "over_150": 26,
+  "worst_cover": 413,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "sherbrooke",
+  "squares": 28422,
+  "over_150": 2039,
+  "worst_cover": 427,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "south-bend",
+  "squares": 11339,
+  "over_150": 0,
+  "worst_cover": 101,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "tampa",
+  "squares": 33998,
+  "over_150": 0,
+  "worst_cover": 101,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "vancouver",
+  "squares": 11813,
+  "over_150": 17,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "winnipeg",
+  "squares": 46864,
+  "over_150": 0,
+  "worst_cover": 102,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ }
+]

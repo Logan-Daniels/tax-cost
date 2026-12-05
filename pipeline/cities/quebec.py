@@ -130,6 +130,10 @@ def lots(code: str, cats: dict) -> tuple[gpd.GeoDataFrame, dict]:
             else:
                 first = v
     p.loc[copies, "area"] = 0.0
+    # and copies at points of their own (a complex's buildings each geocoded apart): matching large areas close together count once
+    from ..common import fold_point_copies
+    apart = fold_point_copies(gpd.GeoSeries(xy.values, index=p.index, crs=CRS), p["area"])
+    p.loc[apart, "area"] = 0.0
     p["group"] = [group(c, n, s, t <= 0) for c, n, s, t in zip(p["rl0105a"], p["units"], stacked, p["tax"])]
     side = np.sqrt(p["area"].clip(lower=50, upper=400 * 400))  # each unit as a square of its land area, 50 m² to 16 ha
     x, y = xy.x.values, xy.y.values

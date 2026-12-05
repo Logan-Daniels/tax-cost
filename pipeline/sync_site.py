@@ -58,6 +58,9 @@ def main() -> None:
     density_bands.main()  # the page's "Does density pay?" table
     from . import site_facts
     site_facts.main()  # the page's figures about the pipeline itself
+    from . import audit
+    if audit.main():  # warns, doesn't stop the sync: the flags are for the next run to fix
+        print("audit: see the flagged places above")
     from . import places_csv
     places_csv.main()  # the page's downloadable spreadsheet of every place
 
