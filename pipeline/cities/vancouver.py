@@ -12,7 +12,7 @@ from pathlib import Path
 
 import geopandas as gpd
 
-from ..common import census_homes, statcan_das, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import stack_agg, merge_stacked, census_homes, statcan_das, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "vancouver", 26910
 VL = Path.home() / "Documents" / "GitHub" / "vancouver-land"
@@ -27,6 +27,8 @@ CLASS = {"houses": "houses", "rt": "houses", "apartments": "multi", "cd1": "mult
 def build() -> None:
     p = gpd.read_parquet(VL / "data" / "interim" / "parcels_2026.parquet").to_crs(CRS)
     p = p[p.geometry.notna() & (p.geometry.area > 0)].reset_index(drop=True)
+    p, folded = merge_stacked(p, stack_agg(p), order="tax" if "tax" in p.columns else None)  # parcels drawn over the same land
+    print(f"  stacked outlines merged: {folded:,} copies")
     p["tax"] = p["levy"] * CITY_TAX / p["levy"].sum()  # the City's share of every notice
     p["taxed"] = p["group"] != "exempt"
     p["served"] = p["taxed"] & (p["impr"] > 0)  # with a building

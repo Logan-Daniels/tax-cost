@@ -55,7 +55,7 @@ def merge_stacked(p: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """One piece of land drawn more than once is one lot. Some condominium complexes give every unit its own copy of the
     whole common lot, each digitised a little differently (a Pierrefonds complex's 55 units each carry an 11.4-hectare
     outline of 113,958 to 114,368 m2), so the exact-outline merge above misses them and the land, and the costs spread
-    by area, would count once per unit. Any two outlines each covering 90% of the smaller are merged: their taxes,
+    by area, would count once per unit. Any two outlines each covering 90% of the other are merged: their taxes,
     values and units summed, on the largest outline."""
     g = p.geometry.values
     area = shapely.area(g)
@@ -66,9 +66,9 @@ def merge_stacked(p: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     w = np.clip(np.minimum(b[i, 2], b[j, 2]) - np.maximum(b[i, 0], b[j, 0]), 0, None)
     h = np.clip(np.minimum(b[i, 3], b[j, 3]) - np.maximum(b[i, 1], b[j, 1]), 0, None)
     box = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
-    near = w * h >= 0.9 * np.minimum(box[i], box[j])  # only outlines whose boxes nearly coincide need the exact test
+    near = w * h >= 0.9 * np.maximum(box[i], box[j])  # only outlines whose boxes nearly coincide need the exact test
     i, j = i[near], j[near]
-    same = shapely.area(shapely.intersection(g[i], g[j])) >= 0.9 * np.minimum(area[i], area[j])
+    same = shapely.area(shapely.intersection(g[i], g[j])) >= 0.9 * np.maximum(area[i], area[j])  # each covering 90% of the other: copies, not a small lot inside a big one
     parent = list(range(len(g)))
     def find(x: int) -> int:
         while parent[x] != x:

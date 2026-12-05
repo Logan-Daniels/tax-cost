@@ -14,7 +14,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import stack_agg, merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "dc", 26985  # NAD83 / Maryland, metres (the District's own projection)
 DIR = RAW / SLUG
@@ -121,10 +121,11 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
         if recs["group"].eq("condos").any():
             p.loc[mine, "group"] = "condos"
         placed += recs["tax"].sum()
+    p, folded = merge_stacked(p, stack_agg(p), order="tax")  # air-rights and other parcels drawn over the same land (north of Union Station)
     p.loc[p["tax"] <= 0, "group"] = "exempt"
     p["taxed"] = p["tax"] > 0
     p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
-    info = {"records": int(len(t)), "direct": int(len(direct)), "by_square_tax": float(placed), "tax_records": float(t["tax"].sum()),
+    info = {"stacked_merged": int(folded), "records": int(len(t)), "direct": int(len(direct)), "by_square_tax": float(placed), "tax_records": float(t["tax"].sum()),
             "placed_pct": float((direct["tax"].sum() + placed) / t["tax"].sum() * 100), "polygons": int(len(p))}
     return p.drop(columns=["area"]), info
 

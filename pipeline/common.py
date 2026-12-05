@@ -232,7 +232,7 @@ def census_homes(lots: gpd.GeoDataFrame, blocks: gpd.GeoDataFrame, residential: 
 
 
 def merge_stacked(p: gpd.GeoDataFrame, agg: dict[str, str], order: str | None = None, cover: float = 0.9) -> tuple[gpd.GeoDataFrame, int]:
-    """One piece of land drawn more than once is one lot. Any two outlines each covering `cover` of the smaller are
+    """One piece of land drawn more than once is one lot. Any two outlines each covering `cover` of the other are
     merged on the largest outline, their columns combined by `agg` ({column: "sum", "any", "max" or "first"}; "first"
     takes the member with the largest `order`, or the largest outline). Returns the lots and the number of copies
     folded. Without it the land, and the costs spread by area, count once per copy: Montréal's condominium complexes
@@ -246,9 +246,9 @@ def merge_stacked(p: gpd.GeoDataFrame, agg: dict[str, str], order: str | None = 
     w = np.clip(np.minimum(b[i, 2], b[j, 2]) - np.maximum(b[i, 0], b[j, 0]), 0, None)
     h = np.clip(np.minimum(b[i, 3], b[j, 3]) - np.maximum(b[i, 1], b[j, 1]), 0, None)
     box = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
-    near = w * h >= cover * np.minimum(box[i], box[j])  # only outlines whose boxes nearly coincide need the exact test
+    near = w * h >= cover * np.maximum(box[i], box[j])  # only outlines whose boxes nearly coincide need the exact test
     i, j = i[near], j[near]
-    same = shapely.area(shapely.intersection(g[i], g[j])) >= cover * np.minimum(area[i], area[j])
+    same = shapely.area(shapely.intersection(g[i], g[j])) >= cover * np.maximum(area[i], area[j])  # each covering 90% of the other: copies, not a small lot inside a big one
     parent = list(range(len(g)))
 
     def find(x: int) -> int:
@@ -268,3 +268,37 @@ def merge_stacked(p: gpd.GeoDataFrame, agg: dict[str, str], order: str | None = 
     out = q.groupby("_root", sort=False).agg(**{k: (k, f) for k, f in agg.items()})
     geom = q.sort_values("_area", ascending=False).drop_duplicates("_root").set_index("_root").geometry
     return gpd.GeoDataFrame(out, geometry=geom.reindex(out.index).values, crs=p.crs).reset_index(drop=True), len(p) - len(out)
+
+
+def stack_agg(p: gpd.GeoDataFrame, sums=("value", "land", "homes", "tax", "floor", "av", "units"), maxs=("storeys",)) -> dict[str, str]:
+    """merge_stacked's rules for a builder's lot columns: money, land and homes summed, storeys their highest, yes/no
+    columns any, the rest from the most valuable copy."""
+    return {c: "sum" if c in sums else "max" if c in maxs else "any" if p[c].dtype == bool else "first" for c in p.columns if c != "geometry"}
+
+
+def fold_point_copies(pts, area, min_area: float = 1000.0, tol: float = 0.01) -> list:
+    """For rolls of points, each drawn as a square of its land area: a condominium complex's buildings can each carry
+    the whole complex's land at points of their own, which would draw (and charge) the land once per building. Points
+    with land areas of `min_area` or more, within `tol` of each other, whose centres lie within half a square's side,
+    are copies of one parcel; returns the index labels of all but the first of each group, whose areas should count
+    as zero (their values and taxes stay)."""
+    idx = [i for i in area.index if area[i] >= min_area]
+    if len(idx) < 2:
+        return []
+    g = np.asarray(pts.reindex(idx).values)
+    a = area.reindex(idx).to_numpy(dtype=float)
+    i, j = shapely.STRtree(g).query(g, predicate="dwithin", distance=np.sqrt(a) / 2)
+    keep = (i < j) & (np.abs(a[i] - a[j]) <= tol * np.maximum(a[i], a[j]))
+    parent = list(range(len(idx)))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for x, y in zip(i[keep], j[keep]):
+        rx, ry = find(int(x)), find(int(y))
+        if rx != ry:
+            parent[max(rx, ry)] = min(rx, ry)
+    return [idx[k] for k in range(len(idx)) if find(k) != k]

@@ -24,7 +24,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import fold_point_copies, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 from . import baltimore as BC
 
 SLUG, CRS = "greater-baltimore", BC.CRS
@@ -63,6 +63,10 @@ def county_lots(code: str) -> gpd.GeoDataFrame:
                                homes=("homes", "sum"),
                                group=("group", lambda s: "condos" if (s == "condos").any() else s.mode().iat[0]))
     pts = g.drop_duplicates("key").set_index("key").geometry.reindex(agg.index)
+    copies = fold_point_copies(pts, agg["area"])  # a complex's buildings each carrying the whole complex's land at points of their own
+    agg.loc[copies, "area"] = 0.0
+    if copies:
+        print(f"  {code}: {len(copies):,} points' copied land counted once")
     side = np.sqrt(agg["area"].clip(lower=50, upper=400 * 400).values)  # each parcel a square of its land area, 50 m² to 16 ha
     geom = [pt.buffer(s / 2, cap_style="square") for pt, s in zip(pts.values, side)]
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=geom, crs=CRS)

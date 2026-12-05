@@ -32,7 +32,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import stack_agg, merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 from . import dc as DC
 from . import greater_baltimore as GB
 
@@ -148,8 +148,10 @@ def fairfax_lots() -> gpd.GeoDataFrame:
     out = out.fillna({"value": 0.0, "land": 0.0, "homes": 0.0, "built": False, "group": "exempt"})
     out["storeys"] = 0.0
     out["geometry"] = out.geometry.make_valid().buffer(0)
-    print(f"Fairfax: {len(a):,} assessed parcels on {len(out):,} outlines; {a['PARID'].isin(set(par['PIN'])).mean() * 100:.1f}% placed")
-    return out[out.geometry.area > 0].reset_index(drop=True)
+    out = out[out.geometry.area > 0].reset_index(drop=True)
+    out, folded = merge_stacked(out, stack_agg(out), order="value")  # condominium units each carrying their building's parcel outline
+    print(f"Fairfax: {len(a):,} assessed parcels on {len(out):,} outlines ({folded:,} stacked copies merged); {a['PARID'].isin(set(par['PIN'])).mean() * 100:.1f}% placed")
+    return out
 
 
 def roads() -> gpd.GeoDataFrame:
