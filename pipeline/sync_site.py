@@ -56,6 +56,8 @@ def main() -> None:
     shutil.copy2(WEB.parent / "gaps.json", SRC / "gaps.json")  # the blank areas on each map (curated, checked by pipeline.gaps)
     from . import density_bands
     density_bands.main()  # the page's "Does density pay?" table
+    from . import site_facts
+    site_facts.main()  # the page's figures about the pipeline itself
     from . import places_csv
     places_csv.main()  # the page's downloadable spreadsheet of every place
 
