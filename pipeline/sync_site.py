@@ -9,6 +9,7 @@ import math
 import shutil
 from pathlib import Path
 
+from . import compact
 from .common import WEB
 
 SITE = Path.home() / "Documents" / "GitHub" / "logan-daniels.com"
@@ -35,20 +36,9 @@ def main() -> None:
         s = json.loads((d / "summary.json").read_text())
         dst = PUBLIC / d.name
         dst.mkdir(parents=True, exist_ok=True)
-        for old in dst.glob("grid-*.geojson"):
+        for old in [*dst.glob("grid*.geojson"), *dst.glob("grid*.json")]:
             old.unlink()
-        src = d / "grid.geojson"
-        if src.stat().st_size <= LIMIT:
-            shutil.copy2(src, dst / "grid.geojson")
-        else:  # Cloudflare serves files up to 25 MiB: split big grids into parts, the first carrying the metadata
-            g = json.loads(src.read_text())
-            n = math.ceil(src.stat().st_size / LIMIT)
-            feats, size = g["features"], math.ceil(len(g["features"]) / n)
-            g["meta"]["parts"] = n
-            (dst / "grid.geojson").write_text(json.dumps({**g, "features": feats[:size]}, separators=(",", ":")))
-            for i in range(1, n):
-                (dst / f"grid-{i}.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": feats[i * size:(i + 1) * size]},
-                                                                  separators=(",", ":")))
+        compact.write(d / "grid.geojson", dst)  # the site's compact grid, in parts under the host's file limit
         entry = {k: s[k] for k in ("slug", "name", "country", "centre", "year", "currency", "tax_total", "lot_ha", "cells",
                                    "cells_surplus", "cells_deficit", "surplus_total", "median_net", "cost_to_tax", "left_out")}
         entry |= {"budget": s["budget"], "classes": classes(s["groups"]), "groups": s["groups"]}
