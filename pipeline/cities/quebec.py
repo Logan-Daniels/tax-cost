@@ -119,7 +119,16 @@ def lots(code: str, cats: dict) -> tuple[gpd.GeoDataFrame, dict]:
     # some condominium complexes give several units a copy of the whole common lot's area at the complex's one point
     # (195 units at one Laval point claimed 201 ha), which would draw, and charge, the land once per copy: at points of
     # three or more units, a land area of 1,000 m2 or more carried by several units counts once; the copies keep their taxes
-    copies = stacked & (p["area"] >= 1000) & pd.Series(list(zip(key, p["area"].round())), index=p.index).duplicated()
+    # (each building's units can carry its lot's area, a few m2 apart): large areas within 1% of each other at a point count once
+    big = stacked & (p["area"] >= 1000)
+    copies = []
+    for _, g in p.loc[big, "area"].groupby(key[big]):
+        first = None
+        for i, v in g.sort_values().items():
+            if first is not None and v <= first * 1.01:
+                copies.append(i)
+            else:
+                first = v
     p.loc[copies, "area"] = 0.0
     p["group"] = [group(c, n, s, t <= 0) for c, n, s, t in zip(p["rl0105a"], p["units"], stacked, p["tax"])]
     side = np.sqrt(p["area"].clip(lower=50, upper=400 * 400))  # each unit as a square of its land area, 50 m² to 16 ha
