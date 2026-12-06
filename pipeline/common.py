@@ -4,6 +4,8 @@ split into the four ways of spreading it (see DECISIONS.md)."""
 from __future__ import annotations
 
 import json
+import os
+import sys
 import math
 from pathlib import Path
 
@@ -15,7 +17,9 @@ from pyproj import Transformer
 from shapely.geometry import mapping
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW, WEB = ROOT / "data" / "raw", ROOT / "data" / "web"
+RAW = ROOT / "data" / "raw"
+# TC_WEB sends a build's output somewhere else (the lot audit rebuilds every place into a scratch folder)
+WEB = Path(os.environ["TC_WEB"]) if os.environ.get("TC_WEB") else ROOT / "data" / "web"
 CELL, STEP, REACH = 100, 10, 60  # 100 m squares; street points every 10 m, to the nearest lot within 60 m
 WAYS = ("streets", "every_lot", "taxed_lot")  # how each budget line is spread; anything else is left out
 # land use classes shared by every city, for the map's colours; one letter each in the grid
@@ -88,6 +92,15 @@ DENSITY = ("homes", "floor")  # dwelling units, and building floor area in squar
 
 def grid(lots: gpd.GeoDataFrame, cols: list[str]) -> pd.DataFrame:
     """Every lot's columns shared over 100 m squares by area of overlap; one row per square with any lot in it."""
+    if os.environ.get("TC_LOT_AUDIT"):  # one line per call: every lot's money checked before it's shared over squares
+        rec = {"run": " ".join(sys.argv[1:]), "module": Path(sys.argv[0]).stem, "lots": int(len(lots))}
+        for c in ("tax", "cost", "value", "land"):
+            if c in lots:
+                v = pd.to_numeric(lots[c], errors="coerce")
+                rec[c] = {"neg": int((v < 0).sum()), "neg_sum": float(v[v < 0].sum()), "nan": int(v.isna().sum()), "inf": int(np.isinf(v).sum()),
+                          "sum": float(v[np.isfinite(v)].sum()), "max": float(v.max()), "max_share": float(v.max() / v[v > 0].sum()) if (v > 0).any() else 0.0}
+        with open(os.environ["TC_LOT_AUDIT"], "a") as f:
+            f.write(json.dumps(rec) + "\n")
     for c in ("tax", "cost"):
         if c in lots and (pd.to_numeric(lots[c], errors="coerce") < 0).any():
             neg = pd.to_numeric(lots[c], errors="coerce")
