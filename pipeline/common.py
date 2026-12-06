@@ -313,3 +313,57 @@ def fold_point_copies(pts, area, min_area: float = 1000.0, tol: float = 0.01) ->
         if rx != ry:
             parent[max(rx, ry)] = min(rx, ry)
     return [idx[k] for k in range(len(idx)) if find(k) != k]
+
+
+def fill_land(geom: np.ndarray, x: np.ndarray, y: np.ndarray, area: np.ndarray, land, cap: float, cell: float = 100.0) -> tuple[np.ndarray, dict]:
+    """Units drawn as squares around points (rolls of points) can't be drawn at full size when they're large: a farm's
+    square around its farmhouse would cover the neighbours and the road. So squares stop at `cap`, and each larger
+    unit takes the rest of its land from the free cells nearest its point: cells of `cell` metres whose centres lie on
+    `land` (the municipality, off water) and inside no unit's square, each going to the nearest unit still short of its
+    land area, nearest pairs first, then further afield for units still short. Returns the new shapes and a summary."""
+    from scipy.spatial import cKDTree
+    big = np.where(area > cap)[0]
+    out = {"units": int(len(big)), "wanted_ha": float(np.clip(area[big] - cap, 0, None).sum() / 1e4), "placed_ha": 0.0, "unplaced_ha": 0.0}
+    if not len(big) or land is None or land.is_empty:
+        out["unplaced_ha"] = out["wanted_ha"]
+        return geom, out
+    shapely.prepare(land)
+    x0, y0, x1, y1 = land.bounds
+    xs = np.arange(np.floor(x0 / cell) * cell + cell / 2, x1, cell)
+    ys = np.arange(np.floor(y0 / cell) * cell + cell / 2, y1, cell)
+    X, Y = [a.ravel() for a in np.meshgrid(xs, ys)]
+    on = shapely.contains_xy(land, X, Y)
+    X, Y = X[on], Y[on]
+    occupied = np.zeros(len(X), bool)
+    pi, _ = shapely.STRtree(geom).query(shapely.points(X, Y), predicate="within")
+    occupied[pi] = True
+    fx, fy = X[~occupied], Y[~occupied]
+    left = np.floor((area[big] - cap) / cell ** 2 + 0.5).astype(int)
+    owner = np.full(len(fx), -1)
+    k = 16
+    while left.sum() > 0:
+        units, free = np.where(left > 0)[0], np.where(owner < 0)[0]
+        if not len(free):
+            break
+        kk = min(k, len(units))
+        d, j = cKDTree(np.c_[x[big[units]], y[big[units]]]).query(np.c_[fx[free], fy[free]], k=kk)
+        d, j = d.reshape(len(free), kk), j.reshape(len(free), kk)
+        order = np.argsort(d, axis=None, kind="stable")
+        cells, who = free[order // kk], units[j.ravel()[order]]
+        before = left.sum()
+        for c, u in zip(cells.tolist(), who.tolist()):
+            if owner[c] < 0 and left[u] > 0:
+                owner[c] = u
+                left[u] -= 1
+        if left.sum() == before or kk == len(units):
+            break
+        k *= 4
+    new = geom.copy()
+    got = owner >= 0
+    for u in np.unique(owner[got]):
+        c = np.where(owner == u)[0]
+        boxes = shapely.box(fx[c] - cell / 2, fy[c] - cell / 2, fx[c] + cell / 2, fy[c] + cell / 2)
+        new[big[u]] = shapely.union_all(np.append(boxes, geom[big[u]]))
+    out["placed_ha"] = float(got.sum() * cell ** 2 / 1e4)
+    out["unplaced_ha"] = float(left.sum() * cell ** 2 / 1e4)
+    return new, out

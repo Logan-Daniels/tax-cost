@@ -22,7 +22,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json, fill_land
 
 DIR = RAW / "quebec"
 CRS = 32198  # NAD83 / Quebec Lambert
@@ -46,6 +46,41 @@ LABELS = {"houses": "Houses and duplexes (one or two dwellings)", "plexes": "Ple
           "industrial": "Industrial", "vacant": "Vacant land", "exempt": "Exempt (public, institutional, parks)", "farm": "Farm land",
           "other": "Transport, utilities, recreation and other"}
 
+
+
+CAP = 400 * 400  # m²: the largest square drawn around a point; the rest of a larger unit's land is filled in around it
+SDA_FILE = RAW / "quebec" / "SDA" / "SDA.gpkg"  # Quebec's administrative boundaries, 1:20,000 (MRNF, CC-BY 4.0)
+OSM_QC = RAW / "quebec" / "quebec-osm.shp.zip"  # Geofabrik's OpenStreetMap extract for Quebec
+WATER = RAW / "quebec" / "water.gpkg"
+
+
+def water_file():
+    """OpenStreetMap's water polygons for Quebec, copied once out of the extract into a GeoPackage, which is spatially
+    indexed, so each municipality reads only the water around it."""
+    if not WATER.exists():
+        if not OSM_QC.exists():
+            return None
+        w = gpd.read_file(f"zip://{OSM_QC}!gis_osm_water_a_free_1.shp", columns=["fclass"])
+        w.to_file(WATER, driver="GPKG", layer="water")
+    return WATER
+
+
+def land(code: str):
+    """A municipality's land: its limits from Quebec's administrative boundaries, less OpenStreetMap's water (the
+    St. Lawrence, rivers and lakes), so a shoreline farm's land is filled in behind it, not on the river."""
+    if not SDA_FILE.exists():
+        return None
+    m = gpd.read_file(SDA_FILE, layer="munic_s", where=f"MUS_CO_GEO = '{code}'")
+    if m.empty:
+        return None
+    shape = shapely.union_all(shapely.make_valid(shapely.force_2d(m.to_crs(CRS).geometry.values)))
+    wf = water_file()
+    if wf is not None:
+        box = tuple(gpd.GeoSeries([shape.envelope], crs=CRS).to_crs(4326).total_bounds)
+        w = gpd.read_file(wf, layer="water", bbox=box)
+        if len(w):
+            shape = shape.difference(shapely.union_all(shapely.make_valid(w.to_crs(CRS).geometry.values)))
+    return shape
 
 def finance(code: str) -> tuple[dict, dict]:
     dp = pd.read_csv(DP, encoding="utf-8-sig", low_memory=False, dtype=str)
@@ -137,14 +172,16 @@ def lots(code: str, cats: dict) -> tuple[gpd.GeoDataFrame, dict]:
     apart = fold_point_copies(gpd.GeoSeries(xy.values, index=p.index, crs=CRS), p["area"])
     p.loc[apart, "area"] = 0.0
     p["group"] = [group(c, n, s, t <= 0) for c, n, s, t in zip(p["rl0105a"], p["units"], stacked, p["tax"])]
-    side = np.sqrt(p["area"].clip(lower=50, upper=400 * 400))  # each unit as a square of its land area, 50 m² to 16 ha
+    side = np.sqrt(p["area"].clip(lower=50, upper=CAP))  # each unit as a square of its land area, 50 m² to 16 ha
     x, y = xy.x.values, xy.y.values
     geom = shapely.box(x - side / 2, y - side / 2, x + side / 2, y + side / 2)
+    # a larger unit (farms, woods) keeps a 16 ha square and takes the rest of its land from the free hectares nearest its point
+    geom, fill = fill_land(geom, x, y, p["area"].to_numpy(dtype=float), land(code), cap=CAP)
     out = gpd.GeoDataFrame(p[["tax", "value", "land", "units", "storeys", "group", "floor"]].reset_index(drop=True), geometry=geom, crs=CRS)
     out["homes"] = out["units"]  # the roll's dwelling units (logements)
     out["taxed"] = out["tax"] > 0
     out["served"] = out["taxed"] & (pd.to_numeric(p["rl0403a"], errors="coerce").fillna(0).values > 0) & ~out["group"].isin(["vacant", "farm"])
-    info = {"units": int(len(u)), "placed": int(len(out)), "taxable_value": float(u["taxable"].sum()),
+    info = {"units": int(len(u)), "placed": int(len(out)), "fill": fill, "taxable_value": float(u["taxable"].sum()),
             "categories": {k: {kk: float(vv) for kk, vv in v.items()} for k, v in cats.items()}}
     return out, info
 
