@@ -64,8 +64,8 @@
  },
  {
   "slug": "edmonton",
-  "squares": 65579,
-  "over_150": 2124,
+  "squares": 74386,
+  "over_150": 3000,
   "worst_cover": 386,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,
@@ -82,8 +82,8 @@
  },
  {
   "slug": "greater-baltimore",
-  "squares": 536186,
-  "over_150": 23759,
+  "squares": 670513,
+  "over_150": 50265,
   "worst_cover": 459,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": null,
@@ -109,8 +109,8 @@
  },
  {
   "slug": "greater-edmonton",
-  "squares": 75171,
-  "over_150": 2144,
+  "squares": 83972,
+  "over_150": 3020,
   "worst_cover": 386,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": null,

@@ -24,7 +24,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import fold_point_copies, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import fold_point_copies, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json, fill_land
 from . import baltimore as BC
 
 SLUG, CRS = "greater-baltimore", BC.CRS
@@ -36,6 +36,17 @@ KEEP = {"S1200", "S1400", "S1730"}
 GROUPS = {**BC.GROUPS, "U": "condos", "A": "farm", "CA": "other", "MA": "other", "TH": "houses"}
 LABELS = {**BC.LABELS, "houses": "Houses and townhouses", "farm": "Agricultural"}
 CLASS = {**BC.CLASS, "farm": "other"}
+
+
+def county_land(code: str):
+    """The county's land: the Census Bureau's cartographic boundary (1:500,000, clipped at the shoreline, so the
+    Chesapeake and the tidal rivers are left out), for filling in the land of parcels larger than their squares."""
+    f = RAW / "census" / "cb_2023_us_county_500k.zip"
+    if not f.exists():
+        return None
+    fips = FIPS[list(MEMBERS).index(code)]
+    c = gpd.read_file(f"zip://{f}", where=f"GEOID = '{fips}'").to_crs(CRS)
+    return shapely.union_all(c.geometry.values) if len(c) else None
 
 
 def county_lots(code: str) -> gpd.GeoDataFrame:
@@ -68,7 +79,11 @@ def county_lots(code: str) -> gpd.GeoDataFrame:
     if copies:
         print(f"  {code}: {len(copies):,} points' copied land counted once")
     side = np.sqrt(agg["area"].clip(lower=50, upper=400 * 400).values)  # each parcel a square of its land area, 50 m² to 16 ha
-    geom = [pt.buffer(s / 2, cap_style="square") for pt, s in zip(pts.values, side)]
+    geom = np.array([pt.buffer(s / 2, cap_style="square") for pt, s in zip(pts.values, side)], dtype=object)
+    # a parcel larger than 16 ha (farms, woods) keeps its square and takes the rest of its land from the free hectares nearest its point
+    px, py = np.array([pt.x for pt in pts.values]), np.array([pt.y for pt in pts.values])
+    geom, fill = fill_land(geom, px, py, agg["area"].to_numpy(dtype=float), county_land(code), cap=400 * 400)
+    print(f"  {code}: {fill['units']:,} parcels over 16 ha took {fill['placed_ha']:,.0f} of the {fill['wanted_ha']:,.0f} ha their squares left out")
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=geom, crs=CRS)
     out.loc[out["group"].eq("exempt"), "value"] = 0.0
     return out

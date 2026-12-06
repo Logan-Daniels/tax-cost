@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import census_homes, statcan_das, RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import census_homes, statcan_das, RAW, WEB, grid, groups_table, spread, write_grid, write_json, fill_land
 
 SLUG, CRS = "edmonton", 32612  # WGS 84 / UTM zone 12N
 DIR = RAW / SLUG
@@ -35,6 +35,7 @@ ROADS = "https://data.edmonton.ca/api/geospatial/9j8t-zm52?method=export&format=
 BUDGET = "https://data.edmonton.ca/resource/da9s-v9j8.json"
 PARKS = "https://data.edmonton.ca/api/geospatial/gdd9-eqv9?method=export&format=GeoJSON"
 WATER = "https://data.edmonton.ca/api/geospatial/ndtw-vdfy?method=export&format=GeoJSON"  # Hydrographic Features (Rivers and Lakes)
+BOUNDARY = "https://data.edmonton.ca/resource/qqvh-dp5m.geojson"  # City of Edmonton - Corporate Boundary (current)
 CITY_TAX = 2_469.9e6  # the 2026 budget's taxation revenues (open data, Approved Operating Budget - Revenues): the roll times the rates comes ~10% higher
 RATE = {"Residential": 0.0077419, "Other Residential": 0.0082064, "Mature Area Derelict Residential": 0.0252216,
         "Non Residential": 0.0252216, "Farmland": 0.0077419}  # Bylaw 21442, 2026 municipal rates
@@ -104,6 +105,7 @@ def lots() -> gpd.GeoDataFrame:
     p["group"] = np.select([p["n"].isna(), p["farm"].eq(True), p["com"] > 0, p["apt"] > 0, (p["n"] > 1) | (p["suites"] > 0)],
                            ["exempt", "farm", "commercial", "apartments", "condos"], "houses")
     side = np.sqrt(p["area"].clip(lower=50, upper=400 * 400))  # each parcel as a square of its area, 50 m² to 16 ha
+    px, py = p.geometry.x.to_numpy(), p.geometry.y.to_numpy()
     p["geometry"] = [pt.buffer(s / 2, cap_style="square") for pt, s in zip(p.geometry, side)]
     p = gpd.GeoDataFrame(p, geometry="geometry", crs=CRS)
     # the squares only approximate the parcels, so the City's surveyed outlines win where they meet: squares are clipped
@@ -112,6 +114,13 @@ def lots() -> gpd.GeoDataFrame:
     import shapely
     parks = get(PARKS, "parks.geojson").to_crs(CRS).geometry.make_valid()
     water = get(WATER, "water.geojson").to_crs(CRS).geometry.make_valid()
+    # a parcel larger than 16 ha (farmland, mostly) keeps its square and takes the rest of its land from the free hectares
+    # nearest its point: the City's land, less its parks and the river
+    limits = get(BOUNDARY, "boundary.geojson").to_crs(CRS).geometry.make_valid()
+    land = shapely.union_all(limits.values).difference(shapely.union_all(pd.concat([parks, water]).values))
+    filled, fill = fill_land(p.geometry.to_numpy(), px, py, p["area"].to_numpy(dtype=float), land, cap=400 * 400)
+    p["geometry"] = filled
+    print(f"Edmonton: {fill['units']:,} parcels over 16 ha took {fill['placed_ha']:,.0f} of the {fill['wanted_ha']:,.0f} ha their squares left out")
     keep = gpd.GeoDataFrame(geometry=pd.concat([parks, water], ignore_index=True), crs=CRS)
     tree = shapely.STRtree(keep.geometry.values)
     sq, kp = tree.query(p.geometry.values, predicate="intersects")
