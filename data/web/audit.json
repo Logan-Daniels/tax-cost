@@ -126,6 +126,15 @@
   "flags": []
  },
  {
+  "slug": "greater-manchester",
+  "squares": 129076,
+  "over_150": 26,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
   "slug": "greater-milwaukee",
   "squares": 63254,
   "over_150": 0,
@@ -420,6 +429,15 @@
   "worst_cover": 200,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "west-midlands",
+  "squares": 91714,
+  "over_150": 18,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
   "flags": []
  },
  {

@@ -2667,5 +2667,15 @@
     "lon": -73.3529
    }
   ]
+ },
+ "greater-manchester": {
+  "holes": 0,
+  "holes_ha": 0,
+  "biggest": []
+ },
+ "west-midlands": {
+  "holes": 0,
+  "holes_ha": 0,
+  "biggest": []
  }
 }
