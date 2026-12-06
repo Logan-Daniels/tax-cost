@@ -9,6 +9,16 @@ from pathlib import Path
 import websocket
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4322").rstrip("/") + "/projects/tax-cost/"
+
+# print nothing unless the study page answers: with the preview server down, the browser would print its error page
+# into the PDF (run 174 shipped a 0.1 MB one before this check)
+try:
+    import urllib.request
+    with urllib.request.urlopen(BASE, timeout=15) as r:
+        if r.status != 200 or b"Who pays for the city?" not in r.read():
+            raise RuntimeError(f"status {r.status}")
+except Exception as e:  # noqa: BLE001
+    sys.exit(f"methods_pdf: {BASE} isn't serving the study page ({e}); start the preview (npx astro preview --port 4322) and try again")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else Path.home() / "Documents/GitHub/logan-daniels.com/public/files/tax-cost-methods.pdf")
 CH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 subprocess.run(["pkill", "-f", "remote-debugging-port=9341"]); time.sleep(1)
