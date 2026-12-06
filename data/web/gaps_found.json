@@ -2959,5 +2959,10 @@
     "lon": -71.1789
    }
   ]
+ },
+ "tallinn": {
+  "holes": 0,
+  "holes_ha": 0,
+  "biggest": []
  }
 }

@@ -441,6 +441,15 @@
   "flags": []
  },
  {
+  "slug": "tallinn",
+  "squares": 16733,
+  "over_150": 0,
+  "worst_cover": 101,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "tampa",
   "squares": 33998,
   "over_150": 0,
