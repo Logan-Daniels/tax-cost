@@ -56,7 +56,10 @@ def measures(path: Path) -> dict:
     cls = classes(s["groups"])
     b = bands(path / "grid.geojson")
     ok = [x for x in (b or {}).get("bands", []) if x["ratio"] is not None and x["squares"] >= 30]
-    return {"share": s["cells_surplus"] / s["cells"], "houses": cls.get("houses", {}).get("ratio"), "multi": cls.get("multi", {}).get("ratio"),
+    slim = {k: {"lot_ha": round(v["lot_ha"], 1), "net": round(v["net"]), "ratio": None if v.get("ratio") is None else round(v["ratio"], 3)} for k, v in cls.items()}
+    allb = [{"squares": x["squares"], "ratio": None if x["ratio"] is None else round(x["ratio"], 3)} for x in (b or {}).get("bands", [])]
+    return {"classes": slim, "bands": allb, "transfer": s["surplus_total"] / s["tax_total"] if s.get("tax_total") else None,
+            "share": s["cells_surplus"] / s["cells"], "houses": cls.get("houses", {}).get("ratio"), "multi": cls.get("multi", {}).get("ratio"),
             "commercial": cls.get("commercial", {}).get("ratio"), "sparse": ok[0]["ratio"] if ok else None, "dense": ok[-1]["ratio"] if len(ok) > 1 else None,
             "sparse_band": [ok[0]["lo"], ok[0]["hi"]] if ok else None, "dense_band": [ok[-1]["lo"], ok[-1]["hi"]] if len(ok) > 1 else None}
 

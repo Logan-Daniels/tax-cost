@@ -9,6 +9,62 @@
   "baltimore": {
    "name": "Baltimore",
    "baseline": {
+    "classes": {
+     "other": {
+      "lot_ha": 92.4,
+      "net": 52793863,
+      "ratio": 6.109
+     },
+     "multi": {
+      "lot_ha": 835.3,
+      "net": 42659289,
+      "ratio": 1.46
+     },
+     "houses": {
+      "lot_ha": 5283.4,
+      "net": 118018718,
+      "ratio": 1.198
+     },
+     "commercial": {
+      "lot_ha": 1840.8,
+      "net": -3616739,
+      "ratio": 0.983
+     },
+     "vacant": {
+      "lot_ha": 841.9,
+      "net": -5909756,
+      "ratio": 0.561
+     },
+     "public": {
+      "lot_ha": 5764.0,
+      "net": -78011653,
+      "ratio": 0.008
+     },
+     "industrial": {
+      "lot_ha": 1885.0,
+      "net": -125933722,
+      "ratio": 0.384
+     }
+    },
+    "bands": [
+     {
+      "squares": 2152,
+      "ratio": 0.667
+     },
+     {
+      "squares": 3797,
+      "ratio": 0.811
+     },
+     {
+      "squares": 2941,
+      "ratio": 1.786
+     },
+     {
+      "squares": 82,
+      "ratio": 6.491
+     }
+    ],
+    "transfer": 0.41551318142889804,
     "share": 0.21425622677858813,
     "houses": 1.1977804358238753,
     "multi": 1.4604248503604595,
@@ -25,6 +81,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "other": {
+      "lot_ha": 92.4,
+      "net": 55289785,
+      "ratio": 8.054
+     },
+     "multi": {
+      "lot_ha": 835.3,
+      "net": 71581435,
+      "ratio": 2.123
+     },
+     "houses": {
+      "lot_ha": 5283.4,
+      "net": 230078516,
+      "ratio": 1.475
+     },
+     "commercial": {
+      "lot_ha": 1840.8,
+      "net": 24983186,
+      "ratio": 1.138
+     },
+     "industrial": {
+      "lot_ha": 1885.0,
+      "net": -29274793,
+      "ratio": 0.728
+     },
+     "public": {
+      "lot_ha": 5764.0,
+      "net": -300222378,
+      "ratio": 0.002
+     },
+     "vacant": {
+      "lot_ha": 841.9,
+      "net": -52435750,
+      "ratio": 0.126
+     }
+    },
+    "bands": [
+     {
+      "squares": 2152,
+      "ratio": 1.039
+     },
+     {
+      "squares": 3797,
+      "ratio": 1.012
+     },
+     {
+      "squares": 2941,
+      "ratio": 1.47
+     },
+     {
+      "squares": 82,
+      "ratio": 5.948
+     }
+    ],
+    "transfer": 0.42707800965378223,
     "share": 0.2938856015779093,
     "houses": 1.4747253694993228,
     "multi": 2.123200778705955,
@@ -41,6 +153,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "other": {
+      "lot_ha": 92.4,
+      "net": 56395574,
+      "ratio": 9.377
+     },
+     "multi": {
+      "lot_ha": 835.3,
+      "net": 74435773,
+      "ratio": 2.223
+     },
+     "houses": {
+      "lot_ha": 5283.4,
+      "net": 329669589,
+      "ratio": 1.856
+     },
+     "commercial": {
+      "lot_ha": 1840.8,
+      "net": 71695512,
+      "ratio": 1.534
+     },
+     "industrial": {
+      "lot_ha": 1885.0,
+      "net": -58937270,
+      "ratio": 0.571
+     },
+     "vacant": {
+      "lot_ha": 841.9,
+      "net": -53820395,
+      "ratio": 0.123
+     },
+     "public": {
+      "lot_ha": 5764.0,
+      "net": -419438782,
+      "ratio": 0.002
+     }
+    },
+    "bands": [
+     {
+      "squares": 2152,
+      "ratio": 0.902
+     },
+     {
+      "squares": 3797,
+      "ratio": 1.136
+     },
+     {
+      "squares": 2941,
+      "ratio": 2.647
+     },
+     {
+      "squares": 82,
+      "ratio": 9.401
+     }
+    ],
+    "transfer": 0.503468467651657,
     "share": 0.3102609972019632,
     "houses": 1.8561401841595813,
     "multi": 2.2227536392700737,
@@ -57,6 +225,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "other": {
+      "lot_ha": 92.4,
+      "net": 51951163,
+      "ratio": 5.648
+     },
+     "multi": {
+      "lot_ha": 835.3,
+      "net": 34065575,
+      "ratio": 1.336
+     },
+     "houses": {
+      "lot_ha": 5283.4,
+      "net": 74310015,
+      "ratio": 1.116
+     },
+     "vacant": {
+      "lot_ha": 841.9,
+      "net": 7537463,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 5764.0,
+      "net": -543913,
+      "ratio": 0.545
+     },
+     "commercial": {
+      "lot_ha": 1840.8,
+      "net": -17276514,
+      "ratio": 0.923
+     },
+     "industrial": {
+      "lot_ha": 1885.0,
+      "net": -150043790,
+      "ratio": 0.343
+     }
+    },
+    "bands": [
+     {
+      "squares": 2152,
+      "ratio": 0.612
+     },
+     {
+      "squares": 3797,
+      "ratio": 0.76
+     },
+     {
+      "squares": 2941,
+      "ratio": 1.782
+     },
+     {
+      "squares": 82,
+      "ratio": 6.357
+     }
+    ],
+    "transfer": 0.41977065090225657,
     "share": 0.2564102564102564,
     "houses": 1.1160324290307309,
     "multi": 1.336464327609322,
@@ -76,6 +300,62 @@
   "boston": {
    "name": "Boston",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1145.7,
+      "net": 630725394,
+      "ratio": 1.937
+     },
+     "commercial": {
+      "lot_ha": 1368.0,
+      "net": 666188622,
+      "ratio": 1.841
+     },
+     "public": {
+      "lot_ha": 7700.0,
+      "net": -327337255,
+      "ratio": 0.04
+     },
+     "vacant": {
+      "lot_ha": 450.8,
+      "net": -71522243,
+      "ratio": 0.364
+     },
+     "houses": {
+      "lot_ha": 2693.0,
+      "net": -834534637,
+      "ratio": 0.47
+     },
+     "industrial": {
+      "lot_ha": 145.9,
+      "net": -56283306,
+      "ratio": 0.315
+     },
+     "other": {
+      "lot_ha": 13.3,
+      "net": -7236574,
+      "ratio": 0.002
+     }
+    },
+    "bands": [
+     {
+      "squares": 347,
+      "ratio": 0.357
+     },
+     {
+      "squares": 2079,
+      "ratio": 0.331
+     },
+     {
+      "squares": 1604,
+      "ratio": 0.682
+     },
+     {
+      "squares": 200,
+      "ratio": 3.016
+     }
+    ],
+    "transfer": 0.5559884490120532,
     "share": 0.1189907944084555,
     "houses": 0.4697756864341659,
     "multi": 1.9372293848242585,
@@ -92,6 +372,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1145.7,
+      "net": 665306082,
+      "ratio": 2.042
+     },
+     "commercial": {
+      "lot_ha": 1368.0,
+      "net": 837342043,
+      "ratio": 2.349
+     },
+     "other": {
+      "lot_ha": 13.3,
+      "net": -505803,
+      "ratio": 0.033
+     },
+     "industrial": {
+      "lot_ha": 145.9,
+      "net": -11857939,
+      "ratio": 0.685
+     },
+     "public": {
+      "lot_ha": 7700.0,
+      "net": -685828432,
+      "ratio": 0.02
+     },
+     "houses": {
+      "lot_ha": 2693.0,
+      "net": -665726235,
+      "ratio": 0.526
+     },
+     "vacant": {
+      "lot_ha": 450.8,
+      "net": -138729715,
+      "ratio": 0.228
+     }
+    },
+    "bands": [
+     {
+      "squares": 347,
+      "ratio": 0.546
+     },
+     {
+      "squares": 2079,
+      "ratio": 0.394
+     },
+     {
+      "squares": 1604,
+      "ratio": 0.741
+     },
+     {
+      "squares": 200,
+      "ratio": 2.577
+     }
+    ],
+    "transfer": 0.5284447463185039,
     "share": 0.15935901807023525,
     "houses": 0.5262136651759858,
     "multi": 2.0421668154089643,
@@ -108,6 +444,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1145.7,
+      "net": 1000085234,
+      "ratio": 4.294
+     },
+     "commercial": {
+      "lot_ha": 1368.0,
+      "net": 1095553384,
+      "ratio": 4.022
+     },
+     "houses": {
+      "lot_ha": 2693.0,
+      "net": 25781876,
+      "ratio": 1.036
+     },
+     "industrial": {
+      "lot_ha": 145.9,
+      "net": -12826609,
+      "ratio": 0.668
+     },
+     "vacant": {
+      "lot_ha": 450.8,
+      "net": -78474197,
+      "ratio": 0.343
+     },
+     "public": {
+      "lot_ha": 7700.0,
+      "net": -2026609610,
+      "ratio": 0.007
+     },
+     "other": {
+      "lot_ha": 13.3,
+      "net": -3510078,
+      "ratio": 0.005
+     }
+    },
+    "bands": [
+     {
+      "squares": 347,
+      "ratio": 0.587
+     },
+     {
+      "squares": 2079,
+      "ratio": 0.549
+     },
+     {
+      "squares": 1604,
+      "ratio": 1.13
+     },
+     {
+      "squares": 200,
+      "ratio": 5.073
+     }
+    ],
+    "transfer": 0.6099022282904358,
     "share": 0.1544493692465053,
     "houses": 1.036128753947569,
     "multi": 4.293999748310251,
@@ -124,6 +516,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1145.7,
+      "net": 572738359,
+      "ratio": 1.784
+     },
+     "commercial": {
+      "lot_ha": 1368.0,
+      "net": 585371069,
+      "ratio": 1.671
+     },
+     "public": {
+      "lot_ha": 7700.0,
+      "net": -40143729,
+      "ratio": 0.256
+     },
+     "vacant": {
+      "lot_ha": 450.8,
+      "net": -63615250,
+      "ratio": 0.392
+     },
+     "houses": {
+      "lot_ha": 2693.0,
+      "net": -978636949,
+      "ratio": 0.43
+     },
+     "industrial": {
+      "lot_ha": 145.9,
+      "net": -67238368,
+      "ratio": 0.278
+     },
+     "other": {
+      "lot_ha": 13.3,
+      "net": -8475132,
+      "ratio": 0.002
+     }
+    },
+    "bands": [
+     {
+      "squares": 347,
+      "ratio": 0.327
+     },
+     {
+      "squares": 2079,
+      "ratio": 0.308
+     },
+     {
+      "squares": 1604,
+      "ratio": 0.639
+     },
+     {
+      "squares": 200,
+      "ratio": 2.893
+     }
+    ],
+    "transfer": 0.5579064824924393,
     "share": 0.1346743948175929,
     "houses": 0.4303725506480715,
     "multi": 1.7835479945446933,
@@ -143,6 +591,62 @@
   "calgary": {
    "name": "Calgary",
    "baseline": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 2136.1,
+      "net": 493616955,
+      "ratio": 3.916
+     },
+     "multi": {
+      "lot_ha": 752.6,
+      "net": 83235735,
+      "ratio": 2.43
+     },
+     "vacant": {
+      "lot_ha": 8893.3,
+      "net": 80138259,
+      "ratio": 2.447
+     },
+     "houses": {
+      "lot_ha": 18296.5,
+      "net": -238322522,
+      "ratio": 0.834
+     },
+     "industrial": {
+      "lot_ha": 5152.3,
+      "net": -9902816,
+      "ratio": 0.972
+     },
+     "other": {
+      "lot_ha": 16033.0,
+      "net": -333870838,
+      "ratio": 0.097
+     },
+     "public": {
+      "lot_ha": 12080.0,
+      "net": -74894773,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 7194,
+      "ratio": 0.778
+     },
+     {
+      "squares": 20006,
+      "ratio": 0.844
+     },
+     {
+      "squares": 1680,
+      "ratio": 1.467
+     },
+     {
+      "squares": 147,
+      "ratio": 5.129
+     }
+    ],
+    "transfer": 0.3363836939538113,
     "share": 0.25270660522273425,
     "houses": 0.8337952059616954,
     "multi": 2.429592216417966,
@@ -159,6 +663,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 2136.1,
+      "net": 464642210,
+      "ratio": 3.344
+     },
+     "multi": {
+      "lot_ha": 752.6,
+      "net": 82094506,
+      "ratio": 2.383
+     },
+     "industrial": {
+      "lot_ha": 5152.3,
+      "net": 208136296,
+      "ratio": 2.474
+     },
+     "other": {
+      "lot_ha": 16033.0,
+      "net": -81814038,
+      "ratio": 0.306
+     },
+     "vacant": {
+      "lot_ha": 8893.3,
+      "net": -99350223,
+      "ratio": 0.577
+     },
+     "houses": {
+      "lot_ha": 18296.5,
+      "net": -261982325,
+      "ratio": 0.82
+     },
+     "public": {
+      "lot_ha": 12080.0,
+      "net": -311726426,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 7194,
+      "ratio": 0.658
+     },
+     {
+      "squares": 20006,
+      "ratio": 0.792
+     },
+     {
+      "squares": 1680,
+      "ratio": 1.299
+     },
+     {
+      "squares": 147,
+      "ratio": 4.645
+     }
+    ],
+    "transfer": 0.4010699087918013,
     "share": 0.32357603686635944,
     "houses": 0.8202607284149824,
     "multi": 2.3828856047101628,
@@ -175,6 +735,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 2136.1,
+      "net": 577899533,
+      "ratio": 7.798
+     },
+     "multi": {
+      "lot_ha": 752.6,
+      "net": 111510034,
+      "ratio": 4.723
+     },
+     "houses": {
+      "lot_ha": 18296.5,
+      "net": 467447888,
+      "ratio": 1.642
+     },
+     "industrial": {
+      "lot_ha": 5152.3,
+      "net": 144304950,
+      "ratio": 1.704
+     },
+     "vacant": {
+      "lot_ha": 8893.3,
+      "net": -218396902,
+      "ratio": 0.383
+     },
+     "other": {
+      "lot_ha": 16033.0,
+      "net": -602024072,
+      "ratio": 0.056
+     },
+     "public": {
+      "lot_ha": 12080.0,
+      "net": -480741430,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 7194,
+      "ratio": 1.27
+     },
+     {
+      "squares": 20006,
+      "ratio": 1.567
+     },
+     {
+      "squares": 1680,
+      "ratio": 2.741
+     },
+     {
+      "squares": 147,
+      "ratio": 8.896
+     }
+    ],
+    "transfer": 0.5240522037247687,
     "share": 0.4182611367127496,
     "houses": 1.641976680229517,
     "multi": 4.723316880662565,
@@ -191,6 +807,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 2136.1,
+      "net": 482447496,
+      "ratio": 3.673
+     },
+     "multi": {
+      "lot_ha": 752.6,
+      "net": 79007506,
+      "ratio": 2.265
+     },
+     "vacant": {
+      "lot_ha": 8893.3,
+      "net": 135525889,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 18296.5,
+      "net": -344136452,
+      "ratio": 0.776
+     },
+     "other": {
+      "lot_ha": 16033.0,
+      "net": -307301561,
+      "ratio": 0.105
+     },
+     "public": {
+      "lot_ha": 12080.0,
+      "net": 0,
+      "ratio": null
+     },
+     "industrial": {
+      "lot_ha": 5152.3,
+      "net": -45542878,
+      "ratio": 0.885
+     }
+    },
+    "bands": [
+     {
+      "squares": 7194,
+      "ratio": 0.742
+     },
+     {
+      "squares": 20006,
+      "ratio": 0.792
+     },
+     {
+      "squares": 1680,
+      "ratio": 1.379
+     },
+     {
+      "squares": 147,
+      "ratio": 4.846
+     }
+    ],
+    "transfer": 0.3381766776866713,
     "share": 0.4689278033794163,
     "houses": 0.7764945354211162,
     "multi": 2.265098968098538,
@@ -210,6 +882,62 @@
   "chicago": {
    "name": "Chicago",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 7156.5,
+      "net": 310047542,
+      "ratio": 1.704
+     },
+     "commercial": {
+      "lot_ha": 5575.2,
+      "net": 212891389,
+      "ratio": 1.637
+     },
+     "vacant": {
+      "lot_ha": 2227.4,
+      "net": 5374931,
+      "ratio": 1.624
+     },
+     "other": {
+      "lot_ha": 6.0,
+      "net": -9018,
+      "ratio": 0.561
+     },
+     "public": {
+      "lot_ha": 13373.8,
+      "net": -44595526,
+      "ratio": 0.073
+     },
+     "houses": {
+      "lot_ha": 11593.4,
+      "net": -294832535,
+      "ratio": 0.585
+     },
+     "industrial": {
+      "lot_ha": 4484.1,
+      "net": -188876783,
+      "ratio": 0.289
+     }
+    },
+    "bands": [
+     {
+      "squares": 1823,
+      "ratio": 0.413
+     },
+     {
+      "squares": 17478,
+      "ratio": 0.508
+     },
+     {
+      "squares": 8090,
+      "ratio": 1.354
+     },
+     {
+      "squares": 1154,
+      "ratio": 5.468
+     }
+    ],
+    "transfer": 0.5093668375360015,
     "share": 0.1684514618717936,
     "houses": 0.5845748256428678,
     "multi": 1.7041590860338864,
@@ -226,6 +954,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 7156.5,
+      "net": 320640109,
+      "ratio": 1.746
+     },
+     "commercial": {
+      "lot_ha": 5575.2,
+      "net": 364499027,
+      "ratio": 2.995
+     },
+     "industrial": {
+      "lot_ha": 4484.1,
+      "net": -3331401,
+      "ratio": 0.958
+     },
+     "houses": {
+      "lot_ha": 11593.4,
+      "net": -210844770,
+      "ratio": 0.663
+     },
+     "public": {
+      "lot_ha": 13373.8,
+      "net": -390062474,
+      "ratio": 0.009
+     },
+     "other": {
+      "lot_ha": 6.0,
+      "net": -193899,
+      "ratio": 0.056
+     },
+     "vacant": {
+      "lot_ha": 2227.4,
+      "net": -80706593,
+      "ratio": 0.148
+     }
+    },
+    "bands": [
+     {
+      "squares": 1823,
+      "ratio": 0.365
+     },
+     {
+      "squares": 17478,
+      "ratio": 0.485
+     },
+     {
+      "squares": 8090,
+      "ratio": 1.331
+     },
+     {
+      "squares": 1154,
+      "ratio": 5.627
+     }
+    ],
+    "transfer": 0.522907221993359,
     "share": 0.22319071574438412,
     "houses": 0.6630392240190706,
     "multi": 1.7461668405338209,
@@ -242,6 +1026,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 7156.5,
+      "net": 459263727,
+      "ratio": 2.578
+     },
+     "commercial": {
+      "lot_ha": 5575.2,
+      "net": 320443796,
+      "ratio": 2.413
+     },
+     "houses": {
+      "lot_ha": 11593.4,
+      "net": -56688783,
+      "ratio": 0.88
+     },
+     "industrial": {
+      "lot_ha": 4484.1,
+      "net": -105688468,
+      "ratio": 0.421
+     },
+     "vacant": {
+      "lot_ha": 2227.4,
+      "net": -76611231,
+      "ratio": 0.154
+     },
+     "other": {
+      "lot_ha": 6.0,
+      "net": -232627,
+      "ratio": 0.047
+     },
+     "public": {
+      "lot_ha": 13373.8,
+      "net": -540486413,
+      "ratio": 0.006
+     }
+    },
+    "bands": [
+     {
+      "squares": 1823,
+      "ratio": 0.517
+     },
+     {
+      "squares": 17478,
+      "ratio": 0.699
+     },
+     {
+      "squares": 8090,
+      "ratio": 1.88
+     },
+     {
+      "squares": 1154,
+      "ratio": 7.581
+     }
+    ],
+    "transfer": 0.5616284283005489,
     "share": 0.21913964569739836,
     "houses": 0.8797868694596984,
     "multi": 2.5777229636651584,
@@ -258,6 +1098,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 7156.5,
+      "net": 302950647,
+      "ratio": 1.677
+     },
+     "commercial": {
+      "lot_ha": 5575.2,
+      "net": 199317482,
+      "ratio": 1.573
+     },
+     "vacant": {
+      "lot_ha": 2227.4,
+      "net": 13989758,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 6.0,
+      "net": 11547,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 13373.8,
+      "net": -2781919,
+      "ratio": 0.557
+     },
+     "houses": {
+      "lot_ha": 11593.4,
+      "net": -310100109,
+      "ratio": 0.572
+     },
+     "industrial": {
+      "lot_ha": 4484.1,
+      "net": -203387407,
+      "ratio": 0.274
+     }
+    },
+    "bands": [
+     {
+      "squares": 1823,
+      "ratio": 0.413
+     },
+     {
+      "squares": 17478,
+      "ratio": 0.503
+     },
+     {
+      "squares": 8090,
+      "ratio": 1.339
+     },
+     {
+      "squares": 1154,
+      "ratio": 5.394
+     }
+    ],
+    "transfer": 0.5104344002906371,
     "share": 0.1910145938138168,
     "houses": 0.5722640921325394,
     "multi": 1.6771271690400424,
@@ -277,6 +1173,62 @@
   "dc": {
    "name": "Washington",
    "baseline": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 476.6,
+      "net": 914634801,
+      "ratio": 6.039
+     },
+     "multi": {
+      "lot_ha": 1291.1,
+      "net": 306746850,
+      "ratio": 1.618
+     },
+     "vacant": {
+      "lot_ha": 1157.4,
+      "net": -8999121,
+      "ratio": 0.823
+     },
+     "public": {
+      "lot_ha": 4548.7,
+      "net": -201811623,
+      "ratio": -0.0
+     },
+     "industrial": {
+      "lot_ha": 107.8,
+      "net": -12766512,
+      "ratio": 0.689
+     },
+     "houses": {
+      "lot_ha": 3116.0,
+      "net": -432596832,
+      "ratio": 0.641
+     },
+     "other": {
+      "lot_ha": 1729.6,
+      "net": -565207563,
+      "ratio": 0.136
+     }
+    },
+    "bands": [
+     {
+      "squares": 1457,
+      "ratio": 0.453
+     },
+     {
+      "squares": 2597,
+      "ratio": 0.546
+     },
+     {
+      "squares": 2365,
+      "ratio": 1.055
+     },
+     {
+      "squares": 596,
+      "ratio": 2.79
+     }
+    ],
+    "transfer": 0.571855689613785,
     "share": 0.18305084745762712,
     "houses": 0.6414592350975078,
     "multi": 1.6177288538675139,
@@ -293,6 +1245,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 476.6,
+      "net": 947043713,
+      "ratio": 7.352
+     },
+     "multi": {
+      "lot_ha": 1291.1,
+      "net": 417022793,
+      "ratio": 2.08
+     },
+     "industrial": {
+      "lot_ha": 107.8,
+      "net": 7384175,
+      "ratio": 1.353
+     },
+     "other": {
+      "lot_ha": 1729.6,
+      "net": -142046338,
+      "ratio": 0.386
+     },
+     "houses": {
+      "lot_ha": 3116.0,
+      "net": -335042406,
+      "ratio": 0.698
+     },
+     "vacant": {
+      "lot_ha": 1157.4,
+      "net": -137826095,
+      "ratio": 0.233
+     },
+     "public": {
+      "lot_ha": 4548.7,
+      "net": -756535843,
+      "ratio": -0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 1457,
+      "ratio": 0.629
+     },
+     {
+      "squares": 2597,
+      "ratio": 0.53
+     },
+     {
+      "squares": 2365,
+      "ratio": 0.934
+     },
+     {
+      "squares": 596,
+      "ratio": 3.196
+     }
+    ],
+    "transfer": 0.5681641545930723,
     "share": 0.1933414043583535,
     "houses": 0.6978862147583407,
     "multi": 2.079541942335457,
@@ -309,6 +1317,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 476.6,
+      "net": 987500044,
+      "ratio": 10.089
+     },
+     "multi": {
+      "lot_ha": 1291.1,
+      "net": 509020849,
+      "ratio": 2.73
+     },
+     "industrial": {
+      "lot_ha": 107.8,
+      "net": 3746353,
+      "ratio": 1.153
+     },
+     "houses": {
+      "lot_ha": 3116.0,
+      "net": 63649152,
+      "ratio": 1.09
+     },
+     "other": {
+      "lot_ha": 1729.6,
+      "net": -305027959,
+      "ratio": 0.226
+     },
+     "vacant": {
+      "lot_ha": 1157.4,
+      "net": -221919429,
+      "ratio": 0.159
+     },
+     "public": {
+      "lot_ha": 4548.7,
+      "net": -1036969010,
+      "ratio": -0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 1457,
+      "ratio": 0.679
+     },
+     {
+      "squares": 2597,
+      "ratio": 0.86
+     },
+     {
+      "squares": 2365,
+      "ratio": 1.645
+     },
+     {
+      "squares": 596,
+      "ratio": 4.289
+     }
+    ],
+    "transfer": 0.6418984162776826,
     "share": 0.24055690072639224,
     "houses": 1.0896085091554195,
     "multi": 2.729610304596176,
@@ -325,6 +1389,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 476.6,
+      "net": 897698891,
+      "ratio": 5.524
+     },
+     "multi": {
+      "lot_ha": 1291.1,
+      "net": 258890030,
+      "ratio": 1.476
+     },
+     "vacant": {
+      "lot_ha": 1157.4,
+      "net": 41905485,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 4548.7,
+      "net": -93251,
+      "ratio": null
+     },
+     "industrial": {
+      "lot_ha": 107.8,
+      "net": -17135952,
+      "ratio": 0.623
+     },
+     "houses": {
+      "lot_ha": 3116.0,
+      "net": -542827457,
+      "ratio": 0.588
+     },
+     "other": {
+      "lot_ha": 1729.6,
+      "net": -638437745,
+      "ratio": 0.123
+     }
+    },
+    "bands": [
+     {
+      "squares": 1457,
+      "ratio": 0.418
+     },
+     {
+      "squares": 2597,
+      "ratio": 0.508
+     },
+     {
+      "squares": 2365,
+      "ratio": 0.985
+     },
+     {
+      "squares": 596,
+      "ratio": 2.583
+     }
+    ],
+    "transfer": 0.5641121532144718,
     "share": 0.24213075060532688,
     "houses": 0.5877612004780917,
     "multi": 1.4755259486700385,
@@ -344,6 +1464,62 @@
   "denver": {
    "name": "Denver",
    "baseline": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 1549.8,
+      "net": 115336942,
+      "ratio": 2.971
+     },
+     "multi": {
+      "lot_ha": 1593.3,
+      "net": 27779887,
+      "ratio": 1.465
+     },
+     "vacant": {
+      "lot_ha": 773.5,
+      "net": 9577271,
+      "ratio": 7.932
+     },
+     "other": {
+      "lot_ha": 416.5,
+      "net": 438974,
+      "ratio": 1.054
+     },
+     "industrial": {
+      "lot_ha": 2124.9,
+      "net": -730681,
+      "ratio": 0.991
+     },
+     "public": {
+      "lot_ha": 17267.9,
+      "net": -26773409,
+      "ratio": 0.0
+     },
+     "houses": {
+      "lot_ha": 9240.1,
+      "net": -125628983,
+      "ratio": 0.634
+     }
+    },
+    "bands": [
+     {
+      "squares": 5711,
+      "ratio": 0.518
+     },
+     {
+      "squares": 8320,
+      "ratio": 0.695
+     },
+     {
+      "squares": 1729,
+      "ratio": 1.119
+     },
+     {
+      "squares": 395,
+      "ratio": 3.515
+     }
+    ],
+    "transfer": 0.3660534843555657,
     "share": 0.18665826954752446,
     "houses": 0.6337921159948501,
     "multi": 1.464908978920863,
@@ -360,6 +1536,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 1549.8,
+      "net": 101858671,
+      "ratio": 2.415
+     },
+     "multi": {
+      "lot_ha": 1593.3,
+      "net": 40406364,
+      "ratio": 1.857
+     },
+     "industrial": {
+      "lot_ha": 2124.9,
+      "net": 26531255,
+      "ratio": 1.514
+     },
+     "other": {
+      "lot_ha": 416.5,
+      "net": 1451908,
+      "ratio": 1.204
+     },
+     "vacant": {
+      "lot_ha": 773.5,
+      "net": 795802,
+      "ratio": 1.078
+     },
+     "houses": {
+      "lot_ha": 9240.1,
+      "net": -4499765,
+      "ratio": 0.98
+     },
+     "public": {
+      "lot_ha": 17267.9,
+      "net": -166544236,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 5711,
+      "ratio": 0.726
+     },
+     {
+      "squares": 8320,
+      "ratio": 0.887
+     },
+     {
+      "squares": 1729,
+      "ratio": 1.266
+     },
+     {
+      "squares": 395,
+      "ratio": 3.416
+     }
+    ],
+    "transfer": 0.3904022987068147,
     "share": 0.23912411588024415,
     "houses": 0.9797238963188931,
     "multi": 1.8573946634739429,
@@ -376,6 +1608,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 1549.8,
+      "net": 146752096,
+      "ratio": 6.414
+     },
+     "multi": {
+      "lot_ha": 1593.3,
+      "net": 59668712,
+      "ratio": 3.141
+     },
+     "industrial": {
+      "lot_ha": 2124.9,
+      "net": 41009609,
+      "ratio": 2.104
+     },
+     "houses": {
+      "lot_ha": 9240.1,
+      "net": 55831046,
+      "ratio": 1.346
+     },
+     "other": {
+      "lot_ha": 416.5,
+      "net": 1294776,
+      "ratio": 1.178
+     },
+     "vacant": {
+      "lot_ha": 773.5,
+      "net": -2568292,
+      "ratio": 0.81
+     },
+     "public": {
+      "lot_ha": 17267.9,
+      "net": -301987948,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 5711,
+      "ratio": 1.002
+     },
+     {
+      "squares": 8320,
+      "ratio": 1.4
+     },
+     {
+      "squares": 1729,
+      "ratio": 2.243
+     },
+     {
+      "squares": 395,
+      "ratio": 7.022
+     }
+    ],
+    "transfer": 0.5512653130861533,
     "share": 0.33255014049026255,
     "houses": 1.3455026016593716,
     "multi": 3.1413832523558107,
@@ -392,6 +1680,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 1549.8,
+      "net": 114534670,
+      "ratio": 2.931
+     },
+     "multi": {
+      "lot_ha": 1593.3,
+      "net": 24950952,
+      "ratio": 1.399
+     },
+     "vacant": {
+      "lot_ha": 773.5,
+      "net": 10958925,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 416.5,
+      "net": 311435,
+      "ratio": 1.038
+     },
+     "public": {
+      "lot_ha": 17267.9,
+      "net": 0,
+      "ratio": null
+     },
+     "industrial": {
+      "lot_ha": 2124.9,
+      "net": -5255590,
+      "ratio": 0.937
+     },
+     "houses": {
+      "lot_ha": 9240.1,
+      "net": -145500391,
+      "ratio": 0.599
+     }
+    },
+    "bands": [
+     {
+      "squares": 5711,
+      "ratio": 0.493
+     },
+     {
+      "squares": 8320,
+      "ratio": 0.664
+     },
+     {
+      "squares": 1729,
+      "ratio": 1.078
+     },
+     {
+      "squares": 395,
+      "ratio": 3.423
+     }
+    ],
+    "transfer": 0.36372477386832014,
     "share": 0.205043115977134,
     "houses": 0.5990898036240732,
     "multi": 1.3986900799315876,
@@ -411,6 +1755,45 @@
   "detroit": {
    "name": "Detroit",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 366.2,
+      "net": 15193542,
+      "ratio": 4.534
+     },
+     "other": {
+      "lot_ha": 0.1,
+      "net": 6763,
+      "ratio": 4.699
+     },
+     "commercial": {
+      "lot_ha": 1756.0,
+      "net": 31019749,
+      "ratio": 2.413
+     },
+     "vacant": {
+      "lot_ha": 3634.2,
+      "net": 3988889,
+      "ratio": 2.233
+     },
+     "public": {
+      "lot_ha": 8526.9,
+      "net": -7306346,
+      "ratio": 0.0
+     },
+     "houses": {
+      "lot_ha": 9318.6,
+      "net": -30136682,
+      "ratio": 0.736
+     },
+     "industrial": {
+      "lot_ha": 2116.1,
+      "net": -12765915,
+      "ratio": 0.509
+     }
+    },
+    "bands": [],
+    "transfer": 0.3618422030042003,
     "share": 0.19589490968801312,
     "houses": 0.7364562266212732,
     "multi": 4.533611485675285,
@@ -421,6 +1804,45 @@
     "dense_band": null
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 366.2,
+      "net": 15900179,
+      "ratio": 5.425
+     },
+     "other": {
+      "lot_ha": 0.1,
+      "net": 7643,
+      "ratio": 9.06
+     },
+     "commercial": {
+      "lot_ha": 1756.0,
+      "net": 31076041,
+      "ratio": 2.42
+     },
+     "houses": {
+      "lot_ha": 9318.6,
+      "net": 25351517,
+      "ratio": 1.431
+     },
+     "industrial": {
+      "lot_ha": 2116.1,
+      "net": 3411794,
+      "ratio": 1.347
+     },
+     "public": {
+      "lot_ha": 8526.9,
+      "net": -52339536,
+      "ratio": 0.0
+     },
+     "vacant": {
+      "lot_ha": 3634.2,
+      "net": -23407638,
+      "ratio": 0.236
+     }
+    },
+    "bands": [],
+    "transfer": 0.4665826988273121,
     "share": 0.32720306513409964,
     "houses": 1.4306830381028297,
     "multi": 5.425217444494125,
@@ -431,6 +1853,45 @@
     "dense_band": null
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 366.2,
+      "net": 16970743,
+      "ratio": 7.728
+     },
+     "other": {
+      "lot_ha": 0.1,
+      "net": 7611,
+      "ratio": 8.761
+     },
+     "commercial": {
+      "lot_ha": 1756.0,
+      "net": 40869304,
+      "ratio": 4.379
+     },
+     "houses": {
+      "lot_ha": 9318.6,
+      "net": 20025331,
+      "ratio": 1.312
+     },
+     "industrial": {
+      "lot_ha": 2116.1,
+      "net": -1326842,
+      "ratio": 0.909
+     },
+     "vacant": {
+      "lot_ha": 3634.2,
+      "net": -17809679,
+      "ratio": 0.289
+     },
+     "public": {
+      "lot_ha": 8526.9,
+      "net": -58736468,
+      "ratio": 0.0
+     }
+    },
+    "bands": [],
+    "transfer": 0.4483505916306652,
     "share": 0.3206622879036672,
     "houses": 1.3119710967552387,
     "multi": 7.727693944313159,
@@ -441,6 +1902,45 @@
     "dense_band": null
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 366.2,
+      "net": 14955212,
+      "ratio": 4.296
+     },
+     "other": {
+      "lot_ha": 0.1,
+      "net": 6641,
+      "ratio": 4.403
+     },
+     "commercial": {
+      "lot_ha": 1756.0,
+      "net": 29763152,
+      "ratio": 2.283
+     },
+     "vacant": {
+      "lot_ha": 3634.2,
+      "net": 7224027,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 8526.9,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 9318.6,
+      "net": -37455448,
+      "ratio": 0.692
+     },
+     "industrial": {
+      "lot_ha": 2116.1,
+      "net": -14493582,
+      "ratio": 0.478
+     }
+    },
+    "bands": [],
+    "transfer": 0.36156693152264796,
     "share": 0.230103995621237,
     "houses": 0.6921566489090979,
     "multi": 4.295514189921829,
@@ -454,6 +1954,52 @@
   "edmonton": {
    "name": "Edmonton",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 2919.4,
+      "net": 152286789,
+      "ratio": 1.886
+     },
+     "commercial": {
+      "lot_ha": 14376.5,
+      "net": 405541313,
+      "ratio": 1.509
+     },
+     "houses": {
+      "lot_ha": 19008.9,
+      "net": -172722340,
+      "ratio": 0.845
+     },
+     "public": {
+      "lot_ha": 8230.9,
+      "net": -111837531,
+      "ratio": 0.0
+     },
+     "other": {
+      "lot_ha": 5272.5,
+      "net": -273268232,
+      "ratio": 0.001
+     }
+    },
+    "bands": [
+     {
+      "squares": 10052,
+      "ratio": 0.612
+     },
+     {
+      "squares": 14922,
+      "ratio": 1.159
+     },
+     {
+      "squares": 1583,
+      "ratio": 1.935
+     },
+     {
+      "squares": 169,
+      "ratio": 5.664
+     }
+    ],
+    "transfer": 0.4192851668627709,
     "share": 0.3381112856249714,
     "houses": 0.8452543905862624,
     "multi": 1.8857856973089968,
@@ -470,6 +2016,52 @@
     ]
    },
    "streets": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 14376.5,
+      "net": 621376097,
+      "ratio": 2.07
+     },
+     "multi": {
+      "lot_ha": 2919.4,
+      "net": 100372994,
+      "ratio": 1.448
+     },
+     "other": {
+      "lot_ha": 5272.5,
+      "net": -17305499,
+      "ratio": 0.02
+     },
+     "houses": {
+      "lot_ha": 19008.9,
+      "net": -484495366,
+      "ratio": 0.661
+     },
+     "public": {
+      "lot_ha": 8230.9,
+      "net": -219948225,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 10052,
+      "ratio": 0.551
+     },
+     {
+      "squares": 14922,
+      "ratio": 0.676
+     },
+     {
+      "squares": 1583,
+      "ratio": 1.517
+     },
+     {
+      "squares": 169,
+      "ratio": 3.416
+     }
+    ],
+    "transfer": 0.4335048040235481,
     "share": 0.4738712087711005,
     "houses": 0.6607038905454079,
     "multi": 1.4484207670467606,
@@ -486,6 +2078,52 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 2919.4,
+      "net": 179440953,
+      "ratio": 2.24
+     },
+     "commercial": {
+      "lot_ha": 14376.5,
+      "net": 488986094,
+      "ratio": 1.686
+     },
+     "houses": {
+      "lot_ha": 19008.9,
+      "net": 830331,
+      "ratio": 1.001
+     },
+     "other": {
+      "lot_ha": 5272.5,
+      "net": -261102429,
+      "ratio": 0.001
+     },
+     "public": {
+      "lot_ha": 8230.9,
+      "net": -408154949,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 10052,
+      "ratio": 0.683
+     },
+     {
+      "squares": 14922,
+      "ratio": 1.414
+     },
+     {
+      "squares": 1583,
+      "ratio": 2.247
+     },
+     {
+      "squares": 169,
+      "ratio": 6.748
+     }
+    ],
+    "transfer": 0.4718980526127886,
     "share": 0.40111926073895604,
     "houses": 1.0008808785193377,
     "multi": 2.23950127080935,
@@ -502,6 +2140,52 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 2919.4,
+      "net": 150522151,
+      "ratio": 1.867
+     },
+     "commercial": {
+      "lot_ha": 14376.5,
+      "net": 348605108,
+      "ratio": 1.409
+     },
+     "public": {
+      "lot_ha": 8230.9,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 19008.9,
+      "net": -186749363,
+      "ratio": 0.835
+     },
+     "other": {
+      "lot_ha": 5272.5,
+      "net": -312377896,
+      "ratio": 0.001
+     }
+    },
+    "bands": [
+     {
+      "squares": 10052,
+      "ratio": 0.6
+     },
+     {
+      "squares": 14922,
+      "ratio": 1.207
+     },
+     {
+      "squares": 1583,
+      "ratio": 1.92
+     },
+     {
+      "squares": 169,
+      "ratio": 5.885
+     }
+    ],
+    "transfer": 0.42537114034881907,
     "share": 0.3652236234160326,
     "houses": 0.8347638235741088,
     "multi": 1.8666263972907429,
@@ -521,6 +2205,62 @@
   "gatineau": {
    "name": "Gatineau",
    "baseline": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 927.6,
+      "net": 104865073,
+      "ratio": 2.684
+     },
+     "multi": {
+      "lot_ha": 821.7,
+      "net": 29694612,
+      "ratio": 1.596
+     },
+     "industrial": {
+      "lot_ha": 158.8,
+      "net": 3834669,
+      "ratio": 1.583
+     },
+     "other": {
+      "lot_ha": 4671.3,
+      "net": -16160694,
+      "ratio": 0.617
+     },
+     "vacant": {
+      "lot_ha": 2896.0,
+      "net": -4508921,
+      "ratio": 0.798
+     },
+     "houses": {
+      "lot_ha": 5909.8,
+      "net": -73260555,
+      "ratio": 0.734
+     },
+     "public": {
+      "lot_ha": 3498.1,
+      "net": -44464185,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 4659,
+      "ratio": 0.408
+     },
+     {
+      "squares": 3945,
+      "ratio": 0.991
+     },
+     {
+      "squares": 796,
+      "ratio": 1.566
+     },
+     {
+      "squares": 43,
+      "ratio": 4.261
+     }
+    ],
+    "transfer": 0.37196726656906337,
     "share": 0.19970532016565784,
     "houses": 0.733899477207337,
     "multi": 1.5963419283394875,
@@ -537,6 +2277,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 927.6,
+      "net": 81316705,
+      "ratio": 1.948
+     },
+     "multi": {
+      "lot_ha": 821.7,
+      "net": 17967136,
+      "ratio": 1.292
+     },
+     "industrial": {
+      "lot_ha": 158.8,
+      "net": 6004633,
+      "ratio": 2.361
+     },
+     "other": {
+      "lot_ha": 4671.3,
+      "net": 2314800,
+      "ratio": 1.098
+     },
+     "vacant": {
+      "lot_ha": 2896.0,
+      "net": -8432265,
+      "ratio": 0.679
+     },
+     "houses": {
+      "lot_ha": 5909.8,
+      "net": -21111994,
+      "ratio": 0.905
+     },
+     "public": {
+      "lot_ha": 3498.1,
+      "net": -78059015,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 4659,
+      "ratio": 0.601
+     },
+     {
+      "squares": 3945,
+      "ratio": 0.92
+     },
+     {
+      "squares": 796,
+      "ratio": 1.219
+     },
+     {
+      "squares": 43,
+      "ratio": 3.986
+     }
+    ],
+    "transfer": 0.35251697296030293,
     "share": 0.42071519592226825,
     "houses": 0.9053965381998464,
     "multi": 1.2920436919442306,
@@ -553,6 +2349,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 927.6,
+      "net": 142418420,
+      "ratio": 6.764
+     },
+     "multi": {
+      "lot_ha": 821.7,
+      "net": 57603468,
+      "ratio": 3.632
+     },
+     "industrial": {
+      "lot_ha": 158.8,
+      "net": 6184380,
+      "ratio": 2.462
+     },
+     "other": {
+      "lot_ha": 4671.3,
+      "net": -98381104,
+      "ratio": 0.209
+     },
+     "houses": {
+      "lot_ha": 5909.8,
+      "net": 44645257,
+      "ratio": 1.284
+     },
+     "vacant": {
+      "lot_ha": 2896.0,
+      "net": -59300349,
+      "ratio": 0.231
+     },
+     "public": {
+      "lot_ha": 3498.1,
+      "net": -93170073,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 4659,
+      "ratio": 0.601
+     },
+     {
+      "squares": 3945,
+      "ratio": 1.905
+     },
+     {
+      "squares": 796,
+      "ratio": 3.434
+     },
+     {
+      "squares": 43,
+      "ratio": 8.102
+     }
+    ],
+    "transfer": 0.5977385250001951,
     "share": 0.316103854730806,
     "houses": 1.2836316470923175,
     "multi": 3.6320078651036614,
@@ -569,6 +2421,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 927.6,
+      "net": 110993895,
+      "ratio": 2.977
+     },
+     "multi": {
+      "lot_ha": 821.7,
+      "net": 29531518,
+      "ratio": 1.591
+     },
+     "industrial": {
+      "lot_ha": 158.8,
+      "net": 1240734,
+      "ratio": 1.135
+     },
+     "vacant": {
+      "lot_ha": 2896.0,
+      "net": 17832706,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 4671.3,
+      "net": -2544324,
+      "ratio": 0.911
+     },
+     "public": {
+      "lot_ha": 3498.1,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 5909.8,
+      "net": -157054529,
+      "ratio": 0.563
+     }
+    },
+    "bands": [
+     {
+      "squares": 4659,
+      "ratio": 0.297
+     },
+     {
+      "squares": 3945,
+      "ratio": 0.897
+     },
+     {
+      "squares": 796,
+      "ratio": 1.634
+     },
+     {
+      "squares": 43,
+      "ratio": 3.843
+     }
+    ],
+    "transfer": 0.39647985049606693,
     "share": 0.5001194647977063,
     "houses": 0.5626507906929252,
     "multi": 1.5911304348978723,
@@ -588,6 +2496,62 @@
   "jacksonville": {
    "name": "Jacksonville",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 3313.7,
+      "net": 112263050,
+      "ratio": 3.876
+     },
+     "commercial": {
+      "lot_ha": 6480.1,
+      "net": 77691997,
+      "ratio": 2.011
+     },
+     "industrial": {
+      "lot_ha": 5695.4,
+      "net": 51900605,
+      "ratio": 1.79
+     },
+     "houses": {
+      "lot_ha": 36169.9,
+      "net": 121261524,
+      "ratio": 1.284
+     },
+     "vacant": {
+      "lot_ha": 7310.8,
+      "net": 17331131,
+      "ratio": 6.74
+     },
+     "public": {
+      "lot_ha": 56086.6,
+      "net": -14610994,
+      "ratio": 0.235
+     },
+     "other": {
+      "lot_ha": 52069.3,
+      "net": -365837314,
+      "ratio": 0.016
+     }
+    },
+    "bands": [
+     {
+      "squares": 43340,
+      "ratio": 1.061
+     },
+     {
+      "squares": 5753,
+      "ratio": 2.821
+     },
+     {
+      "squares": 1298,
+      "ratio": 5.304
+     },
+     {
+      "squares": 9,
+      "ratio": 21.539
+     }
+    ],
+    "transfer": 0.5378237946174101,
     "share": 0.26556743690160767,
     "houses": 1.2838613388937619,
     "multi": 3.876055009531781,
@@ -604,6 +2568,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 3313.7,
+      "net": 111257854,
+      "ratio": 3.779
+     },
+     "industrial": {
+      "lot_ha": 5695.4,
+      "net": 80865039,
+      "ratio": 3.204
+     },
+     "commercial": {
+      "lot_ha": 6480.1,
+      "net": 58668630,
+      "ratio": 1.612
+     },
+     "houses": {
+      "lot_ha": 36169.9,
+      "net": 67247924,
+      "ratio": 1.14
+     },
+     "other": {
+      "lot_ha": 52069.3,
+      "net": -135788754,
+      "ratio": 0.043
+     },
+     "public": {
+      "lot_ha": 56086.6,
+      "net": -145733127,
+      "ratio": 0.03
+     },
+     "vacant": {
+      "lot_ha": 7310.8,
+      "net": -36517567,
+      "ratio": 0.358
+     }
+    },
+    "bands": [
+     {
+      "squares": 43340,
+      "ratio": 0.811
+     },
+     {
+      "squares": 5753,
+      "ratio": 1.639
+     },
+     {
+      "squares": 1298,
+      "ratio": 4.129
+     },
+     {
+      "squares": 9,
+      "ratio": 54.506
+     }
+    ],
+    "transfer": 0.49467170009644873,
     "share": 0.33149483284599873,
     "houses": 1.1397506498710475,
     "multi": 3.778744729346218,
@@ -620,6 +2640,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 3313.7,
+      "net": 131414920,
+      "ratio": 7.61
+     },
+     "commercial": {
+      "lot_ha": 6480.1,
+      "net": 115640175,
+      "ratio": 3.974
+     },
+     "industrial": {
+      "lot_ha": 5695.4,
+      "net": 83386032,
+      "ratio": 3.44
+     },
+     "houses": {
+      "lot_ha": 36169.9,
+      "net": 331434617,
+      "ratio": 2.527
+     },
+     "vacant": {
+      "lot_ha": 7310.8,
+      "net": -23513257,
+      "ratio": 0.464
+     },
+     "other": {
+      "lot_ha": 52069.3,
+      "net": -306330792,
+      "ratio": 0.019
+     },
+     "public": {
+      "lot_ha": 56086.6,
+      "net": -332031695,
+      "ratio": 0.013
+     }
+    },
+    "bands": [
+     {
+      "squares": 43340,
+      "ratio": 1.823
+     },
+     {
+      "squares": 5753,
+      "ratio": 5.058
+     },
+     {
+      "squares": 1298,
+      "ratio": 9.831
+     },
+     {
+      "squares": 9,
+      "ratio": 37.163
+     }
+    ],
+    "transfer": 0.6735395745035203,
     "share": 0.27885214233688366,
     "houses": 2.5272592622478345,
     "multi": 7.609802129251168,
@@ -636,6 +2712,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 3313.7,
+      "net": 111721552,
+      "ratio": 3.823
+     },
+     "commercial": {
+      "lot_ha": 6480.1,
+      "net": 77186159,
+      "ratio": 1.998
+     },
+     "industrial": {
+      "lot_ha": 5695.4,
+      "net": 49990932,
+      "ratio": 1.74
+     },
+     "houses": {
+      "lot_ha": 36169.9,
+      "net": 116750308,
+      "ratio": 1.27
+     },
+     "vacant": {
+      "lot_ha": 7310.8,
+      "net": 20350351,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 56086.6,
+      "net": -715548,
+      "ratio": 0.862
+     },
+     "other": {
+      "lot_ha": 52069.3,
+      "net": -375283753,
+      "ratio": 0.016
+     }
+    },
+    "bands": [
+     {
+      "squares": 43340,
+      "ratio": 1.058
+     },
+     {
+      "squares": 5753,
+      "ratio": 2.851
+     },
+     {
+      "squares": 1298,
+      "ratio": 5.272
+     },
+     {
+      "squares": 9,
+      "ratio": 20.808
+     }
+    ],
+    "transfer": 0.5431684661330747,
     "share": 0.31321186914802657,
     "houses": 1.2704450397579519,
     "multi": 3.8230198593713407,
@@ -655,6 +2787,62 @@
   "la": {
    "name": "Los Angeles",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 7696.5,
+      "net": 375282688,
+      "ratio": 2.041
+     },
+     "commercial": {
+      "lot_ha": 5038.3,
+      "net": 237121495,
+      "ratio": 1.991
+     },
+     "vacant": {
+      "lot_ha": 6370.1,
+      "net": 21968030,
+      "ratio": 1.802
+     },
+     "public": {
+      "lot_ha": 31024.2,
+      "net": -116983027,
+      "ratio": 0.0
+     },
+     "houses": {
+      "lot_ha": 42006.4,
+      "net": -390572973,
+      "ratio": 0.801
+     },
+     "industrial": {
+      "lot_ha": 4478.3,
+      "net": -45381421,
+      "ratio": 0.764
+     },
+     "other": {
+      "lot_ha": 2943.4,
+      "net": -81434791,
+      "ratio": 0.306
+     }
+    },
+    "bands": [
+     {
+      "squares": 28132,
+      "ratio": 0.781
+     },
+     {
+      "squares": 27840,
+      "ratio": 0.833
+     },
+     {
+      "squares": 9642,
+      "ratio": 1.525
+     },
+     {
+      "squares": 1243,
+      "ratio": 4.158
+     }
+    ],
+    "transfer": 0.35272080956642615,
     "share": 0.22320371259401503,
     "houses": 0.8005393655303399,
     "multi": 2.0414329548292898,
@@ -671,6 +2859,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 7696.5,
+      "net": 421711709,
+      "ratio": 2.343
+     },
+     "commercial": {
+      "lot_ha": 5038.3,
+      "net": 197325784,
+      "ratio": 1.707
+     },
+     "industrial": {
+      "lot_ha": 4478.3,
+      "net": 38166580,
+      "ratio": 1.351
+     },
+     "houses": {
+      "lot_ha": 42006.4,
+      "net": -192262508,
+      "ratio": 0.891
+     },
+     "other": {
+      "lot_ha": 2943.4,
+      "net": -16459624,
+      "ratio": 0.686
+     },
+     "vacant": {
+      "lot_ha": 6370.1,
+      "net": -56440142,
+      "ratio": 0.466
+     },
+     "public": {
+      "lot_ha": 31024.2,
+      "net": -392041799,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 28132,
+      "ratio": 0.95
+     },
+     {
+      "squares": 27840,
+      "ratio": 0.787
+     },
+     {
+      "squares": 9642,
+      "ratio": 1.528
+     },
+     {
+      "squares": 1243,
+      "ratio": 4.907
+     }
+    ],
+    "transfer": 0.4131283229571573,
     "share": 0.32218755000800126,
     "houses": 0.8907497079507827,
     "multi": 2.3433594465746044,
@@ -687,6 +2931,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 7696.5,
+      "net": 502807368,
+      "ratio": 3.16
+     },
+     "commercial": {
+      "lot_ha": 5038.3,
+      "net": 323972711,
+      "ratio": 3.126
+     },
+     "houses": {
+      "lot_ha": 42006.4,
+      "net": 296838747,
+      "ratio": 1.234
+     },
+     "industrial": {
+      "lot_ha": 4478.3,
+      "net": 11310125,
+      "ratio": 1.083
+     },
+     "other": {
+      "lot_ha": 2943.4,
+      "net": -53066653,
+      "ratio": 0.404
+     },
+     "vacant": {
+      "lot_ha": 6370.1,
+      "net": -143351211,
+      "ratio": 0.256
+     },
+     "public": {
+      "lot_ha": 31024.2,
+      "net": -938511088,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 28132,
+      "ratio": 1.094
+     },
+     {
+      "squares": 27840,
+      "ratio": 1.276
+     },
+     {
+      "squares": 9642,
+      "ratio": 2.3
+     },
+     {
+      "squares": 1243,
+      "ratio": 6.133
+     }
+    ],
+    "transfer": 0.4600586174243514,
     "share": 0.3389262281965114,
     "houses": 1.233596302182341,
     "multi": 3.159569888718582,
@@ -703,6 +3003,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 7696.5,
+      "net": 356501614,
+      "ratio": 1.94
+     },
+     "commercial": {
+      "lot_ha": 5038.3,
+      "net": 236232441,
+      "ratio": 1.984
+     },
+     "vacant": {
+      "lot_ha": 6370.1,
+      "net": 49351537,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 31024.2,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 42006.4,
+      "net": -483151246,
+      "ratio": 0.764
+     },
+     "industrial": {
+      "lot_ha": 4478.3,
+      "net": -64214497,
+      "ratio": 0.696
+     },
+     "other": {
+      "lot_ha": 2943.4,
+      "net": -94719849,
+      "ratio": 0.275
+     }
+    },
+    "bands": [
+     {
+      "squares": 28132,
+      "ratio": 0.741
+     },
+     {
+      "squares": 27840,
+      "ratio": 0.816
+     },
+     {
+      "squares": 9642,
+      "ratio": 1.482
+     },
+     {
+      "squares": 1243,
+      "ratio": 3.947
+     }
+    ],
+    "transfer": 0.35029316111625164,
     "share": 0.26961113778204515,
     "houses": 0.7643996633358391,
     "multi": 1.9403067689845994,
@@ -722,6 +3078,62 @@
   "laval": {
    "name": "Laval",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 988.0,
+      "net": 72749369,
+      "ratio": 2.222
+     },
+     "commercial": {
+      "lot_ha": 1888.0,
+      "net": 105719297,
+      "ratio": 1.779
+     },
+     "industrial": {
+      "lot_ha": 338.9,
+      "net": 18209477,
+      "ratio": 1.834
+     },
+     "houses": {
+      "lot_ha": 5358.5,
+      "net": 5260573,
+      "ratio": 1.019
+     },
+     "vacant": {
+      "lot_ha": 2178.2,
+      "net": -2540017,
+      "ratio": 0.878
+     },
+     "other": {
+      "lot_ha": 3444.4,
+      "net": -24011966,
+      "ratio": 0.468
+     },
+     "public": {
+      "lot_ha": 6999.2,
+      "net": -175386734,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 2149,
+      "ratio": 0.584
+     },
+     {
+      "squares": 4936,
+      "ratio": 0.891
+     },
+     {
+      "squares": 856,
+      "ratio": 1.327
+     },
+     {
+      "squares": 107,
+      "ratio": 4.944
+     }
+    ],
+    "transfer": 0.28214108550116085,
     "share": 0.2520404542228531,
     "houses": 1.0190276476668685,
     "multi": 2.221917064482623,
@@ -738,6 +3150,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 988.0,
+      "net": 42527126,
+      "ratio": 1.474
+     },
+     "industrial": {
+      "lot_ha": 338.9,
+      "net": 13751149,
+      "ratio": 1.523
+     },
+     "commercial": {
+      "lot_ha": 1888.0,
+      "net": 40966643,
+      "ratio": 1.204
+     },
+     "other": {
+      "lot_ha": 3444.4,
+      "net": -16230570,
+      "ratio": 0.566
+     },
+     "public": {
+      "lot_ha": 6999.2,
+      "net": -32513619,
+      "ratio": 0.0
+     },
+     "vacant": {
+      "lot_ha": 2178.2,
+      "net": -12389486,
+      "ratio": 0.597
+     },
+     "houses": {
+      "lot_ha": 5358.5,
+      "net": -36111242,
+      "ratio": 0.886
+     }
+    },
+    "bands": [
+     {
+      "squares": 2149,
+      "ratio": 0.639
+     },
+     {
+      "squares": 4936,
+      "ratio": 0.917
+     },
+     {
+      "squares": 856,
+      "ratio": 1.091
+     },
+     {
+      "squares": 107,
+      "ratio": 4.785
+     }
+    ],
+    "transfer": 0.28962500385732376,
     "share": 0.42796309439318664,
     "houses": 0.8863861126099906,
     "multi": 1.47379064858218,
@@ -754,6 +3222,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 988.0,
+      "net": 98024965,
+      "ratio": 3.861
+     },
+     "commercial": {
+      "lot_ha": 1888.0,
+      "net": 175994549,
+      "ratio": 3.688
+     },
+     "industrial": {
+      "lot_ha": 338.9,
+      "net": 28282561,
+      "ratio": 3.406
+     },
+     "houses": {
+      "lot_ha": 5358.5,
+      "net": 95908025,
+      "ratio": 1.516
+     },
+     "other": {
+      "lot_ha": 3444.4,
+      "net": -98300661,
+      "ratio": 0.177
+     },
+     "vacant": {
+      "lot_ha": 2178.2,
+      "net": -57189874,
+      "ratio": 0.243
+     },
+     "public": {
+      "lot_ha": 6999.2,
+      "net": -242719564,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 2149,
+      "ratio": 0.804
+     },
+     {
+      "squares": 4936,
+      "ratio": 1.252
+     },
+     {
+      "squares": 856,
+      "ratio": 2.255
+     },
+     {
+      "squares": 107,
+      "ratio": 7.316
+     }
+    ],
+    "transfer": 0.4532436955278865,
     "share": 0.38400461320085166,
     "houses": 1.516126998479845,
     "multi": 3.8610837947738608,
@@ -770,6 +3294,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 988.0,
+      "net": 53102879,
+      "ratio": 1.671
+     },
+     "commercial": {
+      "lot_ha": 1888.0,
+      "net": 86580796,
+      "ratio": 1.559
+     },
+     "industrial": {
+      "lot_ha": 338.9,
+      "net": 12230648,
+      "ratio": 1.44
+     },
+     "vacant": {
+      "lot_ha": 2178.2,
+      "net": 18346443,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 3444.4,
+      "net": -13019532,
+      "ratio": 0.619
+     },
+     "public": {
+      "lot_ha": 6999.2,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 5358.5,
+      "net": -157241235,
+      "ratio": 0.642
+     }
+    },
+    "bands": [
+     {
+      "squares": 2149,
+      "ratio": 0.453
+     },
+     {
+      "squares": 4936,
+      "ratio": 0.728
+     },
+     {
+      "squares": 856,
+      "ratio": 1.234
+     },
+     {
+      "squares": 107,
+      "ratio": 3.739
+     }
+    ],
+    "transfer": 0.27581965264494956,
     "share": 0.4382097232079489,
     "houses": 0.6417964921971846,
     "multi": 1.6706300503300235,
@@ -789,6 +3369,62 @@
   "longueuil": {
    "name": "Longueuil",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 848.2,
+      "net": 42091571,
+      "ratio": 1.553
+     },
+     "commercial": {
+      "lot_ha": 708.1,
+      "net": 27700545,
+      "ratio": 1.368
+     },
+     "industrial": {
+      "lot_ha": 298.0,
+      "net": 9653959,
+      "ratio": 1.421
+     },
+     "vacant": {
+      "lot_ha": 506.4,
+      "net": -1786721,
+      "ratio": 0.812
+     },
+     "houses": {
+      "lot_ha": 2363.2,
+      "net": -22096762,
+      "ratio": 0.887
+     },
+     "other": {
+      "lot_ha": 850.4,
+      "net": -10662199,
+      "ratio": 0.583
+     },
+     "public": {
+      "lot_ha": 1846.9,
+      "net": -44900392,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 722,
+      "ratio": 0.711
+     },
+     {
+      "squares": 2712,
+      "ratio": 0.927
+     },
+     {
+      "squares": 1123,
+      "ratio": 1.275
+     },
+     {
+      "squares": 53,
+      "ratio": 3.326
+     }
+    ],
+    "transfer": 0.218903641175844,
     "share": 0.3193845550764406,
     "houses": 0.887410438528292,
     "multi": 1.553055900123855,
@@ -805,6 +3441,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 848.2,
+      "net": 44711276,
+      "ratio": 1.608
+     },
+     "industrial": {
+      "lot_ha": 298.0,
+      "net": 15944227,
+      "ratio": 1.958
+     },
+     "commercial": {
+      "lot_ha": 708.1,
+      "net": 12087187,
+      "ratio": 1.133
+     },
+     "houses": {
+      "lot_ha": 2363.2,
+      "net": 8276295,
+      "ratio": 1.05
+     },
+     "other": {
+      "lot_ha": 850.4,
+      "net": -4332721,
+      "ratio": 0.775
+     },
+     "vacant": {
+      "lot_ha": 506.4,
+      "net": -5023255,
+      "ratio": 0.606
+     },
+     "public": {
+      "lot_ha": 1846.9,
+      "net": -71663009,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 722,
+      "ratio": 0.723
+     },
+     {
+      "squares": 2712,
+      "ratio": 1.019
+     },
+     {
+      "squares": 1123,
+      "ratio": 1.281
+     },
+     {
+      "squares": 53,
+      "ratio": 3.81
+     }
+    ],
+    "transfer": 0.2911739306709005,
     "share": 0.476577812622501,
     "houses": 1.0498913526083127,
     "multi": 1.6084196762888023,
@@ -821,6 +3513,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 848.2,
+      "net": 66694565,
+      "ratio": 2.295
+     },
+     "commercial": {
+      "lot_ha": 708.1,
+      "net": 60026803,
+      "ratio": 2.396
+     },
+     "industrial": {
+      "lot_ha": 298.0,
+      "net": 14496051,
+      "ratio": 1.801
+     },
+     "houses": {
+      "lot_ha": 2363.2,
+      "net": 30670739,
+      "ratio": 1.214
+     },
+     "other": {
+      "lot_ha": 850.4,
+      "net": -36723787,
+      "ratio": 0.289
+     },
+     "vacant": {
+      "lot_ha": 506.4,
+      "net": -23021933,
+      "ratio": 0.251
+     },
+     "public": {
+      "lot_ha": 1846.9,
+      "net": -112142438,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 722,
+      "ratio": 0.92
+     },
+     {
+      "squares": 2712,
+      "ratio": 1.263
+     },
+     {
+      "squares": 1123,
+      "ratio": 1.823
+     },
+     {
+      "squares": 53,
+      "ratio": 4.115
+     }
+    ],
+    "transfer": 0.3763624779901418,
     "share": 0.49078792630341045,
     "houses": 1.2137454074779108,
     "multi": 2.294932772747147,
@@ -837,6 +3585,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 848.2,
+      "net": 32080678,
+      "ratio": 1.373
+     },
+     "commercial": {
+      "lot_ha": 708.1,
+      "net": 31597145,
+      "ratio": 1.442
+     },
+     "vacant": {
+      "lot_ha": 506.4,
+      "net": 7726605,
+      "ratio": null
+     },
+     "industrial": {
+      "lot_ha": 298.0,
+      "net": 2516755,
+      "ratio": 1.084
+     },
+     "other": {
+      "lot_ha": 850.4,
+      "net": -8204161,
+      "ratio": 0.645
+     },
+     "public": {
+      "lot_ha": 1846.9,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 2363.2,
+      "net": -65717023,
+      "ratio": 0.726
+     }
+    },
+    "bands": [
+     {
+      "squares": 722,
+      "ratio": 0.654
+     },
+     {
+      "squares": 2712,
+      "ratio": 0.796
+     },
+     {
+      "squares": 1123,
+      "ratio": 1.161
+     },
+     {
+      "squares": 53,
+      "ratio": 2.835
+     }
+    ],
+    "transfer": 0.1970665934763884,
     "share": 0.45981967855742845,
     "houses": 0.7260417263538385,
     "multi": 1.3725193369054958,
@@ -856,6 +3660,62 @@
   "milwaukee": {
    "name": "Milwaukee",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1136.5,
+      "net": 35872011,
+      "ratio": 2.148
+     },
+     "commercial": {
+      "lot_ha": 2513.5,
+      "net": 5906852,
+      "ratio": 1.084
+     },
+     "houses": {
+      "lot_ha": 6906.0,
+      "net": -877088,
+      "ratio": 0.995
+     },
+     "vacant": {
+      "lot_ha": 531.6,
+      "net": -464704,
+      "ratio": 0.741
+     },
+     "public": {
+      "lot_ha": 7450.0,
+      "net": -27031600,
+      "ratio": 0.005
+     },
+     "industrial": {
+      "lot_ha": 299.9,
+      "net": -4530731,
+      "ratio": 0.411
+     },
+     "other": {
+      "lot_ha": 565.7,
+      "net": -8874740,
+      "ratio": 0.394
+     }
+    },
+    "bands": [
+     {
+      "squares": 2708,
+      "ratio": 0.73
+     },
+     {
+      "squares": 7995,
+      "ratio": 1.023
+     },
+     {
+      "squares": 1230,
+      "ratio": 1.756
+     },
+     {
+      "squares": 81,
+      "ratio": 7.98
+     }
+    ],
+    "transfer": 0.32682044464557847,
     "share": 0.25130137518452333,
     "houses": 0.9952301643547942,
     "multi": 2.1479836171655675,
@@ -872,6 +3732,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1136.5,
+      "net": 38414666,
+      "ratio": 2.338
+     },
+     "houses": {
+      "lot_ha": 6906.0,
+      "net": 46932247,
+      "ratio": 1.345
+     },
+     "commercial": {
+      "lot_ha": 2513.5,
+      "net": 4690006,
+      "ratio": 1.066
+     },
+     "industrial": {
+      "lot_ha": 299.9,
+      "net": -844996,
+      "ratio": 0.789
+     },
+     "other": {
+      "lot_ha": 565.7,
+      "net": -2655869,
+      "ratio": 0.685
+     },
+     "vacant": {
+      "lot_ha": 531.6,
+      "net": -3759736,
+      "ratio": 0.261
+     },
+     "public": {
+      "lot_ha": 7450.0,
+      "net": -82776318,
+      "ratio": 0.002
+     }
+    },
+    "bands": [
+     {
+      "squares": 2708,
+      "ratio": 1.09
+     },
+     {
+      "squares": 7995,
+      "ratio": 1.183
+     },
+     {
+      "squares": 1230,
+      "ratio": 1.889
+     },
+     {
+      "squares": 81,
+      "ratio": 6.959
+     }
+    ],
+    "transfer": 0.40533143269825994,
     "share": 0.34204801491725584,
     "houses": 1.3449051197689554,
     "multi": 2.3382482691114856,
@@ -888,6 +3804,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1136.5,
+      "net": 47392262,
+      "ratio": 3.402
+     },
+     "commercial": {
+      "lot_ha": 2513.5,
+      "net": 32652170,
+      "ratio": 1.748
+     },
+     "houses": {
+      "lot_ha": 6906.0,
+      "net": 63130955,
+      "ratio": 1.527
+     },
+     "industrial": {
+      "lot_ha": 299.9,
+      "net": -2049647,
+      "ratio": 0.606
+     },
+     "other": {
+      "lot_ha": 565.7,
+      "net": -4057815,
+      "ratio": 0.587
+     },
+     "vacant": {
+      "lot_ha": 531.6,
+      "net": -7895947,
+      "ratio": 0.144
+     },
+     "public": {
+      "lot_ha": 7450.0,
+      "net": -129171979,
+      "ratio": 0.001
+     }
+    },
+    "bands": [
+     {
+      "squares": 2708,
+      "ratio": 1.0
+     },
+     {
+      "squares": 7995,
+      "ratio": 1.511
+     },
+     {
+      "squares": 1230,
+      "ratio": 2.666
+     },
+     {
+      "squares": 81,
+      "ratio": 12.338
+     }
+    ],
+    "transfer": 0.465955791297628,
     "share": 0.4111568642685106,
     "houses": 1.5266433356145166,
     "multi": 3.4023339348162,
@@ -904,6 +3876,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1136.5,
+      "net": 33633460,
+      "ratio": 2.004
+     },
+     "vacant": {
+      "lot_ha": 531.6,
+      "net": 1331044,
+      "ratio": null
+     },
+     "commercial": {
+      "lot_ha": 2513.5,
+      "net": 2223214,
+      "ratio": 1.03
+     },
+     "public": {
+      "lot_ha": 7450.0,
+      "net": -127183,
+      "ratio": 0.532
+     },
+     "houses": {
+      "lot_ha": 6906.0,
+      "net": -20474057,
+      "ratio": 0.899
+     },
+     "industrial": {
+      "lot_ha": 299.9,
+      "net": -5679867,
+      "ratio": 0.357
+     },
+     "other": {
+      "lot_ha": 565.7,
+      "net": -10906612,
+      "ratio": 0.346
+     }
+    },
+    "bands": [
+     {
+      "squares": 2708,
+      "ratio": 0.658
+     },
+     {
+      "squares": 7995,
+      "ratio": 0.95
+     },
+     {
+      "squares": 1230,
+      "ratio": 1.648
+     },
+     {
+      "squares": 81,
+      "ratio": 7.815
+     }
+    ],
+    "transfer": 0.31474355931369635,
     "share": 0.2558853235956802,
     "houses": 0.8993801132793524,
     "multi": 2.004391863065676,
@@ -923,6 +3951,62 @@
   "minneapolis": {
    "name": "Minneapolis",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 688.0,
+      "net": 104169343,
+      "ratio": 3.143
+     },
+     "commercial": {
+      "lot_ha": 642.9,
+      "net": 51910933,
+      "ratio": 2.142
+     },
+     "vacant": {
+      "lot_ha": 283.2,
+      "net": 225162,
+      "ratio": 1.039
+     },
+     "other": {
+      "lot_ha": 481.4,
+      "net": -8806819,
+      "ratio": 0.506
+     },
+     "houses": {
+      "lot_ha": 4779.9,
+      "net": -87506403,
+      "ratio": 0.74
+     },
+     "public": {
+      "lot_ha": 2442.9,
+      "net": -47262741,
+      "ratio": 0.004
+     },
+     "industrial": {
+      "lot_ha": 562.5,
+      "net": -12729475,
+      "ratio": 0.666
+     }
+    },
+    "bands": [
+     {
+      "squares": 1744,
+      "ratio": 0.814
+     },
+     {
+      "squares": 5807,
+      "ratio": 0.744
+     },
+     {
+      "squares": 788,
+      "ratio": 1.732
+     },
+     {
+      "squares": 177,
+      "ratio": 5.704
+     }
+    ],
+    "transfer": 0.3536789250876494,
     "share": 0.2059940611836199,
     "houses": 0.740170774355658,
     "multi": 3.142764963712897,
@@ -939,6 +4023,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 688.0,
+      "net": 106086645,
+      "ratio": 3.272
+     },
+     "commercial": {
+      "lot_ha": 642.9,
+      "net": 54813819,
+      "ratio": 2.289
+     },
+     "industrial": {
+      "lot_ha": 562.5,
+      "net": 10380486,
+      "ratio": 1.691
+     },
+     "other": {
+      "lot_ha": 481.4,
+      "net": -1274731,
+      "ratio": 0.876
+     },
+     "houses": {
+      "lot_ha": 4779.9,
+      "net": -52005440,
+      "ratio": 0.827
+     },
+     "vacant": {
+      "lot_ha": 283.2,
+      "net": -10284633,
+      "ratio": 0.368
+     },
+     "public": {
+      "lot_ha": 2442.9,
+      "net": -107716147,
+      "ratio": 0.002
+     }
+    },
+    "bands": [
+     {
+      "squares": 1744,
+      "ratio": 0.655
+     },
+     {
+      "squares": 5807,
+      "ratio": 0.817
+     },
+     {
+      "squares": 788,
+      "ratio": 1.838
+     },
+     {
+      "squares": 177,
+      "ratio": 5.963
+     }
+    ],
+    "transfer": 0.42671459604772305,
     "share": 0.3458324701332781,
     "houses": 0.827386935558856,
     "multi": 3.2718013161434527,
@@ -955,6 +4095,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 688.0,
+      "net": 115185620,
+      "ratio": 4.064
+     },
+     "commercial": {
+      "lot_ha": 642.9,
+      "net": 62220994,
+      "ratio": 2.771
+     },
+     "houses": {
+      "lot_ha": 4779.9,
+      "net": -11952795,
+      "ratio": 0.954
+     },
+     "industrial": {
+      "lot_ha": 562.5,
+      "net": -5335066,
+      "ratio": 0.826
+     },
+     "vacant": {
+      "lot_ha": 283.2,
+      "net": -9494254,
+      "ratio": 0.387
+     },
+     "other": {
+      "lot_ha": 481.4,
+      "net": -17299739,
+      "ratio": 0.342
+     },
+     "public": {
+      "lot_ha": 2442.9,
+      "net": -133324759,
+      "ratio": 0.001
+     }
+    },
+    "bands": [
+     {
+      "squares": 1744,
+      "ratio": 0.965
+     },
+     {
+      "squares": 5807,
+      "ratio": 0.927
+     },
+     {
+      "squares": 788,
+      "ratio": 2.099
+     },
+     {
+      "squares": 177,
+      "ratio": 6.795
+     }
+    ],
+    "transfer": 0.39673859757000435,
     "share": 0.28050548995235136,
     "houses": 0.954244293188255,
     "multi": 4.063596066943147,
@@ -971,6 +4167,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 688.0,
+      "net": 98802939,
+      "ratio": 2.83
+     },
+     "commercial": {
+      "lot_ha": 642.9,
+      "net": 46759984,
+      "ratio": 1.924
+     },
+     "vacant": {
+      "lot_ha": 283.2,
+      "net": 5982590,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 2442.9,
+      "net": -64633,
+      "ratio": 0.742
+     },
+     "other": {
+      "lot_ha": 481.4,
+      "net": -5714668,
+      "ratio": 0.612
+     },
+     "houses": {
+      "lot_ha": 4779.9,
+      "net": -126903548,
+      "ratio": 0.663
+     },
+     "industrial": {
+      "lot_ha": 562.5,
+      "net": -18862664,
+      "ratio": 0.574
+     }
+    },
+    "bands": [
+     {
+      "squares": 1744,
+      "ratio": 0.779
+     },
+     {
+      "squares": 5807,
+      "ratio": 0.674
+     },
+     {
+      "squares": 788,
+      "ratio": 1.592
+     },
+     {
+      "squares": 177,
+      "ratio": 5.282
+     }
+    ],
+    "transfer": 0.34457464806887383,
     "share": 0.22857537462882396,
     "houses": 0.662653354002121,
     "multi": 2.8303329563481583,
@@ -990,6 +4242,62 @@
   "montreal": {
    "name": "Montréal",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 4598.7,
+      "net": 419599479,
+      "ratio": 1.386
+     },
+     "commercial": {
+      "lot_ha": 4271.6,
+      "net": 711371942,
+      "ratio": 1.882
+     },
+     "vacant": {
+      "lot_ha": 958.7,
+      "net": 26812623,
+      "ratio": 1.591
+     },
+     "industrial": {
+      "lot_ha": 1319.6,
+      "net": 17157144,
+      "ratio": 1.081
+     },
+     "other": {
+      "lot_ha": 2860.0,
+      "net": -110790542,
+      "ratio": 0.675
+     },
+     "public": {
+      "lot_ha": 8163.3,
+      "net": -409690904,
+      "ratio": 0.0
+     },
+     "houses": {
+      "lot_ha": 6370.6,
+      "net": -654459742,
+      "ratio": 0.564
+     }
+    },
+    "bands": [
+     {
+      "squares": 1835,
+      "ratio": 0.308
+     },
+     {
+      "squares": 4946,
+      "ratio": 0.48
+     },
+     {
+      "squares": 7570,
+      "ratio": 0.975
+     },
+     {
+      "squares": 1794,
+      "ratio": 2.291
+     }
+    ],
+    "transfer": 0.3903318696755094,
     "share": 0.23253301004137786,
     "houses": 0.5644448567385344,
     "multi": 1.3861540983356626,
@@ -1006,6 +4314,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 4598.7,
+      "net": 328777969,
+      "ratio": 1.279
+     },
+     "commercial": {
+      "lot_ha": 4271.6,
+      "net": 975811613,
+      "ratio": 2.8
+     },
+     "industrial": {
+      "lot_ha": 1319.6,
+      "net": 122046193,
+      "ratio": 2.151
+     },
+     "other": {
+      "lot_ha": 2860.0,
+      "net": 63715088,
+      "ratio": 1.382
+     },
+     "vacant": {
+      "lot_ha": 958.7,
+      "net": 597650,
+      "ratio": 1.008
+     },
+     "houses": {
+      "lot_ha": 6370.6,
+      "net": -595431976,
+      "ratio": 0.588
+     },
+     "public": {
+      "lot_ha": 8163.3,
+      "net": -895516537,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 1835,
+      "ratio": 0.344
+     },
+     {
+      "squares": 4946,
+      "ratio": 0.459
+     },
+     {
+      "squares": 7570,
+      "ratio": 0.845
+     },
+     {
+      "squares": 1794,
+      "ratio": 2.115
+     }
+    ],
+    "transfer": 0.44362875803175594,
     "share": 0.3181087420604591,
     "houses": 0.5875252438330988,
     "multi": 1.279232847759969,
@@ -1022,6 +4386,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 4598.7,
+      "net": 796810225,
+      "ratio": 2.123
+     },
+     "commercial": {
+      "lot_ha": 4271.6,
+      "net": 859110816,
+      "ratio": 2.304
+     },
+     "industrial": {
+      "lot_ha": 1319.6,
+      "net": 24515799,
+      "ratio": 1.12
+     },
+     "houses": {
+      "lot_ha": 6370.6,
+      "net": -134609595,
+      "ratio": 0.863
+     },
+     "other": {
+      "lot_ha": 2860.0,
+      "net": -210851521,
+      "ratio": 0.522
+     },
+     "vacant": {
+      "lot_ha": 958.7,
+      "net": -75693954,
+      "ratio": 0.488
+     },
+     "public": {
+      "lot_ha": 8163.3,
+      "net": -1259281770,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 1835,
+      "ratio": 0.397
+     },
+     {
+      "squares": 4946,
+      "ratio": 0.713
+     },
+     {
+      "squares": 7570,
+      "ratio": 1.437
+     },
+     {
+      "squares": 1794,
+      "ratio": 3.28
+     }
+    ],
+    "transfer": 0.45561780465023544,
     "share": 0.3342645547268271,
     "houses": 0.8630258780048775,
     "multi": 2.1232159446385457,
@@ -1038,6 +4458,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 4598.7,
+      "net": 276044733,
+      "ratio": 1.224
+     },
+     "commercial": {
+      "lot_ha": 4271.6,
+      "net": 617617458,
+      "ratio": 1.686
+     },
+     "vacant": {
+      "lot_ha": 958.7,
+      "net": 72190203,
+      "ratio": null
+     },
+     "industrial": {
+      "lot_ha": 1319.6,
+      "net": 1014017,
+      "ratio": 1.004
+     },
+     "public": {
+      "lot_ha": 8163.3,
+      "net": 0,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 2860.0,
+      "net": -91526327,
+      "ratio": 0.716
+     },
+     "houses": {
+      "lot_ha": 6370.6,
+      "net": -875340084,
+      "ratio": 0.492
+     }
+    },
+    "bands": [
+     {
+      "squares": 1835,
+      "ratio": 0.278
+     },
+     {
+      "squares": 4946,
+      "ratio": 0.425
+     },
+     {
+      "squares": 7570,
+      "ratio": 0.876
+     },
+     {
+      "squares": 1794,
+      "ratio": 2.058
+     }
+    ],
+    "transfer": 0.39796261146953743,
     "share": 0.30487837018685926,
     "houses": 0.4921053764329862,
     "multi": 1.2243962848879943,
@@ -1057,6 +4533,62 @@
   "nashville": {
    "name": "Nashville",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 3371.6,
+      "net": 226149611,
+      "ratio": 5.396
+     },
+     "commercial": {
+      "lot_ha": 9948.6,
+      "net": 272046461,
+      "ratio": 3.02
+     },
+     "industrial": {
+      "lot_ha": 3689.5,
+      "net": 23136500,
+      "ratio": 1.419
+     },
+     "vacant": {
+      "lot_ha": 24957.9,
+      "net": 1532170,
+      "ratio": 1.024
+     },
+     "public": {
+      "lot_ha": 9119.2,
+      "net": -25817852,
+      "ratio": 0.0
+     },
+     "other": {
+      "lot_ha": 7474.0,
+      "net": -53575111,
+      "ratio": 0.098
+     },
+     "houses": {
+      "lot_ha": 56915.0,
+      "net": -443471779,
+      "ratio": 0.491
+     }
+    },
+    "bands": [
+     {
+      "squares": 50568,
+      "ratio": 0.574
+     },
+     {
+      "squares": 5777,
+      "ratio": 2.065
+     },
+     {
+      "squares": 617,
+      "ratio": 5.081
+     },
+     {
+      "squares": 57,
+      "ratio": 24.802
+     }
+    ],
+    "transfer": 0.570596012592417,
     "share": 0.23050357711265973,
     "houses": 0.49054233397300523,
     "multi": 5.395994057871829,
@@ -1073,6 +4605,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 3371.6,
+      "net": 223401314,
+      "ratio": 5.122
+     },
+     "commercial": {
+      "lot_ha": 9948.6,
+      "net": 235368763,
+      "ratio": 2.374
+     },
+     "industrial": {
+      "lot_ha": 3689.5,
+      "net": 44467880,
+      "ratio": 2.313
+     },
+     "other": {
+      "lot_ha": 7474.0,
+      "net": -105101265,
+      "ratio": 0.052
+     },
+     "vacant": {
+      "lot_ha": 24957.9,
+      "net": -68728338,
+      "ratio": 0.487
+     },
+     "houses": {
+      "lot_ha": 56915.0,
+      "net": -253565093,
+      "ratio": 0.627
+     },
+     "public": {
+      "lot_ha": 9119.2,
+      "net": -75843261,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 50568,
+      "ratio": 0.622
+     },
+     {
+      "squares": 5777,
+      "ratio": 1.087
+     },
+     {
+      "squares": 617,
+      "ratio": 3.222
+     },
+     {
+      "squares": 57,
+      "ratio": 8.452
+     }
+    ],
+    "transfer": 0.498102819108642,
     "share": 0.352202666996307,
     "houses": 0.6274232795700834,
     "multi": 5.122345121915908,
@@ -1089,6 +4677,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 3371.6,
+      "net": 240781225,
+      "ratio": 7.541
+     },
+     "commercial": {
+      "lot_ha": 9948.6,
+      "net": 298079249,
+      "ratio": 3.744
+     },
+     "industrial": {
+      "lot_ha": 3689.5,
+      "net": 38055163,
+      "ratio": 1.945
+     },
+     "houses": {
+      "lot_ha": 56915.0,
+      "net": -194420597,
+      "ratio": 0.687
+     },
+     "vacant": {
+      "lot_ha": 24957.9,
+      "net": -207130550,
+      "ratio": 0.24
+     },
+     "other": {
+      "lot_ha": 7474.0,
+      "net": -75795832,
+      "ratio": 0.071
+     },
+     "public": {
+      "lot_ha": 9119.2,
+      "net": -99568658,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 50568,
+      "ratio": 0.763
+     },
+     {
+      "squares": 5777,
+      "ratio": 2.97
+     },
+     {
+      "squares": 617,
+      "ratio": 6.951
+     },
+     {
+      "squares": 57,
+      "ratio": 38.165
+     }
+    ],
+    "transfer": 0.6343302488068009,
     "share": 0.2726254307214488,
     "houses": 0.6871384735696844,
     "multi": 7.540681936798203,
@@ -1105,6 +4749,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 3371.6,
+      "net": 222664399,
+      "ratio": 5.054
+     },
+     "commercial": {
+      "lot_ha": 9948.6,
+      "net": 269951288,
+      "ratio": 2.974
+     },
+     "industrial": {
+      "lot_ha": 3689.5,
+      "net": 16465783,
+      "ratio": 1.266
+     },
+     "vacant": {
+      "lot_ha": 24957.9,
+      "net": 65372346,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 7474.0,
+      "net": -41087909,
+      "ratio": 0.124
+     },
+     "public": {
+      "lot_ha": 9119.2,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 56915.0,
+      "net": -533365908,
+      "ratio": 0.445
+     }
+    },
+    "bands": [
+     {
+      "squares": 50568,
+      "ratio": 0.535
+     },
+     {
+      "squares": 5777,
+      "ratio": 2.143
+     },
+     {
+      "squares": 617,
+      "ratio": 5.104
+     },
+     {
+      "squares": 57,
+      "ratio": 29.44
+     }
+    ],
+    "transfer": 0.5911903041235675,
     "share": 0.3849606749385787,
     "houses": 0.4446258951765904,
     "multi": 5.05362578202272,
@@ -1124,6 +4824,62 @@
   "nyc": {
    "name": "New York City",
    "baseline": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 4647.1,
+      "net": 14508727052,
+      "ratio": 3.85
+     },
+     "multi": {
+      "lot_ha": 6177.9,
+      "net": 1515024786,
+      "ratio": 1.227
+     },
+     "other": {
+      "lot_ha": 1500.8,
+      "net": 170442071,
+      "ratio": 1.168
+     },
+     "vacant": {
+      "lot_ha": 1189.9,
+      "net": 167782989,
+      "ratio": 3.099
+     },
+     "public": {
+      "lot_ha": 26324.2,
+      "net": -1568013337,
+      "ratio": 0.035
+     },
+     "industrial": {
+      "lot_ha": 1779.1,
+      "net": -605571393,
+      "ratio": 0.682
+     },
+     "houses": {
+      "lot_ha": 17045.1,
+      "net": -14188392168,
+      "ratio": 0.231
+     }
+    },
+    "bands": [
+     {
+      "squares": 2053,
+      "ratio": 0.128
+     },
+     {
+      "squares": 11931,
+      "ratio": 0.177
+     },
+     {
+      "squares": 14981,
+      "ratio": 0.346
+     },
+     {
+      "squares": 5822,
+      "ratio": 1.526
+     }
+    ],
+    "transfer": 0.5780681455468596,
     "share": 0.1215932140881431,
     "houses": 0.23059210869931485,
     "multi": 1.2269442650437241,
@@ -1140,6 +4896,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 4647.1,
+      "net": 14229213039,
+      "ratio": 3.649
+     },
+     "multi": {
+      "lot_ha": 6177.9,
+      "net": 3277336091,
+      "ratio": 1.667
+     },
+     "other": {
+      "lot_ha": 1500.8,
+      "net": -2801940,
+      "ratio": 0.998
+     },
+     "industrial": {
+      "lot_ha": 1779.1,
+      "net": 350311334,
+      "ratio": 1.37
+     },
+     "public": {
+      "lot_ha": 26324.2,
+      "net": -7319858133,
+      "ratio": 0.008
+     },
+     "vacant": {
+      "lot_ha": 1189.9,
+      "net": -447941524,
+      "ratio": 0.356
+     },
+     "houses": {
+      "lot_ha": 17045.1,
+      "net": -10086258867,
+      "ratio": 0.297
+     }
+    },
+    "bands": [
+     {
+      "squares": 2053,
+      "ratio": 0.155
+     },
+     {
+      "squares": 11931,
+      "ratio": 0.201
+     },
+     {
+      "squares": 14981,
+      "ratio": 0.403
+     },
+     {
+      "squares": 5822,
+      "ratio": 1.83
+     }
+    ],
+    "transfer": 0.6046742056512746,
     "share": 0.16120228655725613,
     "houses": 0.29656257723185964,
     "multi": 1.6670137891276007,
@@ -1156,6 +4968,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 4647.1,
+      "net": 16841004631,
+      "ratio": 7.103
+     },
+     "multi": {
+      "lot_ha": 6177.9,
+      "net": 4522645037,
+      "ratio": 2.233
+     },
+     "other": {
+      "lot_ha": 1500.8,
+      "net": 296110923,
+      "ratio": 1.332
+     },
+     "industrial": {
+      "lot_ha": 1779.1,
+      "net": 239991528,
+      "ratio": 1.227
+     },
+     "houses": {
+      "lot_ha": 17045.1,
+      "net": -5868305114,
+      "ratio": 0.42
+     },
+     "public": {
+      "lot_ha": 26324.2,
+      "net": -15572662029,
+      "ratio": 0.004
+     },
+     "vacant": {
+      "lot_ha": 1189.9,
+      "net": -458784975,
+      "ratio": 0.351
+     }
+    },
+    "bands": [
+     {
+      "squares": 2053,
+      "ratio": 0.196
+     },
+     {
+      "squares": 11931,
+      "ratio": 0.301
+     },
+     {
+      "squares": 14981,
+      "ratio": 0.596
+     },
+     {
+      "squares": 5822,
+      "ratio": 2.562
+     }
+    ],
+    "transfer": 0.6452458425927564,
     "share": 0.18089618292458048,
     "houses": 0.420160992589442,
     "multi": 2.232954285895934,
@@ -1172,6 +5040,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 4647.1,
+      "net": 14338376857,
+      "ratio": 3.725
+     },
+     "multi": {
+      "lot_ha": 6177.9,
+      "net": 1190380922,
+      "ratio": 1.17
+     },
+     "other": {
+      "lot_ha": 1500.8,
+      "net": 169085029,
+      "ratio": 1.166
+     },
+     "vacant": {
+      "lot_ha": 1189.9,
+      "net": 247707194,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 26324.2,
+      "net": -177698836,
+      "ratio": 0.244
+     },
+     "industrial": {
+      "lot_ha": 1779.1,
+      "net": -719609006,
+      "ratio": 0.643
+     },
+     "houses": {
+      "lot_ha": 17045.1,
+      "net": -15048242160,
+      "ratio": 0.22
+     }
+    },
+    "bands": [
+     {
+      "squares": 2053,
+      "ratio": 0.124
+     },
+     {
+      "squares": 11931,
+      "ratio": 0.171
+     },
+     {
+      "squares": 14981,
+      "ratio": 0.332
+     },
+     {
+      "squares": 5822,
+      "ratio": 1.467
+     }
+    ],
+    "transfer": 0.5759825784320532,
     "share": 0.13704591554490134,
     "houses": 0.22031908561368996,
     "multi": 1.170044677461551,
@@ -1191,6 +5115,62 @@
   "philadelphia": {
    "name": "Philadelphia",
    "baseline": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 3645.1,
+      "net": -22929717,
+      "ratio": 0.893
+     },
+     "multi": {
+      "lot_ha": 605.5,
+      "net": 29665142,
+      "ratio": 1.783
+     },
+     "houses": {
+      "lot_ha": 9454.9,
+      "net": 93382162,
+      "ratio": 1.156
+     },
+     "vacant": {
+      "lot_ha": 1379.7,
+      "net": 13617099,
+      "ratio": 3.311
+     },
+     "public": {
+      "lot_ha": 6992.0,
+      "net": -26990973,
+      "ratio": 0.0
+     },
+     "industrial": {
+      "lot_ha": 2149.5,
+      "net": -83431119,
+      "ratio": 0.349
+     },
+     "other": {
+      "lot_ha": 61.1,
+      "net": -3312595,
+      "ratio": 0.118
+     }
+    },
+    "bands": [
+     {
+      "squares": 2332,
+      "ratio": 0.418
+     },
+     {
+      "squares": 4581,
+      "ratio": 0.735
+     },
+     {
+      "squares": 8477,
+      "ratio": 1.346
+     },
+     {
+      "squares": 409,
+      "ratio": 5.428
+     }
+    ],
+    "transfer": 0.38378054091540637,
     "share": 0.23150547767699375,
     "houses": 1.1562755317873847,
     "multi": 1.782863307698186,
@@ -1207,6 +5187,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 605.5,
+      "net": 38331761,
+      "ratio": 2.312
+     },
+     "commercial": {
+      "lot_ha": 3645.1,
+      "net": 42798800,
+      "ratio": 1.289
+     },
+     "houses": {
+      "lot_ha": 9454.9,
+      "net": 143357982,
+      "ratio": 1.262
+     },
+     "industrial": {
+      "lot_ha": 2149.5,
+      "net": 2552847,
+      "ratio": 1.061
+     },
+     "other": {
+      "lot_ha": 61.1,
+      "net": -1097752,
+      "ratio": 0.288
+     },
+     "public": {
+      "lot_ha": 6992.0,
+      "net": -187351416,
+      "ratio": 0.0
+     },
+     "vacant": {
+      "lot_ha": 1379.7,
+      "net": -38592224,
+      "ratio": 0.336
+     }
+    },
+    "bands": [
+     {
+      "squares": 2332,
+      "ratio": 0.686
+     },
+     {
+      "squares": 4581,
+      "ratio": 0.811
+     },
+     {
+      "squares": 8477,
+      "ratio": 1.101
+     },
+     {
+      "squares": 409,
+      "ratio": 4.059
+     }
+    ],
+    "transfer": 0.3835920069316093,
     "share": 0.32830722110967137,
     "houses": 1.261806454685512,
     "multi": 2.311540705200819,
@@ -1223,6 +5259,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 3645.1,
+      "net": 38594120,
+      "ratio": 1.254
+     },
+     "multi": {
+      "lot_ha": 605.5,
+      "net": 42281357,
+      "ratio": 2.673
+     },
+     "houses": {
+      "lot_ha": 9454.9,
+      "net": 296224520,
+      "ratio": 1.75
+     },
+     "industrial": {
+      "lot_ha": 2149.5,
+      "net": -45019217,
+      "ratio": 0.498
+     },
+     "vacant": {
+      "lot_ha": 1379.7,
+      "net": -38085442,
+      "ratio": 0.339
+     },
+     "other": {
+      "lot_ha": 61.1,
+      "net": -2105220,
+      "ratio": 0.174
+     },
+     "public": {
+      "lot_ha": 6992.0,
+      "net": -291890118,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 2332,
+      "ratio": 0.568
+     },
+     {
+      "squares": 4581,
+      "ratio": 1.013
+     },
+     {
+      "squares": 8477,
+      "ratio": 1.855
+     },
+     {
+      "squares": 409,
+      "ratio": 7.606
+     }
+    ],
+    "transfer": 0.4635146485375812,
     "share": 0.3372010837554482,
     "houses": 1.7504943960362063,
     "multi": 2.6727260267137556,
@@ -1239,6 +5331,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 3645.1,
+      "net": -30049216,
+      "ratio": 0.864
+     },
+     "multi": {
+      "lot_ha": 605.5,
+      "net": 28348917,
+      "ratio": 1.723
+     },
+     "vacant": {
+      "lot_ha": 1379.7,
+      "net": 19509685,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 9454.9,
+      "net": 74889107,
+      "ratio": 1.122
+     },
+     "public": {
+      "lot_ha": 6992.0,
+      "net": 0,
+      "ratio": null
+     },
+     "industrial": {
+      "lot_ha": 2149.5,
+      "net": -89218557,
+      "ratio": 0.334
+     },
+     "other": {
+      "lot_ha": 61.1,
+      "net": -3479937,
+      "ratio": 0.113
+     }
+    },
+    "bands": [
+     {
+      "squares": 2332,
+      "ratio": 0.405
+     },
+     {
+      "squares": 4581,
+      "ratio": 0.717
+     },
+     {
+      "squares": 8477,
+      "ratio": 1.325
+     },
+     {
+      "squares": 409,
+      "ratio": 5.353
+     }
+    ],
+    "transfer": 0.3853564711677882,
     "share": 0.26578513370243845,
     "houses": 1.1215650856562944,
     "multi": 1.723014098517351,
@@ -1258,6 +5406,62 @@
   "pittsburgh": {
    "name": "Pittsburgh",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 372.4,
+      "net": 26453672,
+      "ratio": 3.169
+     },
+     "commercial": {
+      "lot_ha": 998.9,
+      "net": 22240463,
+      "ratio": 1.683
+     },
+     "vacant": {
+      "lot_ha": 1048.2,
+      "net": -1952651,
+      "ratio": 0.457
+     },
+     "public": {
+      "lot_ha": 4787.8,
+      "net": -15085164,
+      "ratio": 0.1
+     },
+     "houses": {
+      "lot_ha": 3823.8,
+      "net": -24601785,
+      "ratio": 0.804
+     },
+     "other": {
+      "lot_ha": 124.1,
+      "net": -1573404,
+      "ratio": 0.404
+     },
+     "industrial": {
+      "lot_ha": 269.0,
+      "net": -5481131,
+      "ratio": 0.374
+     }
+    },
+    "bands": [
+     {
+      "squares": 1569,
+      "ratio": 0.486
+     },
+     {
+      "squares": 3648,
+      "ratio": 0.764
+     },
+     {
+      "squares": 960,
+      "ratio": 1.78
+     },
+     {
+      "squares": 47,
+      "ratio": 4.733
+     }
+    ],
+    "transfer": 0.4566639397465194,
     "share": 0.17995414346544383,
     "houses": 0.8042330862403234,
     "multi": 3.1691464584772207,
@@ -1274,6 +5478,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 372.4,
+      "net": 30431307,
+      "ratio": 4.703
+     },
+     "commercial": {
+      "lot_ha": 998.9,
+      "net": 23372102,
+      "ratio": 1.743
+     },
+     "houses": {
+      "lot_ha": 3823.8,
+      "net": 19133500,
+      "ratio": 1.234
+     },
+     "other": {
+      "lot_ha": 124.1,
+      "net": 111724,
+      "ratio": 1.117
+     },
+     "industrial": {
+      "lot_ha": 269.0,
+      "net": -1751608,
+      "ratio": 0.651
+     },
+     "public": {
+      "lot_ha": 4787.8,
+      "net": -57056581,
+      "ratio": 0.028
+     },
+     "vacant": {
+      "lot_ha": 1048.2,
+      "net": -14240444,
+      "ratio": 0.104
+     }
+    },
+    "bands": [
+     {
+      "squares": 1569,
+      "ratio": 0.786
+     },
+     {
+      "squares": 3648,
+      "ratio": 0.942
+     },
+     {
+      "squares": 960,
+      "ratio": 1.909
+     },
+     {
+      "squares": 47,
+      "ratio": 5.389
+     }
+    ],
+    "transfer": 0.494282847843434,
     "share": 0.24828037995414345,
     "houses": 1.233524828768068,
     "multi": 4.70309933914597,
@@ -1290,6 +5550,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 372.4,
+      "net": 32058771,
+      "ratio": 5.865
+     },
+     "commercial": {
+      "lot_ha": 998.9,
+      "net": 37131981,
+      "ratio": 3.1
+     },
+     "houses": {
+      "lot_ha": 3823.8,
+      "net": 33395276,
+      "ratio": 1.493
+     },
+     "industrial": {
+      "lot_ha": 269.0,
+      "net": -1490940,
+      "ratio": 0.687
+     },
+     "other": {
+      "lot_ha": 124.1,
+      "net": -1128502,
+      "ratio": 0.486
+     },
+     "vacant": {
+      "lot_ha": 1048.2,
+      "net": -16907298,
+      "ratio": 0.089
+     },
+     "public": {
+      "lot_ha": 4787.8,
+      "net": -83059288,
+      "ratio": 0.02
+     }
+    },
+    "bands": [
+     {
+      "squares": 1569,
+      "ratio": 0.696
+     },
+     {
+      "squares": 3648,
+      "ratio": 1.245
+     },
+     {
+      "squares": 960,
+      "ratio": 3.075
+     },
+     {
+      "squares": 47,
+      "ratio": 7.427
+     }
+    ],
+    "transfer": 0.57008407929863,
     "share": 0.2469701932525385,
     "houses": 1.4934895617874073,
     "multi": 5.8645166195363165,
@@ -1306,6 +5622,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 372.4,
+      "net": 25174632,
+      "ratio": 2.868
+     },
+     "commercial": {
+      "lot_ha": 998.9,
+      "net": 19879787,
+      "ratio": 1.569
+     },
+     "vacant": {
+      "lot_ha": 1048.2,
+      "net": 1644075,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 4787.8,
+      "net": -262928,
+      "ratio": 0.864
+     },
+     "houses": {
+      "lot_ha": 3823.8,
+      "net": -38119697,
+      "ratio": 0.726
+     },
+     "other": {
+      "lot_ha": 124.1,
+      "net": -1825487,
+      "ratio": 0.369
+     },
+     "industrial": {
+      "lot_ha": 269.0,
+      "net": -6490382,
+      "ratio": 0.335
+     }
+    },
+    "bands": [
+     {
+      "squares": 1569,
+      "ratio": 0.447
+     },
+     {
+      "squares": 3648,
+      "ratio": 0.709
+     },
+     {
+      "squares": 960,
+      "ratio": 1.663
+     },
+     {
+      "squares": 47,
+      "ratio": 4.433
+     }
+    ],
+    "transfer": 0.44583594107133284,
     "share": 0.2362921716344579,
     "houses": 0.726125379143717,
     "multi": 2.8683208076922044,
@@ -1325,6 +5697,62 @@
   "portland": {
    "name": "Portland",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 770.2,
+      "net": 100898156,
+      "ratio": 4.318
+     },
+     "vacant": {
+      "lot_ha": 1481.8,
+      "net": 3458271,
+      "ratio": 1.969
+     },
+     "other": {
+      "lot_ha": 848.4,
+      "net": -11613179,
+      "ratio": 0.28
+     },
+     "public": {
+      "lot_ha": 10005.3,
+      "net": -24105648,
+      "ratio": 0.0
+     },
+     "houses": {
+      "lot_ha": 10887.5,
+      "net": -39301863,
+      "ratio": 0.912
+     },
+     "commercial": {
+      "lot_ha": 3855.7,
+      "net": -21855688,
+      "ratio": 0.854
+     },
+     "industrial": {
+      "lot_ha": 300.4,
+      "net": -7480049,
+      "ratio": 0.367
+     }
+    },
+    "bands": [
+     {
+      "squares": 6433,
+      "ratio": 0.732
+     },
+     {
+      "squares": 9240,
+      "ratio": 1.042
+     },
+     {
+      "squares": 854,
+      "ratio": 1.995
+     },
+     {
+      "squares": 103,
+      "ratio": 11.2
+     }
+    ],
+    "transfer": 0.32172704039680616,
     "share": 0.25290322580645164,
     "houses": 0.9124157797177583,
     "multi": 4.317963132582945,
@@ -1341,6 +5769,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 770.2,
+      "net": 107090855,
+      "ratio": 5.422
+     },
+     "commercial": {
+      "lot_ha": 3855.7,
+      "net": 24824387,
+      "ratio": 1.24
+     },
+     "industrial": {
+      "lot_ha": 300.4,
+      "net": 1658987,
+      "ratio": 1.621
+     },
+     "houses": {
+      "lot_ha": 10887.5,
+      "net": 10347956,
+      "ratio": 1.026
+     },
+     "other": {
+      "lot_ha": 848.4,
+      "net": -6493605,
+      "ratio": 0.41
+     },
+     "public": {
+      "lot_ha": 10005.3,
+      "net": -115043957,
+      "ratio": 0.0
+     },
+     "vacant": {
+      "lot_ha": 1481.8,
+      "net": -22384625,
+      "ratio": 0.239
+     }
+    },
+    "bands": [
+     {
+      "squares": 6433,
+      "ratio": 0.937
+     },
+     {
+      "squares": 9240,
+      "ratio": 0.961
+     },
+     {
+      "squares": 854,
+      "ratio": 1.781
+     },
+     {
+      "squares": 103,
+      "ratio": 7.062
+     }
+    ],
+    "transfer": 0.3504492202543347,
     "share": 0.34693205216197665,
     "houses": 1.0259293722835001,
     "multi": 5.422141299506239,
@@ -1357,6 +5841,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 770.2,
+      "net": 112569060,
+      "ratio": 7.007
+     },
+     "houses": {
+      "lot_ha": 10887.5,
+      "net": 144529931,
+      "ratio": 1.546
+     },
+     "commercial": {
+      "lot_ha": 3855.7,
+      "net": 34474844,
+      "ratio": 1.367
+     },
+     "industrial": {
+      "lot_ha": 300.4,
+      "net": -2979388,
+      "ratio": 0.592
+     },
+     "other": {
+      "lot_ha": 848.4,
+      "net": -16133349,
+      "ratio": 0.218
+     },
+     "vacant": {
+      "lot_ha": 1481.8,
+      "net": -29025063,
+      "ratio": 0.195
+     },
+     "public": {
+      "lot_ha": 10005.3,
+      "net": -243436035,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 6433,
+      "ratio": 1.098
+     },
+     {
+      "squares": 9240,
+      "ratio": 1.673
+     },
+     {
+      "squares": 854,
+      "ratio": 2.996
+     },
+     {
+      "squares": 103,
+      "ratio": 15.683
+     }
+    ],
+    "transfer": 0.4601601345519472,
     "share": 0.4166918325326012,
     "houses": 1.545600951790274,
     "multi": 7.0072832754561105,
@@ -1373,6 +5913,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 770.2,
+      "net": 99615458,
+      "ratio": 4.143
+     },
+     "vacant": {
+      "lot_ha": 1481.8,
+      "net": 7028373,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 848.4,
+      "net": -11116387,
+      "ratio": 0.289
+     },
+     "public": {
+      "lot_ha": 10005.3,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 10887.5,
+      "net": -59506015,
+      "ratio": 0.873
+     },
+     "commercial": {
+      "lot_ha": 3855.7,
+      "net": -28046732,
+      "ratio": 0.821
+     },
+     "industrial": {
+      "lot_ha": 300.4,
+      "net": -7974697,
+      "ratio": 0.352
+     }
+    },
+    "bands": [
+     {
+      "squares": 6433,
+      "ratio": 0.706
+     },
+     {
+      "squares": 9240,
+      "ratio": 1.0
+     },
+     {
+      "squares": 854,
+      "ratio": 1.925
+     },
+     {
+      "squares": 103,
+      "ratio": 10.857
+     }
+    ],
+    "transfer": 0.31430363061845673,
     "share": 0.2715442690459849,
     "houses": 0.8731042916494007,
     "multi": 4.143200421417203,
@@ -1392,6 +5988,62 @@
   "quebec": {
    "name": "Québec",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1790.0,
+      "net": 130125332,
+      "ratio": 1.978
+     },
+     "commercial": {
+      "lot_ha": 2120.0,
+      "net": 244432366,
+      "ratio": 2.317
+     },
+     "industrial": {
+      "lot_ha": 312.8,
+      "net": 18988857,
+      "ratio": 1.925
+     },
+     "other": {
+      "lot_ha": 5538.3,
+      "net": -34742410,
+      "ratio": 0.566
+     },
+     "vacant": {
+      "lot_ha": 7833.6,
+      "net": -49706503,
+      "ratio": 0.317
+     },
+     "public": {
+      "lot_ha": 4889.0,
+      "net": -106494485,
+      "ratio": 0.0
+     },
+     "houses": {
+      "lot_ha": 9181.5,
+      "net": -202603157,
+      "ratio": 0.64
+     }
+    },
+    "bands": [
+     {
+      "squares": 5831,
+      "ratio": 0.442
+     },
+     {
+      "squares": 6359,
+      "ratio": 0.785
+     },
+     {
+      "squares": 1838,
+      "ratio": 1.554
+     },
+     {
+      "squares": 296,
+      "ratio": 4.213
+     }
+    ],
+    "transfer": 0.38484698865376227,
     "share": 0.18480578089094382,
     "houses": 0.6397721602867947,
     "multi": 1.9784698482327112,
@@ -1408,6 +6060,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1790.0,
+      "net": 116030178,
+      "ratio": 1.789
+     },
+     "commercial": {
+      "lot_ha": 2120.0,
+      "net": 188627136,
+      "ratio": 1.781
+     },
+     "industrial": {
+      "lot_ha": 312.8,
+      "net": 20030251,
+      "ratio": 2.027
+     },
+     "other": {
+      "lot_ha": 5538.3,
+      "net": -3196088,
+      "ratio": 0.934
+     },
+     "vacant": {
+      "lot_ha": 7833.6,
+      "net": -28293559,
+      "ratio": 0.449
+     },
+     "houses": {
+      "lot_ha": 9181.5,
+      "net": -121265626,
+      "ratio": 0.748
+     },
+     "public": {
+      "lot_ha": 4889.0,
+      "net": -171932292,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 5831,
+      "ratio": 0.57
+     },
+     {
+      "squares": 6359,
+      "ratio": 0.75
+     },
+     {
+      "squares": 1838,
+      "ratio": 1.269
+     },
+     {
+      "squares": 296,
+      "ratio": 3.725
+     }
+    ],
+    "transfer": 0.36661870242929495,
     "share": 0.43619701542124645,
     "houses": 0.7479372792072118,
     "multi": 1.7888714941473152,
@@ -1424,6 +6132,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 2120.0,
+      "net": 352314006,
+      "ratio": 5.533
+     },
+     "multi": {
+      "lot_ha": 1790.0,
+      "net": 197491013,
+      "ratio": 4.009
+     },
+     "industrial": {
+      "lot_ha": 312.8,
+      "net": 28058354,
+      "ratio": 3.447
+     },
+     "other": {
+      "lot_ha": 5538.3,
+      "net": -157776872,
+      "ratio": 0.223
+     },
+     "houses": {
+      "lot_ha": 9181.5,
+      "net": 23228795,
+      "ratio": 1.069
+     },
+     "vacant": {
+      "lot_ha": 7833.6,
+      "net": -264084005,
+      "ratio": 0.08
+     },
+     "public": {
+      "lot_ha": 4889.0,
+      "net": -179231292,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 5831,
+      "ratio": 0.61
+     },
+     {
+      "squares": 6359,
+      "ratio": 1.445
+     },
+     {
+      "squares": 1838,
+      "ratio": 3.279
+     },
+     {
+      "squares": 296,
+      "ratio": 8.15
+     }
+    ],
+    "transfer": 0.5987028707147604,
     "share": 0.3706082671170298,
     "houses": 1.0690103662871089,
     "multi": 4.009482432980075,
@@ -1440,6 +6204,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 2120.0,
+      "net": 258452797,
+      "ratio": 2.506
+     },
+     "multi": {
+      "lot_ha": 1790.0,
+      "net": 115534110,
+      "ratio": 1.783
+     },
+     "industrial": {
+      "lot_ha": 312.8,
+      "net": 13717976,
+      "ratio": 1.532
+     },
+     "vacant": {
+      "lot_ha": 7833.6,
+      "net": 23099623,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 5538.3,
+      "net": -14622377,
+      "ratio": 0.756
+     },
+     "public": {
+      "lot_ha": 4889.0,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 9181.5,
+      "net": -396182130,
+      "ratio": 0.476
+     }
+    },
+    "bands": [
+     {
+      "squares": 5831,
+      "ratio": 0.321
+     },
+     {
+      "squares": 6359,
+      "ratio": 0.679
+     },
+     {
+      "squares": 1838,
+      "ratio": 1.578
+     },
+     {
+      "squares": 296,
+      "ratio": 3.934
+     }
+    ],
+    "transfer": 0.4079465173849692,
     "share": 0.45004014507599877,
     "houses": 0.4759561937452491,
     "multi": 1.782858463103229,
@@ -1459,6 +6279,62 @@
   "raleigh": {
    "name": "Raleigh",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 2073.3,
+      "net": 29108109,
+      "ratio": 1.696
+     },
+     "commercial": {
+      "lot_ha": 3000.5,
+      "net": 18673378,
+      "ratio": 1.31
+     },
+     "houses": {
+      "lot_ha": 11348.6,
+      "net": 32285106,
+      "ratio": 1.141
+     },
+     "vacant": {
+      "lot_ha": 2412.8,
+      "net": -932987,
+      "ratio": 0.905
+     },
+     "public": {
+      "lot_ha": 9248.1,
+      "net": -35374805,
+      "ratio": 0.0
+     },
+     "industrial": {
+      "lot_ha": 1401.8,
+      "net": -9870752,
+      "ratio": 0.642
+     },
+     "other": {
+      "lot_ha": 4480.4,
+      "net": -33888049,
+      "ratio": 0.138
+     }
+    },
+    "bands": [
+     {
+      "squares": 12697,
+      "ratio": 0.916
+     },
+     {
+      "squares": 4192,
+      "ratio": 1.368
+     },
+     {
+      "squares": 739,
+      "ratio": 2.29
+     },
+     {
+      "squares": 65,
+      "ratio": 10.205
+     }
+    ],
+    "transfer": 0.3125861406868962,
     "share": 0.28963821566561293,
     "houses": 1.1406371886085167,
     "multi": 1.6959153417369237,
@@ -1475,6 +6351,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 2073.3,
+      "net": 35518181,
+      "ratio": 2.003
+     },
+     "commercial": {
+      "lot_ha": 3000.5,
+      "net": 28384528,
+      "ratio": 1.562
+     },
+     "houses": {
+      "lot_ha": 11348.6,
+      "net": 58131384,
+      "ratio": 1.285
+     },
+     "industrial": {
+      "lot_ha": 1401.8,
+      "net": 5105778,
+      "ratio": 1.405
+     },
+     "other": {
+      "lot_ha": 4480.4,
+      "net": -59548102,
+      "ratio": 0.084
+     },
+     "public": {
+      "lot_ha": 9248.1,
+      "net": -52657238,
+      "ratio": 0.0
+     },
+     "vacant": {
+      "lot_ha": 2412.8,
+      "net": -14934531,
+      "ratio": 0.374
+     }
+    },
+    "bands": [
+     {
+      "squares": 12697,
+      "ratio": 0.986
+     },
+     {
+      "squares": 4192,
+      "ratio": 1.244
+     },
+     {
+      "squares": 739,
+      "ratio": 2.254
+     },
+     {
+      "squares": 65,
+      "ratio": 10.381
+     }
+    ],
+    "transfer": 0.37898611141290006,
     "share": 0.38400655660929633,
     "houses": 1.2853539076678961,
     "multi": 2.0028565203912576,
@@ -1491,6 +6423,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 2073.3,
+      "net": 43849243,
+      "ratio": 2.619
+     },
+     "commercial": {
+      "lot_ha": 3000.5,
+      "net": 39692865,
+      "ratio": 2.013
+     },
+     "houses": {
+      "lot_ha": 11348.6,
+      "net": 113584817,
+      "ratio": 1.766
+     },
+     "industrial": {
+      "lot_ha": 1401.8,
+      "net": -605538,
+      "ratio": 0.967
+     },
+     "vacant": {
+      "lot_ha": 2412.8,
+      "net": -22600093,
+      "ratio": 0.283
+     },
+     "other": {
+      "lot_ha": 4480.4,
+      "net": -53099938,
+      "ratio": 0.093
+     },
+     "public": {
+      "lot_ha": 9248.1,
+      "net": -120821355,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 12697,
+      "ratio": 1.31
+     },
+     {
+      "squares": 4192,
+      "ratio": 1.96
+     },
+     {
+      "squares": 739,
+      "ratio": 3.403
+     },
+     {
+      "squares": 65,
+      "ratio": 14.286
+     }
+    ],
+    "transfer": 0.43271074027931034,
     "share": 0.4092963353237326,
     "houses": 1.7661017049242642,
     "multi": 2.6188925100541236,
@@ -1507,6 +6495,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 2073.3,
+      "net": 22689739,
+      "ratio": 1.47
+     },
+     "vacant": {
+      "lot_ha": 2412.8,
+      "net": 8922500,
+      "ratio": null
+     },
+     "commercial": {
+      "lot_ha": 3000.5,
+      "net": 9468826,
+      "ratio": 1.136
+     },
+     "public": {
+      "lot_ha": 9248.1,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 11348.6,
+      "net": -2238302,
+      "ratio": 0.992
+     },
+     "other": {
+      "lot_ha": 4480.4,
+      "net": -23930294,
+      "ratio": 0.185
+     },
+     "industrial": {
+      "lot_ha": 1401.8,
+      "net": -14912468,
+      "ratio": 0.543
+     }
+    },
+    "bands": [
+     {
+      "squares": 12697,
+      "ratio": 0.813
+     },
+     {
+      "squares": 4192,
+      "ratio": 1.232
+     },
+     {
+      "squares": 739,
+      "ratio": 2.029
+     },
+     {
+      "squares": 65,
+      "ratio": 9.16
+     }
+    ],
+    "transfer": 0.2959888119003114,
     "share": 0.3381102915349491,
     "houses": 0.9915243595286469,
     "multi": 1.4702979513952394,
@@ -1526,6 +6570,62 @@
   "saint-paul": {
    "name": "Saint Paul",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 604.3,
+      "net": 26099212,
+      "ratio": 2.326
+     },
+     "commercial": {
+      "lot_ha": 620.2,
+      "net": 15847349,
+      "ratio": 1.877
+     },
+     "vacant": {
+      "lot_ha": 71.7,
+      "net": 239221,
+      "ratio": 1.683
+     },
+     "industrial": {
+      "lot_ha": 677.0,
+      "net": -250907,
+      "ratio": 0.987
+     },
+     "public": {
+      "lot_ha": 8474.8,
+      "net": -27210010,
+      "ratio": 0.005
+     },
+     "houses": {
+      "lot_ha": 4191.3,
+      "net": -14686488,
+      "ratio": 0.898
+     },
+     "other": {
+      "lot_ha": 1.4,
+      "net": -38377,
+      "ratio": 0.211
+     }
+    },
+    "bands": [
+     {
+      "squares": 1660,
+      "ratio": 0.711
+     },
+     {
+      "squares": 3659,
+      "ratio": 0.959
+     },
+     {
+      "squares": 399,
+      "ratio": 1.62
+     },
+     {
+      "squares": 49,
+      "ratio": 6.599
+     }
+    ],
+    "transfer": 0.286576159731799,
     "share": 0.24631268436578171,
     "houses": 0.8980619188797034,
     "multi": 2.326090012286848,
@@ -1542,6 +6642,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 604.3,
+      "net": 27404438,
+      "ratio": 2.491
+     },
+     "commercial": {
+      "lot_ha": 620.2,
+      "net": 14636164,
+      "ratio": 1.759
+     },
+     "industrial": {
+      "lot_ha": 677.0,
+      "net": 10761036,
+      "ratio": 2.225
+     },
+     "houses": {
+      "lot_ha": 4191.3,
+      "net": -7301507,
+      "ratio": 0.947
+     },
+     "public": {
+      "lot_ha": 8474.8,
+      "net": -44444123,
+      "ratio": 0.003
+     },
+     "vacant": {
+      "lot_ha": 71.7,
+      "net": -1025658,
+      "ratio": 0.365
+     },
+     "other": {
+      "lot_ha": 1.4,
+      "net": -30351,
+      "ratio": 0.253
+     }
+    },
+    "bands": [
+     {
+      "squares": 1660,
+      "ratio": 0.837
+     },
+     {
+      "squares": 3659,
+      "ratio": 1.026
+     },
+     {
+      "squares": 399,
+      "ratio": 2.168
+     },
+     {
+      "squares": 49,
+      "ratio": 6.35
+     }
+    ],
+    "transfer": 0.3821794307607735,
     "share": 0.33816036470903726,
     "houses": 0.9465825429503022,
     "multi": 2.4913086102968114,
@@ -1558,6 +6714,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 604.3,
+      "net": 36312327,
+      "ratio": 4.835
+     },
+     "commercial": {
+      "lot_ha": 620.2,
+      "net": 24199018,
+      "ratio": 3.491
+     },
+     "houses": {
+      "lot_ha": 4191.3,
+      "net": 63721006,
+      "ratio": 1.97
+     },
+     "industrial": {
+      "lot_ha": 677.0,
+      "net": 8940193,
+      "ratio": 1.843
+     },
+     "vacant": {
+      "lot_ha": 71.7,
+      "net": -533164,
+      "ratio": 0.525
+     },
+     "other": {
+      "lot_ha": 1.4,
+      "net": -12093,
+      "ratio": 0.459
+     },
+     "public": {
+      "lot_ha": 8474.8,
+      "net": -132627288,
+      "ratio": 0.001
+     }
+    },
+    "bands": [
+     {
+      "squares": 1660,
+      "ratio": 1.105
+     },
+     {
+      "squares": 3659,
+      "ratio": 1.498
+     },
+     {
+      "squares": 399,
+      "ratio": 2.705
+     },
+     {
+      "squares": 49,
+      "ratio": 10.507
+     }
+    ],
+    "transfer": 0.42259521915052084,
     "share": 0.38636363636363635,
     "houses": 1.9703931948324813,
     "multi": 4.835182862363718,
@@ -1574,6 +6786,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 604.3,
+      "net": 23503671,
+      "ratio": 2.055
+     },
+     "commercial": {
+      "lot_ha": 620.2,
+      "net": 14025527,
+      "ratio": 1.705
+     },
+     "vacant": {
+      "lot_ha": 71.7,
+      "net": 589392,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 8474.8,
+      "net": 76915,
+      "ratio": 2.107
+     },
+     "industrial": {
+      "lot_ha": 677.0,
+      "net": -3884769,
+      "ratio": 0.834
+     },
+     "houses": {
+      "lot_ha": 4191.3,
+      "net": -34265064,
+      "ratio": 0.791
+     },
+     "other": {
+      "lot_ha": 1.4,
+      "net": -45673,
+      "ratio": 0.183
+     }
+    },
+    "bands": [
+     {
+      "squares": 1660,
+      "ratio": 0.643
+     },
+     {
+      "squares": 3659,
+      "ratio": 0.876
+     },
+     {
+      "squares": 399,
+      "ratio": 1.435
+     },
+     {
+      "squares": 49,
+      "ratio": 6.091
+     }
+    ],
+    "transfer": 0.2670523888118659,
     "share": 0.2597211048538482,
     "houses": 0.7906213827195951,
     "multi": 2.055070702359696,
@@ -1593,6 +6861,62 @@
   "salt-lake-city": {
    "name": "Salt Lake City",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 307.9,
+      "net": 15981600,
+      "ratio": 4.828
+     },
+     "commercial": {
+      "lot_ha": 3177.0,
+      "net": 12590355,
+      "ratio": 1.333
+     },
+     "vacant": {
+      "lot_ha": 866.3,
+      "net": 1170843,
+      "ratio": 1.765
+     },
+     "houses": {
+      "lot_ha": 3143.0,
+      "net": -2900927,
+      "ratio": 0.93
+     },
+     "industrial": {
+      "lot_ha": 1021.2,
+      "net": -1062593,
+      "ratio": 0.911
+     },
+     "other": {
+      "lot_ha": 4556.3,
+      "net": -5481119,
+      "ratio": 0.176
+     },
+     "public": {
+      "lot_ha": 12783.8,
+      "net": -20298159,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 1858,
+      "ratio": 0.773
+     },
+     {
+      "squares": 2596,
+      "ratio": 1.0
+     },
+     {
+      "squares": 300,
+      "ratio": 3.008
+     },
+     {
+      "squares": 28,
+      "ratio": 9.666
+     }
+    ],
+    "transfer": 0.364619650422073,
     "share": 0.1690121740309946,
     "houses": 0.9299541474997515,
     "multi": 4.8275013584919,
@@ -1609,6 +6933,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 307.9,
+      "net": 14531582,
+      "ratio": 3.583
+     },
+     "commercial": {
+      "lot_ha": 3177.0,
+      "net": 29148128,
+      "ratio": 2.369
+     },
+     "industrial": {
+      "lot_ha": 1021.2,
+      "net": 6149116,
+      "ratio": 2.306
+     },
+     "other": {
+      "lot_ha": 4556.3,
+      "net": -1283481,
+      "ratio": 0.476
+     },
+     "vacant": {
+      "lot_ha": 866.3,
+      "net": -932977,
+      "ratio": 0.743
+     },
+     "public": {
+      "lot_ha": 12783.8,
+      "net": -29673623,
+      "ratio": 0.0
+     },
+     "houses": {
+      "lot_ha": 3143.0,
+      "net": -17938745,
+      "ratio": 0.682
+     }
+    },
+    "bands": [
+     {
+      "squares": 1858,
+      "ratio": 0.558
+     },
+     {
+      "squares": 2596,
+      "ratio": 0.665
+     },
+     {
+      "squares": 300,
+      "ratio": 1.955
+     },
+     {
+      "squares": 28,
+      "ratio": 6.945
+     }
+    ],
+    "transfer": 0.5006964195366476,
     "share": 0.2299501509037268,
     "houses": 0.6822329458148325,
     "multi": 3.5831699916243878,
@@ -1625,6 +7005,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 307.9,
+      "net": 18682341,
+      "ratio": 13.668
+     },
+     "commercial": {
+      "lot_ha": 3177.0,
+      "net": 35224770,
+      "ratio": 3.315
+     },
+     "houses": {
+      "lot_ha": 3143.0,
+      "net": 23459947,
+      "ratio": 2.558
+     },
+     "industrial": {
+      "lot_ha": 1021.2,
+      "net": 5964485,
+      "ratio": 2.219
+     },
+     "vacant": {
+      "lot_ha": 866.3,
+      "net": -1447012,
+      "ratio": 0.651
+     },
+     "other": {
+      "lot_ha": 4556.3,
+      "net": -20655387,
+      "ratio": 0.053
+     },
+     "public": {
+      "lot_ha": 12783.8,
+      "net": -61229144,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 1858,
+      "ratio": 1.915
+     },
+     {
+      "squares": 2596,
+      "ratio": 2.758
+     },
+     {
+      "squares": 300,
+      "ratio": 7.555
+     },
+     {
+      "squares": 28,
+      "ratio": 23.62
+     }
+    ],
+    "transfer": 0.6687915317228728,
     "share": 0.3250025433212384,
     "houses": 2.558405893717204,
     "multi": 13.668361694056046,
@@ -1641,6 +7077,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 307.9,
+      "net": 14962998,
+      "ratio": 3.881
+     },
+     "vacant": {
+      "lot_ha": 866.3,
+      "net": 2702282,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 4556.3,
+      "net": 854276,
+      "ratio": 3.73
+     },
+     "public": {
+      "lot_ha": 12783.8,
+      "net": 0,
+      "ratio": null
+     },
+     "commercial": {
+      "lot_ha": 3177.0,
+      "net": -397659,
+      "ratio": 0.992
+     },
+     "houses": {
+      "lot_ha": 3143.0,
+      "net": -12705925,
+      "ratio": 0.752
+     },
+     "industrial": {
+      "lot_ha": 1021.2,
+      "net": -5415972,
+      "ratio": 0.667
+     }
+    },
+    "bands": [
+     {
+      "squares": 1858,
+      "ratio": 0.636
+     },
+     {
+      "squares": 2596,
+      "ratio": 0.822
+     },
+     {
+      "squares": 300,
+      "ratio": 2.519
+     },
+     {
+      "squares": 28,
+      "ratio": 7.973
+     }
+    ],
+    "transfer": 0.32285812246315543,
     "share": 0.14371460544609854,
     "houses": 0.7519327672433981,
     "multi": 3.8807862288556643,
@@ -1660,6 +7152,62 @@
   "saskatoon": {
    "name": "Saskatoon",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 732.8,
+      "net": 39874625,
+      "ratio": 3.042
+     },
+     "houses": {
+      "lot_ha": 4619.1,
+      "net": 61124485,
+      "ratio": 1.538
+     },
+     "vacant": {
+      "lot_ha": 1034.0,
+      "net": 8071258,
+      "ratio": 2.403
+     },
+     "commercial": {
+      "lot_ha": 3180.6,
+      "net": 16089769,
+      "ratio": 1.222
+     },
+     "industrial": {
+      "lot_ha": 854.8,
+      "net": 3182718,
+      "ratio": 1.178
+     },
+     "public": {
+      "lot_ha": 966.8,
+      "net": -6165233,
+      "ratio": 0.0
+     },
+     "other": {
+      "lot_ha": 6570.0,
+      "net": -122177623,
+      "ratio": 0.007
+     }
+    },
+    "bands": [
+     {
+      "squares": 2199,
+      "ratio": 1.485
+     },
+     {
+      "squares": 4950,
+      "ratio": 1.849
+     },
+     {
+      "squares": 378,
+      "ratio": 3.236
+     },
+     {
+      "squares": 25,
+      "ratio": 10.388
+     }
+    ],
+    "transfer": 0.5003665516774971,
     "share": 0.4183510062756979,
     "houses": 1.537696233598174,
     "multi": 3.042343278903287,
@@ -1676,6 +7224,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 732.8,
+      "net": 23902173,
+      "ratio": 1.673
+     },
+     "industrial": {
+      "lot_ha": 854.8,
+      "net": 8058609,
+      "ratio": 1.619
+     },
+     "commercial": {
+      "lot_ha": 3180.6,
+      "net": 5671481,
+      "ratio": 1.068
+     },
+     "houses": {
+      "lot_ha": 4619.1,
+      "net": 5697979,
+      "ratio": 1.034
+     },
+     "other": {
+      "lot_ha": 6570.0,
+      "net": -14633094,
+      "ratio": 0.054
+     },
+     "vacant": {
+      "lot_ha": 1034.0,
+      "net": -5785653,
+      "ratio": 0.705
+     },
+     "public": {
+      "lot_ha": 966.8,
+      "net": -22911495,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 2199,
+      "ratio": 0.952
+     },
+     {
+      "squares": 4950,
+      "ratio": 1.079
+     },
+     {
+      "squares": 378,
+      "ratio": 1.701
+     },
+     {
+      "squares": 25,
+      "ratio": 5.069
+     }
+    ],
+    "transfer": 0.3213454512945163,
     "share": 0.3386280025968405,
     "houses": 1.033694919399355,
     "multi": 1.6733687276876172,
@@ -1692,6 +7296,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 732.8,
+      "net": 44767649,
+      "ratio": 4.06
+     },
+     "houses": {
+      "lot_ha": 4619.1,
+      "net": 82577281,
+      "ratio": 1.895
+     },
+     "commercial": {
+      "lot_ha": 3180.6,
+      "net": 25104230,
+      "ratio": 1.395
+     },
+     "industrial": {
+      "lot_ha": 854.8,
+      "net": 4012788,
+      "ratio": 1.235
+     },
+     "vacant": {
+      "lot_ha": 1034.0,
+      "net": -6820756,
+      "ratio": 0.67
+     },
+     "other": {
+      "lot_ha": 6570.0,
+      "net": -130337262,
+      "ratio": 0.006
+     },
+     "public": {
+      "lot_ha": 966.8,
+      "net": -19303930,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 2199,
+      "ratio": 1.772
+     },
+     {
+      "squares": 4950,
+      "ratio": 2.366
+     },
+     {
+      "squares": 378,
+      "ratio": 4.294
+     },
+     {
+      "squares": 25,
+      "ratio": 14.277
+     }
+    ],
+    "transfer": 0.5768687880036013,
     "share": 0.42899805236961697,
     "houses": 1.8953827801766374,
     "multi": 4.0597943622162225,
@@ -1708,6 +7368,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 732.8,
+      "net": 42933136,
+      "ratio": 3.607
+     },
+     "houses": {
+      "lot_ha": 4619.1,
+      "net": 71013480,
+      "ratio": 1.684
+     },
+     "vacant": {
+      "lot_ha": 1034.0,
+      "net": 13823818,
+      "ratio": null
+     },
+     "commercial": {
+      "lot_ha": 3180.6,
+      "net": 17141737,
+      "ratio": 1.24
+     },
+     "industrial": {
+      "lot_ha": 854.8,
+      "net": 1872728,
+      "ratio": 1.097
+     },
+     "public": {
+      "lot_ha": 966.8,
+      "net": 0,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 6570.0,
+      "net": -146784900,
+      "ratio": 0.006
+     }
+    },
+    "bands": [
+     {
+      "squares": 2199,
+      "ratio": 1.667
+     },
+     {
+      "squares": 4950,
+      "ratio": 2.142
+     },
+     {
+      "squares": 378,
+      "ratio": 3.934
+     },
+     {
+      "squares": 25,
+      "ratio": 13.131
+     }
+    ],
+    "transfer": 0.5723476961551689,
     "share": 0.475957584938325,
     "houses": 1.6842069474093042,
     "multi": 3.6074686028647327,
@@ -1727,6 +7443,62 @@
   "seattle": {
    "name": "Seattle",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 998.1,
+      "net": 131002731,
+      "ratio": 2.707
+     },
+     "commercial": {
+      "lot_ha": 979.9,
+      "net": 58258828,
+      "ratio": 1.823
+     },
+     "vacant": {
+      "lot_ha": 421.6,
+      "net": 8452002,
+      "ratio": 3.862
+     },
+     "public": {
+      "lot_ha": 11818.3,
+      "net": -50793751,
+      "ratio": 0.0
+     },
+     "houses": {
+      "lot_ha": 8130.9,
+      "net": -120264511,
+      "ratio": 0.81
+     },
+     "other": {
+      "lot_ha": 15.5,
+      "net": -385059,
+      "ratio": 0.573
+     },
+     "industrial": {
+      "lot_ha": 762.5,
+      "net": -26270240,
+      "ratio": 0.543
+     }
+    },
+    "bands": [
+     {
+      "squares": 3342,
+      "ratio": 0.603
+     },
+     {
+      "squares": 7974,
+      "ratio": 0.826
+     },
+     {
+      "squares": 1607,
+      "ratio": 1.542
+     },
+     {
+      "squares": 505,
+      "ratio": 4.439
+     }
+    ],
+    "transfer": 0.31479976446182795,
     "share": 0.21314633322068266,
     "houses": 0.8100223701414403,
     "multi": 2.7072369934663834,
@@ -1743,6 +7515,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 998.1,
+      "net": 131136804,
+      "ratio": 2.712
+     },
+     "commercial": {
+      "lot_ha": 979.9,
+      "net": 27287864,
+      "ratio": 1.268
+     },
+     "houses": {
+      "lot_ha": 8130.9,
+      "net": 50173019,
+      "ratio": 1.108
+     },
+     "other": {
+      "lot_ha": 15.5,
+      "net": 19750,
+      "ratio": 1.04
+     },
+     "public": {
+      "lot_ha": 11818.3,
+      "net": -185423959,
+      "ratio": 0.0
+     },
+     "vacant": {
+      "lot_ha": 421.6,
+      "net": -8013103,
+      "ratio": 0.587
+     },
+     "industrial": {
+      "lot_ha": 762.5,
+      "net": -15180374,
+      "ratio": 0.673
+     }
+    },
+    "bands": [
+     {
+      "squares": 3342,
+      "ratio": 0.851
+     },
+     {
+      "squares": 7974,
+      "ratio": 1.023
+     },
+     {
+      "squares": 1607,
+      "ratio": 1.484
+     },
+     {
+      "squares": 505,
+      "ratio": 3.576
+     }
+    ],
+    "transfer": 0.3532319949089918,
     "share": 0.28445420750253464,
     "houses": 1.1084568496439902,
     "multi": 2.7119755042638554,
@@ -1759,6 +7587,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 998.1,
+      "net": 169209421,
+      "ratio": 5.392
+     },
+     "commercial": {
+      "lot_ha": 979.9,
+      "net": 91248149,
+      "ratio": 3.412
+     },
+     "houses": {
+      "lot_ha": 8130.9,
+      "net": 198925763,
+      "ratio": 1.634
+     },
+     "industrial": {
+      "lot_ha": 762.5,
+      "net": 1753767,
+      "ratio": 1.06
+     },
+     "other": {
+      "lot_ha": 15.5,
+      "net": -79148,
+      "ratio": 0.867
+     },
+     "vacant": {
+      "lot_ha": 421.6,
+      "net": -4867579,
+      "ratio": 0.701
+     },
+     "public": {
+      "lot_ha": 11818.3,
+      "net": -456190372,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 3342,
+      "ratio": 1.045
+     },
+     {
+      "squares": 7974,
+      "ratio": 1.613
+     },
+     {
+      "squares": 1607,
+      "ratio": 2.931
+     },
+     {
+      "squares": 505,
+      "ratio": 7.736
+     }
+    ],
+    "transfer": 0.5229303629462202,
     "share": 0.3973639743156472,
     "houses": 1.6338134766908643,
     "multi": 5.3919607033111765,
@@ -1775,6 +7659,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 998.1,
+      "net": 127555106,
+      "ratio": 2.591
+     },
+     "commercial": {
+      "lot_ha": 979.9,
+      "net": 58598735,
+      "ratio": 1.831
+     },
+     "vacant": {
+      "lot_ha": 421.6,
+      "net": 11405634,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 11818.3,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 8130.9,
+      "net": -167131999,
+      "ratio": 0.754
+     },
+     "other": {
+      "lot_ha": 15.5,
+      "net": -455739,
+      "ratio": 0.532
+     },
+     "industrial": {
+      "lot_ha": 762.5,
+      "net": -29971737,
+      "ratio": 0.51
+     }
+    },
+    "bands": [
+     {
+      "squares": 3342,
+      "ratio": 0.564
+     },
+     {
+      "squares": 7974,
+      "ratio": 0.776
+     },
+     {
+      "squares": 1607,
+      "ratio": 1.485
+     },
+     {
+      "squares": 505,
+      "ratio": 4.385
+     }
+    ],
+    "transfer": 0.3088263012307767,
     "share": 0.21973639743156473,
     "houses": 0.7541862458201736,
     "multi": 2.5908317182556275,
@@ -1794,6 +7734,62 @@
   "sf": {
    "name": "San Francisco",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 911.0,
+      "net": 311120472,
+      "ratio": 1.705
+     },
+     "commercial": {
+      "lot_ha": 651.8,
+      "net": 347439045,
+      "ratio": 2.203
+     },
+     "other": {
+      "lot_ha": 16.8,
+      "net": 6566669,
+      "ratio": 4.387
+     },
+     "vacant": {
+      "lot_ha": 163.8,
+      "net": 33668179,
+      "ratio": 19.002
+     },
+     "public": {
+      "lot_ha": 4637.3,
+      "net": -44852583,
+      "ratio": 0.0
+     },
+     "houses": {
+      "lot_ha": 3119.2,
+      "net": -578429372,
+      "ratio": 0.616
+     },
+     "industrial": {
+      "lot_ha": 270.0,
+      "net": -75512411,
+      "ratio": 0.39
+     }
+    },
+    "bands": [
+     {
+      "squares": 134,
+      "ratio": 0.755
+     },
+     {
+      "squares": 2367,
+      "ratio": 0.5
+     },
+     {
+      "squares": 3025,
+      "ratio": 0.802
+     },
+     {
+      "squares": 491,
+      "ratio": 2.078
+     }
+    ],
+    "transfer": 0.39681894885477653,
     "share": 0.18181818181818182,
     "houses": 0.6155205510358547,
     "multi": 1.7050522313538594,
@@ -1810,6 +7806,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 911.0,
+      "net": 392575304,
+      "ratio": 2.091
+     },
+     "commercial": {
+      "lot_ha": 651.8,
+      "net": 428439005,
+      "ratio": 3.061
+     },
+     "other": {
+      "lot_ha": 16.8,
+      "net": 5017397,
+      "ratio": 2.438
+     },
+     "vacant": {
+      "lot_ha": 163.8,
+      "net": -2730912,
+      "ratio": 0.929
+     },
+     "houses": {
+      "lot_ha": 3119.2,
+      "net": -56930309,
+      "ratio": 0.942
+     },
+     "industrial": {
+      "lot_ha": 270.0,
+      "net": -26989503,
+      "ratio": 0.641
+     },
+     "public": {
+      "lot_ha": 4637.3,
+      "net": -739380981,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 134,
+      "ratio": 0.682
+     },
+     {
+      "squares": 2367,
+      "ratio": 0.652
+     },
+     {
+      "squares": 3025,
+      "ratio": 1.099
+     },
+     {
+      "squares": 491,
+      "ratio": 2.52
+     }
+    ],
+    "transfer": 0.46559234794159166,
     "share": 0.2520522955305564,
     "houses": 0.9420821346169661,
     "multi": 2.0910382049768934,
@@ -1826,6 +7878,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 911.0,
+      "net": 527949357,
+      "ratio": 3.352
+     },
+     "commercial": {
+      "lot_ha": 651.8,
+      "net": 475736912,
+      "ratio": 3.962
+     },
+     "other": {
+      "lot_ha": 16.8,
+      "net": 4360995,
+      "ratio": 2.052
+     },
+     "houses": {
+      "lot_ha": 3119.2,
+      "net": 157549663,
+      "ratio": 1.205
+     },
+     "vacant": {
+      "lot_ha": 163.8,
+      "net": -4824879,
+      "ratio": 0.88
+     },
+     "industrial": {
+      "lot_ha": 270.0,
+      "net": -18295064,
+      "ratio": 0.725
+     },
+     "public": {
+      "lot_ha": 4637.3,
+      "net": -1142476984,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 134,
+      "ratio": 1.231
+     },
+     {
+      "squares": 2367,
+      "ratio": 0.902
+     },
+     {
+      "squares": 3025,
+      "ratio": 1.497
+     },
+     {
+      "squares": 491,
+      "ratio": 3.772
+     }
+    ],
+    "transfer": 0.5327988320590306,
     "share": 0.3037397385223472,
     "houses": 1.205017576510583,
     "multi": 3.352253673828829,
@@ -1842,6 +7950,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 911.0,
+      "net": 303636335,
+      "ratio": 1.677
+     },
+     "commercial": {
+      "lot_ha": 651.8,
+      "net": 342200843,
+      "ratio": 2.163
+     },
+     "other": {
+      "lot_ha": 16.8,
+      "net": 6660593,
+      "ratio": 4.61
+     },
+     "vacant": {
+      "lot_ha": 163.8,
+      "net": 35538432,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 4637.3,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 3119.2,
+      "net": -609881591,
+      "ratio": 0.603
+     },
+     "industrial": {
+      "lot_ha": 270.0,
+      "net": -78154612,
+      "ratio": 0.382
+     }
+    },
+    "bands": [
+     {
+      "squares": 134,
+      "ratio": 0.75
+     },
+     {
+      "squares": 2367,
+      "ratio": 0.491
+     },
+     {
+      "squares": 3025,
+      "ratio": 0.788
+     },
+     {
+      "squares": 491,
+      "ratio": 2.046
+     }
+    ],
+    "transfer": 0.39482082623208087,
     "share": 0.19876862268166615,
     "houses": 0.6029158999162811,
     "multi": 1.6766162577583277,
@@ -1861,6 +8025,62 @@
   "sherbrooke": {
    "name": "Sherbrooke",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 831.6,
+      "net": 34853789,
+      "ratio": 2.619
+     },
+     "commercial": {
+      "lot_ha": 1047.8,
+      "net": 34599749,
+      "ratio": 2.054
+     },
+     "industrial": {
+      "lot_ha": 444.8,
+      "net": 8477768,
+      "ratio": 1.82
+     },
+     "vacant": {
+      "lot_ha": 3926.3,
+      "net": -4827029,
+      "ratio": 0.697
+     },
+     "other": {
+      "lot_ha": 5094.5,
+      "net": -14597039,
+      "ratio": 0.324
+     },
+     "houses": {
+      "lot_ha": 9114.1,
+      "net": -38863912,
+      "ratio": 0.764
+     },
+     "public": {
+      "lot_ha": 2468.1,
+      "net": -19643325,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 8913,
+      "ratio": 0.528
+     },
+     {
+      "squares": 1968,
+      "ratio": 1.988
+     },
+     {
+      "squares": 626,
+      "ratio": 2.5
+     },
+     {
+      "squares": 14,
+      "ratio": 8.273
+     }
+    ],
+    "transfer": 0.46009668221025024,
     "share": 0.23379776229681232,
     "houses": 0.7635405545253298,
     "multi": 2.6191810142668777,
@@ -1877,6 +8097,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 831.6,
+      "net": 27586470,
+      "ratio": 1.958
+     },
+     "commercial": {
+      "lot_ha": 1047.8,
+      "net": 15612622,
+      "ratio": 1.301
+     },
+     "industrial": {
+      "lot_ha": 444.8,
+      "net": 6626644,
+      "ratio": 1.544
+     },
+     "houses": {
+      "lot_ha": 9114.1,
+      "net": 4911411,
+      "ratio": 1.041
+     },
+     "other": {
+      "lot_ha": 5094.5,
+      "net": -9566116,
+      "ratio": 0.423
+     },
+     "vacant": {
+      "lot_ha": 3926.3,
+      "net": -7327200,
+      "ratio": 0.602
+     },
+     "public": {
+      "lot_ha": 2468.1,
+      "net": -37843831,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 8913,
+      "ratio": 0.725
+     },
+     {
+      "squares": 1968,
+      "ratio": 1.537
+     },
+     {
+      "squares": 626,
+      "ratio": 1.725
+     },
+     {
+      "squares": 14,
+      "ratio": 6.242
+     }
+    ],
+    "transfer": 0.37457351563421076,
     "share": 0.47104355780733237,
     "houses": 1.0407307800074472,
     "multi": 1.9581001897138175,
@@ -1893,6 +8169,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 831.6,
+      "net": 45998190,
+      "ratio": 5.431
+     },
+     "commercial": {
+      "lot_ha": 1047.8,
+      "net": 54338470,
+      "ratio": 5.154
+     },
+     "industrial": {
+      "lot_ha": 444.8,
+      "net": 13258762,
+      "ratio": 3.388
+     },
+     "houses": {
+      "lot_ha": 9114.1,
+      "net": 11721954,
+      "ratio": 1.103
+     },
+     "other": {
+      "lot_ha": 5094.5,
+      "net": -56587188,
+      "ratio": 0.11
+     },
+     "vacant": {
+      "lot_ha": 3926.3,
+      "net": -37921027,
+      "ratio": 0.226
+     },
+     "public": {
+      "lot_ha": 2468.1,
+      "net": -30809161,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 8913,
+      "ratio": 0.695
+     },
+     {
+      "squares": 1968,
+      "ratio": 3.749
+     },
+     {
+      "squares": 626,
+      "ratio": 5.233
+     },
+     {
+      "squares": 14,
+      "ratio": 16.198
+     }
+    ],
+    "transfer": 0.6517969418389284,
     "share": 0.2681021743719654,
     "houses": 1.1030304385417566,
     "multi": 5.430927379562197,
@@ -1909,6 +8241,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 831.6,
+      "net": 36161754,
+      "ratio": 2.789
+     },
+     "commercial": {
+      "lot_ha": 1047.8,
+      "net": 41945118,
+      "ratio": 2.647
+     },
+     "industrial": {
+      "lot_ha": 444.8,
+      "net": 7997370,
+      "ratio": 1.74
+     },
+     "vacant": {
+      "lot_ha": 3926.3,
+      "net": 11090750,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 5094.5,
+      "net": -1145841,
+      "ratio": 0.859
+     },
+     "public": {
+      "lot_ha": 2468.1,
+      "net": 0,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 9114.1,
+      "net": -96049151,
+      "ratio": 0.566
+     }
+    },
+    "bands": [
+     {
+      "squares": 8913,
+      "ratio": 0.399
+     },
+     {
+      "squares": 1968,
+      "ratio": 2.081
+     },
+     {
+      "squares": 626,
+      "ratio": 2.944
+     },
+     {
+      "squares": 14,
+      "ratio": 8.818
+     }
+    ],
+    "transfer": 0.5280467944144341,
     "share": 0.5340581239884596,
     "houses": 0.5664534134072777,
     "multi": 2.7886273625432327,
@@ -1928,6 +8316,62 @@
   "south-bend": {
    "name": "South Bend",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 246.4,
+      "net": 5043751,
+      "ratio": 2.477
+     },
+     "commercial": {
+      "lot_ha": 820.0,
+      "net": 2514567,
+      "ratio": 1.225
+     },
+     "houses": {
+      "lot_ha": 2649.6,
+      "net": 6786102,
+      "ratio": 1.186
+     },
+     "vacant": {
+      "lot_ha": 597.0,
+      "net": -428300,
+      "ratio": 0.538
+     },
+     "public": {
+      "lot_ha": 2503.3,
+      "net": -4248627,
+      "ratio": 0.141
+     },
+     "other": {
+      "lot_ha": 792.4,
+      "net": -2219265,
+      "ratio": 0.149
+     },
+     "industrial": {
+      "lot_ha": 1204.7,
+      "net": -7448228,
+      "ratio": 0.55
+     }
+    },
+    "bands": [
+     {
+      "squares": 2564,
+      "ratio": 1.089
+     },
+     {
+      "squares": 1640,
+      "ratio": 1.318
+     },
+     {
+      "squares": 69,
+      "ratio": 3.927
+     },
+     {
+      "squares": 3,
+      "ratio": 9.277
+     }
+    ],
+    "transfer": 0.33531378868494705,
     "share": 0.29914454537437163,
     "houses": 1.1856951802920037,
     "multi": 2.477229982528987,
@@ -1944,6 +8388,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 246.4,
+      "net": 6221713,
+      "ratio": 3.782
+     },
+     "commercial": {
+      "lot_ha": 820.0,
+      "net": 5999467,
+      "ratio": 1.779
+     },
+     "industrial": {
+      "lot_ha": 1204.7,
+      "net": 5327948,
+      "ratio": 2.409
+     },
+     "houses": {
+      "lot_ha": 2649.6,
+      "net": 2552037,
+      "ratio": 1.063
+     },
+     "other": {
+      "lot_ha": 792.4,
+      "net": -1618159,
+      "ratio": 0.194
+     },
+     "public": {
+      "lot_ha": 2503.3,
+      "net": -12603822,
+      "ratio": 0.052
+     },
+     "vacant": {
+      "lot_ha": 597.0,
+      "net": -5879184,
+      "ratio": 0.078
+     }
+    },
+    "bands": [
+     {
+      "squares": 2564,
+      "ratio": 0.978
+     },
+     {
+      "squares": 1640,
+      "ratio": 0.892
+     },
+     {
+      "squares": 69,
+      "ratio": 5.439
+     },
+     {
+      "squares": 3,
+      "ratio": 10.0
+     }
+    ],
+    "transfer": 0.4254502882183598,
     "share": 0.3756945056883323,
     "houses": 1.062583088831483,
     "multi": 3.782060869909147,
@@ -1960,6 +8460,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 246.4,
+      "net": 6327769,
+      "ratio": 3.97
+     },
+     "commercial": {
+      "lot_ha": 820.0,
+      "net": 6616805,
+      "ratio": 1.933
+     },
+     "houses": {
+      "lot_ha": 2649.6,
+      "net": 20425258,
+      "ratio": 1.892
+     },
+     "industrial": {
+      "lot_ha": 1204.7,
+      "net": -1303827,
+      "ratio": 0.875
+     },
+     "other": {
+      "lot_ha": 792.4,
+      "net": -6460411,
+      "ratio": 0.057
+     },
+     "vacant": {
+      "lot_ha": 597.0,
+      "net": -4662960,
+      "ratio": 0.096
+     },
+     "public": {
+      "lot_ha": 2503.3,
+      "net": -20942634,
+      "ratio": 0.032
+     }
+    },
+    "bands": [
+     {
+      "squares": 2564,
+      "ratio": 1.532
+     },
+     {
+      "squares": 1640,
+      "ratio": 1.936
+     },
+     {
+      "squares": 69,
+      "ratio": 5.803
+     },
+     {
+      "squares": 3,
+      "ratio": 12.222
+     }
+    ],
+    "transfer": 0.47025500983763613,
     "share": 0.41608607460975394,
     "houses": 1.8917320273579348,
     "multi": 3.970346921819954,
@@ -1976,6 +8532,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 246.4,
+      "net": 4762895,
+      "ratio": 2.289
+     },
+     "commercial": {
+      "lot_ha": 820.0,
+      "net": 1617276,
+      "ratio": 1.134
+     },
+     "houses": {
+      "lot_ha": 2649.6,
+      "net": 3802781,
+      "ratio": 1.096
+     },
+     "vacant": {
+      "lot_ha": 597.0,
+      "net": 497956,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 2503.3,
+      "net": -597112,
+      "ratio": 0.539
+     },
+     "other": {
+      "lot_ha": 792.4,
+      "net": -1291590,
+      "ratio": 0.232
+     },
+     "industrial": {
+      "lot_ha": 1204.7,
+      "net": -8792206,
+      "ratio": 0.509
+     }
+    },
+    "bands": [
+     {
+      "squares": 2564,
+      "ratio": 1.025
+     },
+     {
+      "squares": 1640,
+      "ratio": 1.232
+     },
+     {
+      "squares": 69,
+      "ratio": 3.678
+     },
+     {
+      "squares": 3,
+      "ratio": 8.817
+     }
+    ],
+    "transfer": 0.3181082467094839,
     "share": 0.3689919746009348,
     "houses": 1.0962056401094264,
     "multi": 2.2889459873510747,
@@ -1995,6 +8607,62 @@
   "tampa": {
    "name": "Tampa",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1340.6,
+      "net": 61942507,
+      "ratio": 2.557
+     },
+     "commercial": {
+      "lot_ha": 2437.5,
+      "net": 21269450,
+      "ratio": 1.291
+     },
+     "vacant": {
+      "lot_ha": 1048.4,
+      "net": 6602226,
+      "ratio": 3.335
+     },
+     "other": {
+      "lot_ha": 3158.5,
+      "net": -7400636,
+      "ratio": 0.714
+     },
+     "houses": {
+      "lot_ha": 6872.9,
+      "net": -24545703,
+      "ratio": 0.881
+     },
+     "public": {
+      "lot_ha": 11542.0,
+      "net": -46897707,
+      "ratio": 0.056
+     },
+     "industrial": {
+      "lot_ha": 978.7,
+      "net": -10970137,
+      "ratio": 0.616
+     }
+    },
+    "bands": [
+     {
+      "squares": 6264,
+      "ratio": 0.857
+     },
+     {
+      "squares": 4331,
+      "ratio": 0.87
+     },
+     {
+      "squares": 732,
+      "ratio": 2.428
+     },
+     {
+      "squares": 99,
+      "ratio": 13.34
+     }
+    ],
+    "transfer": 0.43762611572023946,
     "share": 0.18430495911524208,
     "houses": 0.8811167218782171,
     "multi": 2.5574010873914195,
@@ -2011,6 +8679,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1340.6,
+      "net": 76378177,
+      "ratio": 4.014
+     },
+     "commercial": {
+      "lot_ha": 2437.5,
+      "net": 31127575,
+      "ratio": 1.492
+     },
+     "industrial": {
+      "lot_ha": 978.7,
+      "net": 4928168,
+      "ratio": 1.388
+     },
+     "houses": {
+      "lot_ha": 6872.9,
+      "net": 6878450,
+      "ratio": 1.039
+     },
+     "other": {
+      "lot_ha": 3158.5,
+      "net": -13802012,
+      "ratio": 0.573
+     },
+     "public": {
+      "lot_ha": 11542.0,
+      "net": -94140477,
+      "ratio": 0.029
+     },
+     "vacant": {
+      "lot_ha": 1048.4,
+      "net": -11369882,
+      "ratio": 0.453
+     }
+    },
+    "bands": [
+     {
+      "squares": 6264,
+      "ratio": 0.842
+     },
+     {
+      "squares": 4331,
+      "ratio": 0.815
+     },
+     {
+      "squares": 732,
+      "ratio": 3.299
+     },
+     {
+      "squares": 99,
+      "ratio": 13.378
+     }
+    ],
+    "transfer": 0.4998708786383091,
     "share": 0.2832813694923231,
     "houses": 1.0392953753570497,
     "multi": 4.01445294723292,
@@ -2027,6 +8751,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1340.6,
+      "net": 80839748,
+      "ratio": 4.872
+     },
+     "commercial": {
+      "lot_ha": 2437.5,
+      "net": 56388187,
+      "ratio": 2.486
+     },
+     "houses": {
+      "lot_ha": 6872.9,
+      "net": 74897821,
+      "ratio": 1.7
+     },
+     "industrial": {
+      "lot_ha": 978.7,
+      "net": 2383277,
+      "ratio": 1.156
+     },
+     "vacant": {
+      "lot_ha": 1048.4,
+      "net": -6896612,
+      "ratio": 0.578
+     },
+     "other": {
+      "lot_ha": 3158.5,
+      "net": -30686959,
+      "ratio": 0.376
+     },
+     "public": {
+      "lot_ha": 11542.0,
+      "net": -176925462,
+      "ratio": 0.016
+     }
+    },
+    "bands": [
+     {
+      "squares": 6264,
+      "ratio": 1.39
+     },
+     {
+      "squares": 4331,
+      "ratio": 1.53
+     },
+     {
+      "squares": 732,
+      "ratio": 4.318
+     },
+     {
+      "squares": 99,
+      "ratio": 23.536
+     }
+    ],
+    "transfer": 0.5620163265260273,
     "share": 0.2797517501029472,
     "houses": 1.699813483185282,
     "multi": 4.872422528399184,
@@ -2043,6 +8823,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1340.6,
+      "net": 58680726,
+      "ratio": 2.364
+     },
+     "vacant": {
+      "lot_ha": 1048.4,
+      "net": 9429667,
+      "ratio": null
+     },
+     "commercial": {
+      "lot_ha": 2437.5,
+      "net": 16309712,
+      "ratio": 1.209
+     },
+     "other": {
+      "lot_ha": 3158.5,
+      "net": -4120748,
+      "ratio": 0.818
+     },
+     "public": {
+      "lot_ha": 11542.0,
+      "net": -27836552,
+      "ratio": 0.092
+     },
+     "houses": {
+      "lot_ha": 6872.9,
+      "net": -38817787,
+      "ratio": 0.824
+     },
+     "industrial": {
+      "lot_ha": 978.7,
+      "net": -13645019,
+      "ratio": 0.564
+     }
+    },
+    "bands": [
+     {
+      "squares": 6264,
+      "ratio": 0.819
+     },
+     {
+      "squares": 4331,
+      "ratio": 0.83
+     },
+     {
+      "squares": 732,
+      "ratio": 2.268
+     },
+     {
+      "squares": 99,
+      "ratio": 12.664
+     }
+    ],
+    "transfer": 0.42988710790029555,
     "share": 0.237896346843932,
     "houses": 0.8241478271810472,
     "multi": 2.363565244899661,
@@ -2062,6 +8898,57 @@
   "vancouver": {
    "name": "Vancouver",
    "baseline": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 374.7,
+      "net": 221584350,
+      "ratio": 3.842
+     },
+     "multi": {
+      "lot_ha": 1411.2,
+      "net": 83950610,
+      "ratio": 1.292
+     },
+     "industrial": {
+      "lot_ha": 468.1,
+      "net": 39226246,
+      "ratio": 1.436
+     },
+     "other": {
+      "lot_ha": 1.1,
+      "net": -18800,
+      "ratio": 0.533
+     },
+     "public": {
+      "lot_ha": 2116.7,
+      "net": -86921436,
+      "ratio": 0.013
+     },
+     "houses": {
+      "lot_ha": 3762.0,
+      "net": -257820969,
+      "ratio": 0.673
+     }
+    },
+    "bands": [
+     {
+      "squares": 1602,
+      "ratio": 0.588
+     },
+     {
+      "squares": 3632,
+      "ratio": 0.718
+     },
+     {
+      "squares": 2005,
+      "ratio": 0.86
+     },
+     {
+      "squares": 537,
+      "ratio": 2.12
+     }
+    ],
+    "transfer": 0.32092733373139937,
     "share": 0.19275374587319055,
     "houses": 0.673254366976549,
     "multi": 1.2917430086486164,
@@ -2078,6 +8965,57 @@
     ]
    },
    "streets": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 374.7,
+      "net": 213811487,
+      "ratio": 3.493
+     },
+     "multi": {
+      "lot_ha": 1411.2,
+      "net": 128809852,
+      "ratio": 1.53
+     },
+     "industrial": {
+      "lot_ha": 468.1,
+      "net": 75370430,
+      "ratio": 2.398
+     },
+     "other": {
+      "lot_ha": 1.1,
+      "net": 21427,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 3762.0,
+      "net": -257979485,
+      "ratio": 0.673
+     },
+     "public": {
+      "lot_ha": 2116.7,
+      "net": -160033710,
+      "ratio": 0.007
+     }
+    },
+    "bands": [
+     {
+      "squares": 1602,
+      "ratio": 0.767
+     },
+     {
+      "squares": 3632,
+      "ratio": 0.683
+     },
+     {
+      "squares": 2005,
+      "ratio": 0.833
+     },
+     {
+      "squares": 537,
+      "ratio": 2.025
+     }
+    ],
+    "transfer": 0.4043667317463712,
     "share": 0.3394565309404893,
     "houses": 0.6731191420413183,
     "multi": 1.5303084348073448,
@@ -2094,6 +9032,57 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 374.7,
+      "net": 238151308,
+      "ratio": 4.878
+     },
+     "multi": {
+      "lot_ha": 1411.2,
+      "net": 140427067,
+      "ratio": 1.607
+     },
+     "industrial": {
+      "lot_ha": 468.1,
+      "net": 52581649,
+      "ratio": 1.685
+     },
+     "houses": {
+      "lot_ha": 3762.0,
+      "net": -85283016,
+      "ratio": 0.862
+     },
+     "other": {
+      "lot_ha": 1.1,
+      "net": -163291,
+      "ratio": 0.116
+     },
+     "public": {
+      "lot_ha": 2116.7,
+      "net": -345713717,
+      "ratio": 0.003
+     }
+    },
+    "bands": [
+     {
+      "squares": 1602,
+      "ratio": 0.693
+     },
+     {
+      "squares": 3632,
+      "ratio": 0.898
+     },
+     {
+      "squares": 2005,
+      "ratio": 1.074
+     },
+     {
+      "squares": 537,
+      "ratio": 2.578
+     }
+    ],
+    "transfer": 0.3627251729947179,
     "share": 0.3040717853212562,
     "houses": 0.8616701314653482,
     "multi": 1.607176332875475,
@@ -2110,6 +9099,57 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "commercial": {
+      "lot_ha": 374.7,
+      "net": 217321549,
+      "ratio": 3.643
+     },
+     "multi": {
+      "lot_ha": 1411.2,
+      "net": 61528031,
+      "ratio": 1.198
+     },
+     "industrial": {
+      "lot_ha": 468.1,
+      "net": 31099995,
+      "ratio": 1.317
+     },
+     "other": {
+      "lot_ha": 1.1,
+      "net": 21427,
+      "ratio": null
+     },
+     "public": {
+      "lot_ha": 2116.7,
+      "net": 1179454,
+      "ratio": null
+     },
+     "houses": {
+      "lot_ha": 3762.0,
+      "net": -311150456,
+      "ratio": 0.631
+     }
+    },
+    "bands": [
+     {
+      "squares": 1602,
+      "ratio": 0.548
+     },
+     {
+      "squares": 3632,
+      "ratio": 0.68
+     },
+     {
+      "squares": 2005,
+      "ratio": 0.813
+     },
+     {
+      "squares": 537,
+      "ratio": 2.02
+     }
+    ],
+    "transfer": 0.3154715870763218,
     "share": 0.24227545923982052,
     "houses": 0.6306322394645879,
     "multi": 1.1983636691790005,
@@ -2129,6 +9169,62 @@
   "winnipeg": {
    "name": "Winnipeg",
    "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1298.7,
+      "net": 96374725,
+      "ratio": 3.015
+     },
+     "houses": {
+      "lot_ha": 11869.9,
+      "net": 26895573,
+      "ratio": 1.058
+     },
+     "commercial": {
+      "lot_ha": 1623.5,
+      "net": 61757263,
+      "ratio": 2.052
+     },
+     "vacant": {
+      "lot_ha": 6840.2,
+      "net": -18446149,
+      "ratio": 0.395
+     },
+     "other": {
+      "lot_ha": 4822.1,
+      "net": -91126031,
+      "ratio": 0.16
+     },
+     "public": {
+      "lot_ha": 7972.9,
+      "net": -46640147,
+      "ratio": 0.0
+     },
+     "industrial": {
+      "lot_ha": 2828.8,
+      "net": -28815235,
+      "ratio": 0.676
+     }
+    },
+    "bands": [
+     {
+      "squares": 6814,
+      "ratio": 0.718
+     },
+     {
+      "squares": 10247,
+      "ratio": 1.254
+     },
+     {
+      "squares": 1432,
+      "ratio": 2.361
+     },
+     {
+      "squares": 161,
+      "ratio": 5.711
+     }
+    ],
+    "transfer": 0.31966041981694465,
     "share": 0.3400477978832366,
     "houses": 1.0583975945889197,
     "multi": 3.0150353254515347,
@@ -2145,6 +9241,62 @@
     ]
    },
    "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1298.7,
+      "net": 98354282,
+      "ratio": 3.145
+     },
+     "commercial": {
+      "lot_ha": 1623.5,
+      "net": 67368211,
+      "ratio": 2.268
+     },
+     "houses": {
+      "lot_ha": 11869.9,
+      "net": -23713484,
+      "ratio": 0.954
+     },
+     "industrial": {
+      "lot_ha": 2828.8,
+      "net": 20548132,
+      "ratio": 1.521
+     },
+     "other": {
+      "lot_ha": 4822.1,
+      "net": -16476765,
+      "ratio": 0.513
+     },
+     "vacant": {
+      "lot_ha": 6840.2,
+      "net": -40804143,
+      "ratio": 0.228
+     },
+     "public": {
+      "lot_ha": 7972.9,
+      "net": -105276232,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 6814,
+      "ratio": 0.79
+     },
+     {
+      "squares": 10247,
+      "ratio": 0.964
+     },
+     {
+      "squares": 1432,
+      "ratio": 2.191
+     },
+     {
+      "squares": 161,
+      "ratio": 5.695
+     }
+    ],
+    "transfer": 0.3475894766705325,
     "share": 0.36885455786958005,
     "houses": 0.9536092760005295,
     "multi": 3.1452133197461998,
@@ -2161,6 +9313,62 @@
     ]
    },
    "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1298.7,
+      "net": 114867485,
+      "ratio": 4.916
+     },
+     "houses": {
+      "lot_ha": 11869.9,
+      "net": 219330739,
+      "ratio": 1.818
+     },
+     "commercial": {
+      "lot_ha": 1623.5,
+      "net": 83806547,
+      "ratio": 3.285
+     },
+     "industrial": {
+      "lot_ha": 2828.8,
+      "net": -3884415,
+      "ratio": 0.939
+     },
+     "other": {
+      "lot_ha": 4822.1,
+      "net": -91555819,
+      "ratio": 0.159
+     },
+     "vacant": {
+      "lot_ha": 6840.2,
+      "net": -142466472,
+      "ratio": 0.078
+     },
+     "public": {
+      "lot_ha": 7972.9,
+      "net": -180098065,
+      "ratio": 0.0
+     }
+    },
+    "bands": [
+     {
+      "squares": 6814,
+      "ratio": 1.012
+     },
+     {
+      "squares": 10247,
+      "ratio": 2.22
+     },
+     {
+      "squares": 1432,
+      "ratio": 3.748
+     },
+     {
+      "squares": 161,
+      "ratio": 8.757
+     }
+    ],
+    "transfer": 0.524114684056658,
     "share": 0.432890918402185,
     "houses": 1.8180184500148058,
     "multi": 4.915707840740286,
@@ -2177,6 +9385,62 @@
     ]
    },
    "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 1298.7,
+      "net": 92369845,
+      "ratio": 2.782
+     },
+     "houses": {
+      "lot_ha": 11869.9,
+      "net": 13700710,
+      "ratio": 1.029
+     },
+     "commercial": {
+      "lot_ha": 1623.5,
+      "net": 55682050,
+      "ratio": 1.859
+     },
+     "vacant": {
+      "lot_ha": 6840.2,
+      "net": 12044738,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 4822.1,
+      "net": -120907401,
+      "ratio": 0.126
+     },
+     "public": {
+      "lot_ha": 7972.9,
+      "net": 0,
+      "ratio": null
+     },
+     "industrial": {
+      "lot_ha": 2828.8,
+      "net": -52889943,
+      "ratio": 0.532
+     }
+    },
+    "bands": [
+     {
+      "squares": 6814,
+      "ratio": 0.661
+     },
+     {
+      "squares": 10247,
+      "ratio": 1.312
+     },
+     {
+      "squares": 1432,
+      "ratio": 2.285
+     },
+     {
+      "squares": 161,
+      "ratio": 5.392
+     }
+    ],
+    "transfer": 0.33047263250175885,
     "share": 0.5543060771594401,
     "houses": 1.028919432096263,
     "multi": 2.7820770024663126,
