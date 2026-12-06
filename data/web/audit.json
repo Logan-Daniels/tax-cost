@@ -73,9 +73,9 @@
  },
  {
   "slug": "gatineau",
-  "squares": 25112,
-  "over_150": 1107,
-  "worst_cover": 385,
+  "squares": 32791,
+  "over_150": 2147,
+  "worst_cover": 485,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,
   "flags": []
@@ -145,8 +145,8 @@
  },
  {
   "slug": "greater-montreal",
-  "squares": 271413,
-  "over_150": 28173,
+  "squares": 353717,
+  "over_150": 31692,
   "worst_cover": 885,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": null,
@@ -172,8 +172,8 @@
  },
  {
   "slug": "greater-quebec",
-  "squares": 139705,
-  "over_150": 18863,
+  "squares": 288132,
+  "over_150": 21730,
   "worst_cover": 722,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": null,
@@ -235,8 +235,8 @@
  },
  {
   "slug": "laval",
-  "squares": 22544,
-  "over_150": 2282,
+  "squares": 24341,
+  "over_150": 2607,
   "worst_cover": 830,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,
@@ -253,8 +253,8 @@
  },
  {
   "slug": "longueuil",
-  "squares": 10204,
-  "over_150": 368,
+  "squares": 11367,
+  "over_150": 517,
   "worst_cover": 396,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,
@@ -343,8 +343,8 @@
  },
  {
   "slug": "quebec",
-  "squares": 36119,
-  "over_150": 3963,
+  "squares": 41011,
+  "over_150": 4575,
   "worst_cover": 980,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,
@@ -361,11 +361,11 @@
  },
  {
   "slug": "saguenay",
-  "squares": 50217,
-  "over_150": 3769,
+  "squares": 98105,
+  "over_150": 5043,
   "worst_cover": 400,
   "stacked_cost_pct": 0.0,
-  "outlying_cost_pct": 0.0,
+  "outlying_cost_pct": 0.05,
   "flags": []
  },
  {
@@ -415,8 +415,8 @@
  },
  {
   "slug": "sherbrooke",
-  "squares": 28422,
-  "over_150": 2039,
+  "squares": 33895,
+  "over_150": 2448,
   "worst_cover": 427,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,
@@ -460,8 +460,8 @@
  },
  {
   "slug": "trois-rivieres",
-  "squares": 21929,
-  "over_150": 2683,
+  "squares": 25841,
+  "over_150": 2977,
   "worst_cover": 651,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,

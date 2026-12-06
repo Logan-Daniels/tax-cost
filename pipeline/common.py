@@ -135,6 +135,12 @@ def scale(vals: pd.Series) -> dict:
     return {"breaks": breaks, "max": float(v.max()), "height_per_unit": 1500 / float(np.quantile(v, 0.999))}
 
 
+def signed100(v: float) -> int:
+    """The nearest $100, but never zero for a balance that isn't: a square paying $30 more than its services cost still pays its way."""
+    r = int(round(v, -2))
+    return r if r or not v else (100 if v > 0 else -100)
+
+
 def write_grid(g: pd.DataFrame, crs, path: Path, meta: dict) -> None:
     """The squares as GeoJSON polygons in WGS84, with t (tax), c (cost), n (balance), v (value), l (land value),
     rounded to the nearest $100 (values to the nearest $1,000), and, where the city's lots carry them, h (homes) and f
@@ -146,7 +152,7 @@ def write_grid(g: pd.DataFrame, crs, path: Path, meta: dict) -> None:
         ys = [r.y0, r.y0, r.y0 + CELL, r.y0 + CELL, r.y0]
         lon, lat = to.transform(xs, ys)
         feats.append({"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[round(a, 4), round(b, 4)] for a, b in zip(lon, lat)]]},  # about 10 m
-                      "properties": {"t": int(round(r.tax, -2)), "c": int(round(r.cost, -2)), "n": int(round(r.net, -2)),
+                      "properties": {"t": int(round(r.tax, -2)), "c": int(round(r.cost, -2)), "n": signed100(r.net),
                                      "v": int(round(r.value / 1000)), "l": int(round(r.land / 1000)), "p": int(round(r.lot_area / 100)),
                                      **({"u": r.u, "ut": r.ut, "m": r.mix} if "u" in g else {}), **({"mn": r.mn} if "mn" in g else {}),
                                      **({"h": round(float(r.homes), 1)} if "homes" in g else {}), **({"f": int(round(r.floor, -1))} if "floor" in g else {})}})
