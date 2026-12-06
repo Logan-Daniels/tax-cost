@@ -39,7 +39,38 @@ REGIONS = {
         "police_fire": ["E31000044", "E23000014"],  # West Midlands Fire and Rescue Authority, West Midlands Police
         "tax_note": "The West Midlands’ tax here is council tax, the police and fire precepts included, and all of its business rates, which the region keeps.",
     },
+    "merseyside": {
+        "name": "Merseyside", "centre": [53.4084, -2.9916], "core": "Liverpool",
+        "names": ["Knowsley", "Liverpool", "St. Helens", "Sefton", "Wirral"],
+        "business_share": 1.0,  # the Liverpool City Region keeps 100% (extended for the 2026-27 settlement); its fire authority's 1% included
+        "police_fire": ["E23000004", "E31000041"],  # Merseyside Police and Crime Commissioner, Merseyside Fire & Rescue Authority
+        "tax_note": "Merseyside’s tax here is council tax, the police and fire precepts included, and all of its business rates, which the region keeps.",
+    },
+    "west-yorkshire": {
+        "name": "West Yorkshire", "centre": [53.7997, -1.5492], "core": "Leeds",
+        "names": ["Bradford", "Calderdale", "Kirklees", "Leeds", "Wakefield"],
+        "business_share": 0.5,  # the national scheme: councils 49%, fire 1%; central government's 50% goes elsewhere
+        "police_fire": ["E23000010", "E31000045"],  # West Yorkshire Police and Crime Commissioner (the Mayor's), West Yorkshire Fire & Rescue Authority
+        "tax_note": "West Yorkshire’s tax here is council tax, the police and fire precepts included, and the half of business rates kept locally.",
+    },
+    "south-yorkshire": {
+        "name": "South Yorkshire", "centre": [53.3811, -1.4701], "core": "Sheffield",
+        "names": ["Barnsley", "Doncaster", "Rotherham", "Sheffield"],
+        "business_share": 0.5,  # the national scheme: councils 49%, fire 1%
+        "police_fire": ["E23000011", "E31000042"],  # South Yorkshire Police and Crime Commissioner, South Yorkshire Fire & Rescue Authority
+        "tax_note": "South Yorkshire’s tax here is council tax, the police and fire precepts included, and the half of business rates kept locally.",
+    },
 }
+
+
+def lad_codes(names: list[str]) -> list[str]:
+    """Councils' codes from their names in the council tax file (codes change: Sheffield's did in 2023)."""
+    ct = pd.read_csv(CT11, dtype=str, encoding="utf-8-sig", usecols=["geography", "ecode", "area_name"])
+    m = dict(zip(ct.loc[ct["geography"] == "LAUA", "area_name"], ct.loc[ct["geography"] == "LAUA", "ecode"]))
+    missing = [n for n in names if n not in m]
+    if missing:
+        raise SystemExit(f"no council tax area named {missing}; near: {[k for k in m if any(w in k for n in missing for w in n.split())][:8]}")
+    return [m[n] for n in names]
 
 
 def authorities(lads: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -120,7 +151,7 @@ def open_land(oa: gpd.GeoDataFrame, extract) -> gpd.GeoDataFrame:
     water = gpd.read_file(src + "gis_osm_water_a_free_1.shp", columns=["fclass"], mask=gpd.GeoSeries([shapely.box(*oa.to_crs(4326).total_bounds)], crs=4326))
     o = pd.concat([green[green["fclass"].isin(GREEN)], water], ignore_index=True).to_crs(CRS)
     o = o[o.geometry.area >= MIN_OPEN]
-    gi, oi = np.asarray(shapely.make_valid(o.geometry.values)), np.asarray(oa.geometry.values)
+    gi, oi = np.asarray(shapely.make_valid(o.geometry.values)), np.asarray(shapely.make_valid(oa.geometry.values))  # both sides valid: some output areas aren't
     ai, gj = shapely.STRtree(gi).query(oi, predicate="intersects")
     pieces = gpd.GeoDataFrame({"oa": ai}, geometry=shapely.intersection(oi[ai], gi[gj]), crs=CRS)
     pieces = pieces[pieces.geometry.area > 0]
@@ -140,7 +171,9 @@ def open_land(oa: gpd.GeoDataFrame, extract) -> gpd.GeoDataFrame:
 
 
 def build(slug: str) -> None:
-    spec, d = REGIONS[slug], RAW / slug
+    spec, d = dict(REGIONS[slug]), RAW / slug
+    if "lads" not in spec:
+        spec["lads"] = lad_codes(spec["names"])
     extract = d / f"{slug}-osm.shp.zip"
     la, lsoa = authorities(spec["lads"])
     biz, binfo = businesses(dict(zip(la["ba"], la.index)), spec["lads"], spec["business_share"])
@@ -208,7 +241,7 @@ def build(slug: str) -> None:
                          geometry="geometry", crs=CRS)
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": slug, "name": spec["name"], "country": "United Kingdom", "centre": spec["centre"], "year": 2026, "currency": "GBP",
-            "heights": False, "member_noun": "Council", "all_label": f"All of {spec['name'].removeprefix('The ')} ({len(members)} councils)",
+            "heights": False, "member_noun": "Council", **({"core": spec["core"]} if spec.get("core") else {}), "all_label": f"All of {spec['name'].removeprefix('The ')} ({len(members)} councils)",
             "tax_note": spec["tax_note"], "members": [{"code": m["code"], "name": m["name"], "box": m["box"]} for m in members]}
     write_grid(g, CRS, WEB / slug / "grid.geojson", meta)
     groups = groups_table(p, LABELS)

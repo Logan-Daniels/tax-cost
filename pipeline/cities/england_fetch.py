@@ -20,6 +20,9 @@ OA = "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/OA_2021
 REGIONS = {
     "greater-manchester": {"box": "-2.74,53.32,-1.90,53.69", "osm": "https://download.geofabrik.de/europe/united-kingdom/england/greater-manchester/greater-manchester-latest-free.shp.zip"},
     "west-midlands": {"box": "-2.22,52.34,-1.42,52.67", "osm": "https://download.geofabrik.de/europe/united-kingdom/england/west-midlands/west-midlands-latest-free.shp.zip"},
+    "merseyside": {"box": "-3.21,53.29,-2.56,53.71", "osm": "https://download.geofabrik.de/europe/united-kingdom/england/merseyside/merseyside-latest-free.shp.zip"},
+    "west-yorkshire": {"box": "-2.19,53.51,-1.18,53.97", "osm": "https://download.geofabrik.de/europe/united-kingdom/england/west-yorkshire/west-yorkshire-latest-free.shp.zip"},
+    "south-yorkshire": {"box": "-1.83,53.29,-0.85,53.67", "osm": "https://download.geofabrik.de/europe/united-kingdom/england/south-yorkshire/south-yorkshire-latest-free.shp.zip"},
 }
 
 

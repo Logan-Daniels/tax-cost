@@ -261,6 +261,15 @@
   "flags": []
  },
  {
+  "slug": "merseyside",
+  "squares": 66933,
+  "over_150": 19,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
   "slug": "milwaukee",
   "squares": 25742,
   "over_150": 0,
@@ -414,6 +423,15 @@
   "flags": []
  },
  {
+  "slug": "south-yorkshire",
+  "squares": 156720,
+  "over_150": 41,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
   "slug": "tampa",
   "squares": 33998,
   "over_150": 0,
@@ -435,6 +453,15 @@
   "slug": "west-midlands",
   "squares": 91714,
   "over_150": 18,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
+  "slug": "west-yorkshire",
+  "squares": 204647,
+  "over_150": 51,
   "worst_cover": 200,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": null,
