@@ -459,6 +459,15 @@
   "flags": []
  },
  {
+  "slug": "west-of-england",
+  "squares": 96418,
+  "over_150": 10,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
   "slug": "west-yorkshire",
   "squares": 204647,
   "over_150": 51,

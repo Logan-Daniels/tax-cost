@@ -29,7 +29,8 @@ DP = DIR / "Donn__es-pr__visionnelles-non-audit__es-2026-SimpleOccurrence.csv"
 REAL = DIR / "Donn__es-r__elles-2025-SimpleOccurrence.csv"
 CITIES = {"quebec": ("23027", "Québec", [46.8139, -71.2080]), "laval": ("65005", "Laval", [45.6066, -73.7124]),
           "gatineau": ("81017", "Gatineau", [45.4765, -75.7013]), "longueuil": ("58227", "Longueuil", [45.5312, -73.5181]),
-          "sherbrooke": ("43027", "Sherbrooke", [45.4042, -71.8929])}
+          "sherbrooke": ("43027", "Sherbrooke", [45.4042, -71.8929]), "trois-rivieres": ("37067", "Trois-Rivières", [46.3432, -72.5477]),
+          "saguenay": ("94068", "Saguenay", [48.4280, -71.0686])}
 # the share of a unit's value taxed as non-residential, by the roll's class (the top of each class's range)
 NR_SHARE = {"1A": .005, "1B": .01, "1C": .02, "02": .04, "03": .08, "04": .15, "05": .30, "06": .50, "07": .70, "08": .95,
             "09": 1.0, "10": 1.0, "11": 1.0, "12": 1.0, "13": 1.0}
@@ -150,12 +151,13 @@ def lots(code: str, cats: dict) -> tuple[gpd.GeoDataFrame, dict]:
 def streets(slug: str, bounds) -> gpd.GeoSeries:
     f = DIR / f"osm_roads_{slug}.geojson"
     if not f.exists():
-        name = CITIES[slug][1]  # the municipality's own area in OpenStreetMap, so neighbouring cities' streets stay out
-        q = (f'[out:json][timeout:300];area["name"="{name}"]["boundary"="administrative"]["admin_level"="8"]->.a;'
-             f'way(area.a)["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service)$"]'
-             f'({bounds[1]:.4f},{bounds[0]:.4f},{bounds[3]:.4f},{bounds[2]:.4f});out geom;')  # the box keeps out namesakes (Laval, France)
-        for attempt, url in enumerate(["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
-                                       "https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"]):
+        name = CITIES[slug][1]
+        # the streets in the city's box, trimmed to its own limits below (qc_bounds), so neighbouring cities' streets stay out;
+        # a plain box query, as some Overpass servers refuse the area search by name
+        q = (f'[out:json][timeout:180];way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service)$"]'
+             f'({bounds[1]:.4f},{bounds[0]:.4f},{bounds[3]:.4f},{bounds[2]:.4f});out geom;')
+        for attempt, url in enumerate(["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter",
+                                       "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]):
             try:
                 r = requests.post(url, data={"data": q}, timeout=600, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
                 r.raise_for_status()
@@ -167,7 +169,11 @@ def streets(slug: str, bounds) -> gpd.GeoSeries:
         feats = [{"type": "Feature", "properties": {"highway": el["tags"].get("highway")},
                   "geometry": {"type": "LineString", "coordinates": [[pt["lon"], pt["lat"]] for pt in el["geometry"]]}}
                  for el in r.json()["elements"] if el.get("type") == "way" and len(el.get("geometry", [])) > 1]
-        f.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+        from .qc_bounds import boundary  # here, not at the top: qc_bounds imports this module
+        g = gpd.GeoDataFrame.from_features(feats, crs=4326)
+        g = gpd.clip(g, boundary(slug).to_crs(4326).iloc[0].buffer(0))
+        f.write_text(g.to_json())
+        print(f"  {name}: {len(g):,} street pieces within its limits", flush=True)
     return gpd.read_file(f).to_crs(CRS).geometry
 
 

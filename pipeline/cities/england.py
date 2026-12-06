@@ -63,6 +63,33 @@ REGIONS = {
 }
 
 
+REGIONS["west-of-england"] = {
+    "name": "The West of England", "centre": [51.4545, -2.5879], "core": "Bristol",
+    "names": ["Bath and North East Somerset UA", "Bristol, City of UA", "South Gloucestershire UA"],
+    "business_share": 1.0,  # the West of England keeps 100% (extended for the 2026-27 settlement); Avon Fire's 1% included
+    "police_fire": ["E23000036", "E31000001"],  # Avon and Somerset Police and Crime Commissioner, Avon Combined Fire Authority
+    # both reach beyond the region's three councils, so it takes its share of each by council tax base
+    "police_fire_areas": {"E23000036": ["Bath and North East Somerset UA", "Bristol, City of UA", "North Somerset UA", "Somerset UA", "South Gloucestershire UA"],
+                          "E31000001": ["Bath and North East Somerset UA", "Bristol, City of UA", "North Somerset UA", "South Gloucestershire UA"]},
+    "tax_note": "The West of England’s tax here is council tax, the police and fire precepts included, and all of its business rates, which the region keeps.",
+}
+
+
+def tidy(name: str) -> str:
+    """A council's name as people say it: 'Bristol, City of UA' is Bristol."""
+    name = str(name).removesuffix(" UA").strip()
+    return name.split(",")[0] if name.endswith(", City of") else name
+
+
+def lad_bases(names: list[str]) -> float:
+    """The council tax base (band D equivalent homes) of the councils named, from the VOA's band counts."""
+    ct = pd.read_csv(CT11, dtype=str, encoding="utf-8-sig")
+    la = ct[(ct["geography"] == "LAUA") & ct["area_name"].isin(names)]
+    if len(la) != len(names):
+        raise SystemExit(f"council tax areas not found among {names}")
+    return float(sum(num(la[f"band_{b}"]).sum() * RATIO[b] for b in BANDS))
+
+
 def lad_codes(names: list[str]) -> list[str]:
     """Councils' codes from their names in the council tax file (codes change: Sheffield's did in 2023)."""
     ct = pd.read_csv(CT11, dtype=str, encoding="utf-8-sig", usecols=["geography", "ecode", "area_name"])
@@ -77,14 +104,17 @@ def authorities(lads: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
     ct = pd.read_csv(CT11, dtype=str, encoding="utf-8-sig")
     la = ct[(ct["geography"] == "LAUA") & ct["ecode"].isin(lads)]
     lsoa = ct[ct["geography"] == "LSOA"].copy()
-    lsoa["la"] = lsoa["area_name"].str.replace(r"\s+\S+$", "", regex=True).map(dict(zip(la["area_name"], la["ecode"])))
+    # each small area's council from the postcode directory: its names don't always match the councils' ("Bristol, City of UA")
+    pc = pd.read_csv(zipfile.ZipFile(NAT / "onspd_aug2026.zip").open("Data/ONSPD_AUG_2026_UK.csv"), dtype=str, usecols=["lsoa21cd", "lad26cd"])
+    pc = pc[pc["lad26cd"].isin(lads)].drop_duplicates("lsoa21cd")
+    lsoa["la"] = lsoa["ecode"].map(dict(zip(pc["lsoa21cd"], pc["lad26cd"])))
     lsoa = lsoa[lsoa["la"].notna()].copy()
     for b in BANDS:
         lsoa[b] = num(lsoa[f"band_{b}"])
     t9 = pd.read_excel(NAT / "ct_levels_2026-27.ods", sheet_name="Table_9", engine="odf", header=2)
     t9 = t9[t9["ONS Code"].astype(str).isin(lads)].set_index("ONS Code")
     amount = pd.DataFrame({b: pd.to_numeric(t9[f"Band {b.upper()}" if b != "g" else "Band G "], errors="coerce") for b in BANDS})
-    la = la.assign(name=la["ecode"].map(t9["Authority"]), ba=la["ba_code"]).set_index("ecode")[["name", "ba"]]
+    la = la.assign(name=la["ecode"].map(t9["Authority"]).map(tidy), ba=la["ba_code"]).set_index("ecode")[["name", "ba"]]
     lsoa["ct"] = sum(lsoa[b] * lsoa["la"].map(amount[b]) for b in BANDS)
     lsoa["base"] = sum(lsoa[b] * RATIO[b] for b in BANDS)
     t3 = pd.read_csv(CT31, dtype=str, encoding="utf-8-sig")
@@ -113,7 +143,7 @@ def businesses(ba: dict[str, str], lads: list[str], share: float) -> tuple[pd.Da
     return rows[rows["oa"].notna()], info
 
 
-def budgets(la: pd.DataFrame, lsoa: pd.DataFrame, bodies: list[str]) -> dict[str, dict]:
+def budgets(la: pd.DataFrame, lsoa: pd.DataFrame, bodies: list[str], areas: dict | None = None) -> dict[str, dict]:
     r = pd.read_excel(NAT / "ra_2026-27_part1.ods", sheet_name="RA_LA_Data_2026-27", engine="odf", header=None)
     d = r.iloc[10:].copy()
     d.columns = range(d.shape[1])
@@ -122,10 +152,13 @@ def budgets(la: pd.DataFrame, lsoa: pd.DataFrame, bodies: list[str]) -> dict[str
         return 0.0 if pd.isna(v) else float(v) * 1000
     codes = d[1].astype(str).str.strip()
     police_fire = 0.0
+    base = lsoa.groupby("la")["base"].sum()
     for b in bodies:  # the region's police and fire spending, shared over its councils by council tax base, as the GLA's is in London
         row = d[codes == b].iloc[0]
-        police_fire += val(row, RA["police"]) + val(row, RA["fire"])
-    base = lsoa.groupby("la")["base"].sum()
+        whole = val(row, RA["police"]) + val(row, RA["fire"])
+        share = base.sum() / lad_bases(areas[b]) if areas and b in areas else 1.0  # a body covering more than the region
+        police_fire += whole * share
+        print(f"  {str(row[2]).strip()}: £{whole / 1e6:,.0f}M, {share * 100:.0f}% to this region")
     rows = {code: d[codes == code].iloc[0] for code in la.index}
     have = {code: {k: val(r, c) for k, c in RA.items()} for code, r in rows.items()
             if pd.to_numeric(pd.Series([r[c] for c in RA.values()]), errors="coerce").notna().any()}
@@ -144,11 +177,12 @@ def budgets(la: pd.DataFrame, lsoa: pd.DataFrame, bodies: list[str]) -> dict[str
     return out
 
 
-def open_land(oa: gpd.GeoDataFrame, extract) -> gpd.GeoDataFrame:
+def open_land(oa: gpd.GeoDataFrame, extracts) -> gpd.GeoDataFrame:
     """As London's: each output area split into its built part and its parks, woods and water of half a hectare or more."""
-    src = f"zip://{extract}!"
-    green = gpd.read_file(src + "gis_osm_landuse_a_free_1.shp", columns=["fclass"], mask=gpd.GeoSeries([shapely.box(*oa.to_crs(4326).total_bounds)], crs=4326))
-    water = gpd.read_file(src + "gis_osm_water_a_free_1.shp", columns=["fclass"], mask=gpd.GeoSeries([shapely.box(*oa.to_crs(4326).total_bounds)], crs=4326))
+    box = gpd.GeoSeries([shapely.box(*oa.to_crs(4326).total_bounds)], crs=4326)
+    read = lambda layer: gpd.GeoDataFrame(pd.concat([gpd.read_file(f"zip://{x}!{layer}", columns=["osm_id", "fclass"], mask=box) for x in extracts],
+                                                    ignore_index=True).drop_duplicates("osm_id"), geometry="geometry")
+    green, water = read("gis_osm_landuse_a_free_1.shp"), read("gis_osm_water_a_free_1.shp")
     o = pd.concat([green[green["fclass"].isin(GREEN)], water], ignore_index=True).to_crs(CRS)
     o = o[o.geometry.area >= MIN_OPEN]
     gi, oi = np.asarray(shapely.make_valid(o.geometry.values)), np.asarray(shapely.make_valid(oa.geometry.values))  # both sides valid: some output areas aren't
@@ -174,7 +208,7 @@ def build(slug: str) -> None:
     spec, d = dict(REGIONS[slug]), RAW / slug
     if "lads" not in spec:
         spec["lads"] = lad_codes(spec["names"])
-    extract = d / f"{slug}-osm.shp.zip"
+    extracts = sorted(d.glob(f"{slug}-osm*.shp.zip"))  # one, or several for a region Geofabrik splits
     la, lsoa = authorities(spec["lads"])
     biz, binfo = businesses(dict(zip(la["ba"], la.index)), spec["lads"], spec["business_share"])
     hh = pd.read_csv(NAT / "ts041" / "census2021-ts041-oa.csv")
@@ -197,13 +231,14 @@ def build(slug: str) -> None:
     oa["taxed"] = oa["tax"] > 0
     oa["served"] = oa["taxed"]
     whole = oa.geometry.area.sum()
-    oa = open_land(oa, extract)
+    oa = open_land(oa, extracts)
     oa["homes"] = oa["households"]
     print(f"{spec['name']}: {len(la)} councils, {len(lsoa):,} small areas; open land cut out: {oa.loc[oa['group'] == 'parks'].geometry.area.sum() / whole * 100:.1f}% of the output areas' area")
     mask = gpd.GeoSeries([shapely.box(*oa.to_crs(4326).total_bounds)], crs=4326)  # a box: cutting out open land can leave invalid pieces
-    roads = gpd.read_file(f"zip://{extract}!gis_osm_roads_free_1.shp", columns=["fclass"], mask=mask).to_crs(CRS)
+    roads = pd.concat([gpd.read_file(f"zip://{x}!gis_osm_roads_free_1.shp", columns=["osm_id", "fclass"], mask=mask) for x in extracts], ignore_index=True)
+    roads = gpd.GeoDataFrame(roads.drop_duplicates("osm_id"), geometry="geometry").to_crs(CRS)
     roads = roads[roads["fclass"].isin(["primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "service"])]
-    money = budgets(la, lsoa, spec["police_fire"])
+    money = budgets(la, lsoa, spec["police_fire"], spec.get("police_fire_areas"))
     parts, members = [], []
     for code, row in la.iterrows():
         p = oa[oa["la"] == code].reset_index(drop=True)
@@ -241,7 +276,7 @@ def build(slug: str) -> None:
                          geometry="geometry", crs=CRS)
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": slug, "name": spec["name"], "country": "United Kingdom", "centre": spec["centre"], "year": 2026, "currency": "GBP",
-            "heights": False, "member_noun": "Council", **({"core": spec["core"]} if spec.get("core") else {}), "all_label": f"All of {spec['name'].removeprefix('The ')} ({len(members)} councils)",
+            "heights": False, "member_noun": "Council", **({"core": spec["core"]} if spec.get("core") else {}), "all_label": f"All of {spec['name'].replace('The ', 'the ', 1)} ({len(members)} councils)",
             "tax_note": spec["tax_note"], "members": [{"code": m["code"], "name": m["name"], "box": m["box"]} for m in members]}
     write_grid(g, CRS, WEB / slug / "grid.geojson", meta)
     groups = groups_table(p, LABELS)

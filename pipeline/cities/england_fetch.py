@@ -23,6 +23,8 @@ REGIONS = {
     "merseyside": {"box": "-3.21,53.29,-2.56,53.71", "osm": "https://download.geofabrik.de/europe/united-kingdom/england/merseyside/merseyside-latest-free.shp.zip"},
     "west-yorkshire": {"box": "-2.19,53.51,-1.18,53.97", "osm": "https://download.geofabrik.de/europe/united-kingdom/england/west-yorkshire/west-yorkshire-latest-free.shp.zip"},
     "south-yorkshire": {"box": "-1.83,53.29,-0.85,53.67", "osm": "https://download.geofabrik.de/europe/united-kingdom/england/south-yorkshire/south-yorkshire-latest-free.shp.zip"},
+    "west-of-england": {"box": "-2.86,51.26,-2.24,51.64", "osm": [f"https://download.geofabrik.de/europe/united-kingdom/england/{c}/{c}-latest-free.shp.zip"
+                                                                  for c in ("bristol", "somerset", "gloucestershire")]},  # Geofabrik splits it by county
 }
 
 
@@ -52,17 +54,20 @@ def fetch(slug: str) -> None:
         g = gpd.GeoDataFrame.from_features(feats, crs=27700)
         g.to_parquet(d / "oa2021.parquet")
         print(f"{slug}: {len(g):,} output areas")
-    osm = d / f"{slug}-osm.shp.zip"
-    if not osm.exists():
-        with requests.get(spec["osm"], stream=True, timeout=600) as r:
+    urls = spec["osm"] if isinstance(spec["osm"], list) else [spec["osm"]]
+    for i, url in enumerate(urls):  # a region Geofabrik splits gets several extracts: <slug>-osm-1.shp.zip and on
+        osm = d / (f"{slug}-osm.shp.zip" if len(urls) == 1 else f"{slug}-osm-{i + 1}.shp.zip")
+        if osm.exists():
+            continue
+        with requests.get(url, stream=True, timeout=600) as r:
             r.raise_for_status()
             with open(osm, "wb") as f:
                 for chunk in r.iter_content(1 << 20):
                     f.write(chunk)
         if not zipfile.is_zipfile(osm):  # an error page, not the extract
             osm.unlink()
-            raise SystemExit(f"{slug}: the OpenStreetMap download wasn't a zip file; check {spec['osm']}")
-        print(f"{slug}: OpenStreetMap extract, {osm.stat().st_size / 1e6:,.0f} MB")
+            raise SystemExit(f"{slug}: the OpenStreetMap download wasn't a zip file; check {url}")
+        print(f"{slug}: OpenStreetMap extract {osm.name}, {osm.stat().st_size / 1e6:,.0f} MB", flush=True)
 
 
 if __name__ == "__main__":

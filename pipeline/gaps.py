@@ -47,7 +47,7 @@ def main(slugs: list[str]) -> None:
     found = json.loads((WEB / "gaps_found.json").read_text()) if (WEB / "gaps_found.json").exists() else {}
     for slug in slugs or sorted(summaries):
         s = summaries[slug]
-        if s.get("region") and slug not in ("greater-montreal", "greater-quebec", "london", "greater-manchester", "west-midlands"):
+        if s.get("region") and slug not in ("greater-montreal", "greater-quebec", "london", "greater-manchester", "west-midlands", "merseyside", "west-yorkshire", "south-yorkshire", "west-of-england"):
             continue  # the US regions take their incorporated municipalities only: their holes are unincorporated land
         meta, rings, _ = load(slug)
         hs = holes(rings, meta["centre"][0])

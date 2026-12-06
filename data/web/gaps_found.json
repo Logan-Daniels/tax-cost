@@ -2677,5 +2677,25 @@
   "holes": 0,
   "holes_ha": 0,
   "biggest": []
+ },
+ "merseyside": {
+  "holes": 0,
+  "holes_ha": 0,
+  "biggest": []
+ },
+ "west-yorkshire": {
+  "holes": 0,
+  "holes_ha": 0,
+  "biggest": []
+ },
+ "south-yorkshire": {
+  "holes": 0,
+  "holes_ha": 0,
+  "biggest": []
+ },
+ "west-of-england": {
+  "holes": 0,
+  "holes_ha": 0,
+  "biggest": []
  }
 }
