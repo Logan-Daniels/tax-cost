@@ -62,6 +62,35 @@ def kind_from_bbr(code: float) -> str | None:
             else "commercial" if 300 <= c < 400 else "public" if 400 <= c < 500 else "other")
 
 
+def homes_and_floor() -> pd.DataFrame:
+    """Per property (BFE): homes (built units whose use is residential, 110-199), floor area (built units' areas, fuller
+    than the buildings' own totals, which 40% of buildings lack), storeys (the tallest building) and the main use (the
+    building with the most floor area). Units reach properties through their building's parcel."""
+    par = pd.read_csv(D / "parcels.csv", dtype=str).drop_duplicates("id_lokalId", keep="last").set_index("id_lokalId")["samletFastEjendomLokalId"]
+    b = gpd.read_file(D / "buildings.gpkg")
+    b = b[b["status"] == "6"].copy()
+    b["bfe"] = b["jordstykke"].map(par)
+    u = pd.read_csv(D / "units.csv", dtype=str)
+    u = u[u["status"] == "6"].copy()
+    u["use"] = pd.to_numeric(u["enh020EnhedensAnvendelse"], errors="coerce")
+    u["area"] = pd.to_numeric(u["enh026EnhedensSamledeAreal"], errors="coerce").fillna(0)
+    u["bfe"] = u["bygning"].map(b.set_index("id_lokalId")["bfe"])
+    out = pd.DataFrame({"homes": u[u["use"].between(110, 199)].groupby("bfe").size(), "floor": u.groupby("bfe")["area"].sum()})
+    b["floor_b"] = pd.to_numeric(b["byg038SamletBygningsareal"], errors="coerce").fillna(0)
+    b["storeys"] = pd.to_numeric(b["byg054AntalEtager"], errors="coerce")
+    main = b.sort_values("floor_b").drop_duplicates("bfe", keep="last").set_index("bfe")
+    out = out.join(b.groupby("bfe")["storeys"].max(), how="outer").join(pd.to_numeric(main["byg021BygningensAnvendelse"], errors="coerce").rename("bbr_use"), how="outer")
+    return out.fillna({"homes": 0, "floor": 0})
+
+
+def streets(shape) -> gpd.GeoSeries:
+    """OpenStreetMap's streets inside the municipality (the properties, 30 m out): its own streets, not the state's motorways."""
+    box = gpd.GeoSeries([shape.envelope], crs=CRS).to_crs(4326)
+    r = gpd.read_file(f"zip://{D / 'denmark-osm.shp.zip'}!gis_osm_roads_free_1.shp", columns=["fclass"], mask=box).to_crs(CRS)
+    r = r[r["fclass"].isin(["primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "service"])]
+    return gpd.clip(r, shape).geometry
+
+
 def latest_valuations() -> pd.DataFrame:
     x = pd.read_csv(D / "vur_xref.csv", dtype={"BFEnummer": str})
     v = pd.read_csv(D / "valuations.csv", dtype={"benyttelseKode": str, "daekningsafgiftPligtKode": str, "daekningsafgiftPligtTypeKode": str})

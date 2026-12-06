@@ -158,6 +158,22 @@ def units() -> None:
     print(f"{len(df):,} units; residential (use 110-190) {int(use.between(110, 199).sum()):,}; statuses {df['status'].value_counts().head(5).to_dict()}", flush=True)
 
 
+def latest(batch: int = 100, keep: int = 2) -> None:
+    """The latest valuations only: each property's history runs to dozens of valuations (2.2 million for Copenhagen's
+    149,000 properties), so take each property's `keep` highest valuation ids (ids grow with time) and let the build
+    pick the latest year among them."""
+    x = pd.read_csv(D / "vur_xref.csv")
+    ids = sorted(set(int(v) for v in x.sort_values("fkEjendomsvurderingID").groupby("BFEnummer").tail(keep)["fkEjendomsvurderingID"]))
+    vals = []
+    for i in range(0, len(ids), batch):
+        vals += pages("VUR", "VUR_Ejendomsvurdering", f"where: {{id: {{in: {json.dumps(ids[i:i + batch])}}}}}", VUR_FIELDS, size=1000)
+        if i // batch % 200 == 0:
+            print(f"  valuations {min(i + batch, len(ids)):,} of {len(ids):,}", flush=True)
+    v = pd.DataFrame(vals)
+    v.to_csv(D / "valuations.csv", index=False)
+    print(f"{len(v):,} valuations for {x['BFEnummer'].nunique():,} properties; years {v['aar'].value_counts().sort_index().tail(5).to_dict()}", flush=True)
+
+
 if __name__ == "__main__":
     for step in sys.argv[1:] or ["parcels", "outlines"]:
         globals()[step]()
