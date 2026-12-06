@@ -77,7 +77,7 @@
   "over_150": 1107,
   "worst_cover": 385,
   "stacked_cost_pct": 0.0,
-  "outlying_cost_pct": 0.03,
+  "outlying_cost_pct": 0.0,
   "flags": []
  },
  {
@@ -347,7 +347,7 @@
   "over_150": 3963,
   "worst_cover": 980,
   "stacked_cost_pct": 0.0,
-  "outlying_cost_pct": 0.03,
+  "outlying_cost_pct": 0.0,
   "flags": []
  },
  {
@@ -355,6 +355,15 @@
   "squares": 42705,
   "over_150": 0,
   "worst_cover": 100,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "saguenay",
+  "squares": 50217,
+  "over_150": 3769,
+  "worst_cover": 400,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,
   "flags": []
@@ -374,7 +383,7 @@
   "over_150": 0,
   "worst_cover": 100,
   "stacked_cost_pct": 0.0,
-  "outlying_cost_pct": 0.01,
+  "outlying_cost_pct": 0.0,
   "flags": []
  },
  {
@@ -436,6 +445,15 @@
   "squares": 33998,
   "over_150": 0,
   "worst_cover": 101,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "trois-rivieres",
+  "squares": 21929,
+  "over_150": 2683,
+  "worst_cover": 651,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,
   "flags": []

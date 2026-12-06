@@ -25,7 +25,7 @@ from .common import WEB
 MAX_COVER, MAX_COVER_POINTS = 600, 1200  # %, the worst square's lot coverage: outlines, rolls of points
 MAX_OUTLIER_SHARE = 1.0  # % of a city's costs in squares over ten times its median
 MIN_STACK_SHARE = 0.1  # % of a place's costs in squares over the coverage limit, below which stacking is immaterial (a few public squares)
-POINTS = {"quebec", "laval", "longueuil", "gatineau", "sherbrooke", "greater-montreal", "greater-quebec", "greater-baltimore",
+POINTS = {"quebec", "laval", "longueuil", "gatineau", "sherbrooke", "trois-rivieres", "saguenay", "greater-montreal", "greater-quebec", "greater-baltimore",
           "greater-washington", "edmonton", "greater-edmonton"}  # places drawn wholly or partly from rolls of points
 
 
@@ -35,9 +35,12 @@ def audit(slug: str) -> dict:
     cover = [p.get("p") or 0 for p in P]
     worst = max(cover, default=0)
     costs = [p["c"] for p in P if p["c"] > 0]
+    # the median built-up square (mostly homes or business): a city whose limits take in farms and forest, like
+    # Saguenay's, has a rural median square, against which every downtown square would look outlying
+    built = [p["c"] for p in P if p["c"] > 0 and p.get("u") in ("h", "m", "r", "c", "i")]
     share = None
     if not s.get("region") and costs:
-        med = st.median(costs)
+        med = st.median(built or costs)
         share = 100 * sum(c for c in costs if c > 10 * med) / sum(costs)
     limit = MAX_COVER_POINTS if slug in POINTS else MAX_COVER
     total = sum(costs) or 1

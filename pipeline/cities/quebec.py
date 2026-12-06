@@ -11,6 +11,7 @@ the scale of a hectare that's close enough, and it keeps large lots spread over 
 from __future__ import annotations
 
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -29,9 +30,8 @@ DP = DIR / "Donn__es-pr__visionnelles-non-audit__es-2026-SimpleOccurrence.csv"
 REAL = DIR / "Donn__es-r__elles-2025-SimpleOccurrence.csv"
 CITIES = {"quebec": ("23027", "Québec", [46.8139, -71.2080]), "laval": ("65005", "Laval", [45.6066, -73.7124]),
           "gatineau": ("81017", "Gatineau", [45.4765, -75.7013]), "longueuil": ("58227", "Longueuil", [45.5312, -73.5181]),
-          "sherbrooke": ("43027", "Sherbrooke", [45.4042, -71.8929])}
-# Waiting on their streets (Overpass was down on 6 December 2026); add them back to CITIES to build them, then run the
-# robustness rules for both: "trois-rivieres": ("37067", "Trois-Rivières", [46.3432, -72.5477]), "saguenay": ("94068", "Saguenay", [48.4280, -71.0686])
+          "sherbrooke": ("43027", "Sherbrooke", [45.4042, -71.8929]), "trois-rivieres": ("37067", "Trois-Rivières", [46.3432, -72.5477]),
+          "saguenay": ("94068", "Saguenay", [48.4280, -71.0686])}
 # the share of a unit's value taxed as non-residential, by the roll's class (the top of each class's range)
 NR_SHARE = {"1A": .005, "1B": .01, "1C": .02, "02": .04, "03": .08, "04": .15, "05": .30, "06": .50, "07": .70, "08": .95,
             "09": 1.0, "10": 1.0, "11": 1.0, "12": 1.0, "13": 1.0}
@@ -153,23 +153,35 @@ def streets(slug: str, bounds) -> gpd.GeoSeries:
     f = DIR / f"osm_roads_{slug}.geojson"
     if not f.exists():
         name = CITIES[slug][1]
-        # the streets in the city's box, trimmed to its own limits below (qc_bounds), so neighbouring cities' streets stay out;
-        # a plain box query, as some Overpass servers refuse the area search by name
-        q = (f'[out:json][timeout:180];way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service)$"]'
-             f'({bounds[1]:.4f},{bounds[0]:.4f},{bounds[3]:.4f},{bounds[2]:.4f});out geom;')
-        for attempt, url in enumerate(["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter",
-                                       "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]):
-            try:
-                r = requests.post(url, data={"data": q}, timeout=600, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
-                r.raise_for_status()
-                break
-            except requests.RequestException:
-                if attempt == 3:
-                    raise
-                time.sleep(20)
-        feats = [{"type": "Feature", "properties": {"highway": el["tags"].get("highway")},
-                  "geometry": {"type": "LineString", "coordinates": [[pt["lon"], pt["lat"]] for pt in el["geometry"]]}}
-                 for el in r.json()["elements"] if el.get("type") == "way" and len(el.get("geometry", [])) > 1]
+        # the streets in the city's box, in tiles of about 5 km (public Overpass servers drop heavy queries), each way
+        # once by its id, then trimmed to the city's own limits (qc_bounds) so neighbouring cities' streets stay out
+        mirrors = ["https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+                   "https://overpass-api.de/api/interpreter"]
+        west, south, east, north = bounds[0], bounds[1], bounds[2], bounds[3]
+        ny, nx = max(1, math.ceil((north - south) / 0.045)), max(1, math.ceil((east - west) / 0.065))
+        seen, feats = set(), []
+        for i in range(ny):
+            for j in range(nx):
+                box = (south + (north - south) * i / ny, west + (east - west) * j / nx, south + (north - south) * (i + 1) / ny, west + (east - west) * (j + 1) / nx)
+                q = (f'[out:json][timeout:120];way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service)$"]'
+                     f'({box[0]:.5f},{box[1]:.5f},{box[2]:.5f},{box[3]:.5f});out geom;')
+                time.sleep(2)  # a gentle pace: the public servers refuse bursts
+                for attempt in range(15):
+                    try:
+                        r = requests.post(mirrors[attempt % len(mirrors)], data={"data": q}, timeout=180, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
+                        r.raise_for_status()
+                        els = r.json()["elements"]
+                        break
+                    except (requests.RequestException, ValueError):
+                        time.sleep(min(60, 5 * (attempt + 1)))
+                else:
+                    raise RuntimeError(f"{name}: no Overpass server answered for tile {i},{j}")
+                for el in els:
+                    if el.get("type") == "way" and el["id"] not in seen and len(el.get("geometry", [])) > 1:
+                        seen.add(el["id"])
+                        feats.append({"type": "Feature", "properties": {"highway": el["tags"].get("highway")},
+                                      "geometry": {"type": "LineString", "coordinates": [[pt["lon"], pt["lat"]] for pt in el["geometry"]]}})
+        print(f"  {name}: {len(feats):,} street ways from {ny * nx} tiles", flush=True)
         from .qc_bounds import boundary  # here, not at the top: qc_bounds imports this module
         g = gpd.GeoDataFrame.from_features(feats, crs=4326)
         g = gpd.clip(g, boundary(slug).to_crs(4326).iloc[0].buffer(0))
@@ -180,6 +192,8 @@ def streets(slug: str, bounds) -> gpd.GeoSeries:
 
 def build(slug: str) -> None:
     code, name, centre = CITIES[slug]
+    from .quebec_regions import ensure_roll  # here, not at the top: it imports this module
+    ensure_roll([code])  # a city new to the study isn't in the roll extract yet
     cats, fn = finance(code)
     p, roll = lots(code, cats)
     from .qc_bounds import boundary  # the city's own limits: a few roll points sit far outside them (two Gatineau units near Trois-Rivières and south of Montréal)
@@ -191,7 +205,7 @@ def build(slug: str) -> None:
     total = sum(fn.values())
     spend = {"streets": (fn["transport"] + fn["hygiene"]), "every_lot": (fn["leisure"] + fn["financing"])}
     spend["taxed_lot"] = total - spend["streets"] - spend["every_lot"]
-    bounds = gpd.GeoSeries([p.geometry.union_all().envelope], crs=CRS).to_crs(4326).total_bounds
+    bounds = p.to_crs(4326).total_bounds  # the lots' bounds, empty shapes skipped (a union of them can come out empty: NaN bounds)
     cost, info = spread(p, streets(slug, bounds), spend)
     k = p["tax"].sum() / cost.sum()
     p["cost"] = cost * k

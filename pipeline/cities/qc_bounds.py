@@ -17,7 +17,7 @@ from shapely.ops import linemerge, polygonize, unary_union
 
 from . import quebec as Q
 
-MIRRORS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]  # the one answering first
+MIRRORS = ["https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"]
 
 
 def boundary(slug: str) -> gpd.GeoSeries:
