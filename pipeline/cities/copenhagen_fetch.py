@@ -133,6 +133,20 @@ def valuations(batch: int = 100) -> None:
     print(f"{len(x):,} cross-references for {x['BFEnummer'].nunique():,} properties; {len(v):,} valuations, years {sorted(v['aar'].dropna().unique().tolist())[-4:]}", flush=True)
 
 
+def homes() -> None:
+    """The building register's buildings in Copenhagen: dwellings with and without kitchens, floor areas, storeys,
+    the parcel each stands on and its point."""
+    rows = pages("BBR", "BBR_Bygning", f'{BT}, where: {{kommunekode: {{eq: "{KOMMUNE}"}}}}',
+                 "id_lokalId status byg021BygningensAnvendelse byg024AntalLejlighederMedKoekken byg025AntalLejlighederUdenKoekken "
+                 "byg038SamletBygningsareal byg039BygningensSamledeBoligAreal byg040BygningensSamledeErhvervsAreal byg041BebyggetAreal "
+                 "byg054AntalEtager jordstykke byg404Koordinat { wkt }")
+    g = gpd.GeoDataFrame(pd.DataFrame(rows).drop(columns=["byg404Koordinat"]),
+                         geometry=shapely.from_wkt([(r.get("byg404Koordinat") or {}).get("wkt") for r in rows]), crs=25832)
+    g.to_file(D / "buildings.gpkg", driver="GPKG")
+    n = pd.to_numeric(g["byg024AntalLejlighederMedKoekken"], errors="coerce").fillna(0) + pd.to_numeric(g["byg025AntalLejlighederUdenKoekken"], errors="coerce").fillna(0)
+    print(f"{len(g):,} buildings, {n.sum():,.0f} dwellings, statuses {g['status'].value_counts().head(4).to_dict()}", flush=True)
+
+
 if __name__ == "__main__":
     for step in sys.argv[1:] or ["parcels", "outlines"]:
         globals()[step]()
