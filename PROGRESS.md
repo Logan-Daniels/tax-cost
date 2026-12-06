@@ -5,6 +5,15 @@ property tax against its share of what City services cost. Logan asked (21 Octob
 cities, choosing those with the best data on the cost of municipal services against tax revenue. This repo holds the
 multi-city version; Vancouver stays as the detailed case study and joins the comparison.
 
+## Overnight roadmap (Logan's answers, 5 December 2026: work through these unsupervised, in order, one item or batch per "Continue")
+
+1. Make this repo public (he said yes, after checking the sources' licences): scan the whole history for secrets, check every source family's licence, add a README (what it is, how to run, sources and licences) and a LICENSE for the code, flip the visibility with gh, then link the code from the page (the facts block's Code line).
+2. Dashboard options: a cost-rule switch for the headline figures and land-use bars with ranges from robustness.json (cities only; say so for regions), a per-home view (tax minus cost per home where homes are counted), and two places side by side at the same scale.
+3. City-by-city stories: a short "What shapes this map" for each of the 48 places (tax system in plain words, what pays most and least, anything unusual), figures computed, facts checked; a worked example of one hectare and a small glossary.
+4. A methods note as a PDF (method, sources by place, validation, robustness), and validation against more published cost-of-services studies than Urban3's.
+5. More cities, global first: places whose property taxes resemble North America's (Australia's and New Zealand's council rates on land or capital values), then others with open values and budgets; if good data aren't open, more British (Valuation Office council tax and business rates), US and Quebec cities.
+6. A bolder design for this page (he said free to go bolder here): an intro, richer tooltips, phone controls, polish.
+
 ## Picking this up again (read this first)
 
 - Where things are. Pipeline: ~/Documents/GitHub/tax-cost (private; run Python with ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.<module> from the repo root). Site: ~/Documents/GitHub/logan-daniels.com: the page is src/content/projects/tax-cost.mdx, the dashboard src/components/TaxCostDashboard.astro, the charts TaxCostCharts.astro (also OnThisPage, MethodSteps, ProjectFacts); data in src/data/tax-cost/ (cities.json, notes.json, gaps.json, robustness.json, build.json, density.json, sources.json, systems.json) and public/data/tax-cost/<slug>/grid.json. The page before the redesign is tagged tax-cost-v1 in the site repo.
