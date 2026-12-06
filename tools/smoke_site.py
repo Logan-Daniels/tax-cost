@@ -4,13 +4,16 @@ there and nothing throws; for a region (and London) it also picks one of its mun
 
     ~/Documents/GitHub/vancouver-land/.venv/bin/python tools/smoke_site.py [https://logan-daniels.com] > logs/smoke.log
 """
-import json, re, subprocess, sys, time, urllib.request
+import os, json, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 import websocket
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://logan-daniels.com").rstrip("/") + "/projects/tax-cost/"
 CH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 places = json.loads((Path.home() / "Documents/GitHub/logan-daniels.com/src/data/tax-cost/cities.json").read_text())["cities"]
+# SMOKE_ONLY=slug,slug checks just those places (after a change to a few of them)
+if os.environ.get("SMOKE_ONLY"):
+    places = [p for p in places if p["slug"] in os.environ["SMOKE_ONLY"].split(",")]
 proc = subprocess.Popen([CH, "--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--remote-debugging-port=9336",
                          "--window-size=1280,900", "--user-data-dir=/tmp/cdp-smoke", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
