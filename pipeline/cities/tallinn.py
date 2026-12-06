@@ -111,7 +111,7 @@ def build() -> None:
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": "tallinn", "name": "Tallinn", "country": "Estonia", "centre": [59.4370, 24.7536], "year": 2026, "currency": "EUR", "heights": False}
+    meta = {"slug": "tallinn", "name": "Tallinn", "country": "Estonia", "centre": [59.4370, 24.7536], "year": 2026, "currency": "EUR", "heights": False, "tax_word": "land tax"}
     write_grid(g, CRS, WEB / "tallinn" / "grid.geojson", meta)
     groups = groups_table(p, LABELS)
     for r in groups:

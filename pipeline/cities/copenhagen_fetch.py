@@ -147,6 +147,17 @@ def homes() -> None:
     print(f"{len(g):,} buildings, {n.sum():,.0f} dwellings, statuses {g['status'].value_counts().head(4).to_dict()}", flush=True)
 
 
+def units() -> None:
+    """The building register's units in Copenhagen (BBR_Enhed): homes are the units whose use (enh020) is residential;
+    the building counts (byg024, byg025) come back empty from this register version, so homes are counted here."""
+    rows = pages("BBR", "BBR_Enhed", f'{BT}, where: {{kommunekode: {{eq: "{KOMMUNE}"}}}}',
+                 "id_lokalId status bygning enh020EnhedensAnvendelse enh026EnhedensSamledeAreal enh027ArealTilBeboelse enh028ArealTilErhverv")
+    df = pd.DataFrame(rows)
+    df.to_csv(D / "units.csv", index=False)
+    use = pd.to_numeric(df["enh020EnhedensAnvendelse"], errors="coerce")
+    print(f"{len(df):,} units; residential (use 110-190) {int(use.between(110, 199).sum()):,}; statuses {df['status'].value_counts().head(5).to_dict()}", flush=True)
+
+
 if __name__ == "__main__":
     for step in sys.argv[1:] or ["parcels", "outlines"]:
         globals()[step]()
