@@ -9,6 +9,7 @@
  "year": 2026,
  "currency": "EUR",
  "heights": false,
+ "tax_word": "land tax",
  "tax_total": 36400000.0,
  "budget": {
   "street_km": 2179.1978520706207,

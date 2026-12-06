@@ -75,7 +75,8 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     owner["ssl"] = owner["SSL"].astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
     t = arcgis(ITSPE, FIELDS, DIR / "itspe.json", False)
     t["ssl"] = t["SSL"].astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
-    t["tax"] = pd.to_numeric(t["ANNUALTAX"], errors="coerce").fillna(0)
+    # a negative annual tax (98 records, -$98,694 in all, mostly vacant lots) is a credit or refund carried on the roll, not tax levied
+    t["tax"] = pd.to_numeric(t["ANNUALTAX"], errors="coerce").fillna(0).clip(lower=0)
     t["value"] = pd.to_numeric(t["ASSESSMENT"], errors="coerce").fillna(0)
     t["land"] = pd.to_numeric(t["NEWLAND"], errors="coerce").fillna(0)
     t["built"] = pd.to_numeric(t["NEWIMPR"], errors="coerce").fillna(0) > 0

@@ -67,12 +67,29 @@ def group(u: str) -> str:
 
 def suburb_lots(p: gpd.GeoDataFrame, rate: float) -> gpd.GeoDataFrame:
     num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0)  # noqa: E731
+    # Dakota County writes -9999 for a value it doesn't have: a missing value, not a number (read as one, it gave
+    # 6,404 parcels a large negative tax)
+    raw = lambda c: pd.to_numeric(p[c], errors="coerce").where(lambda v: v != -9999)  # noqa: E731
     p = p.copy()
-    p["value"], p["land"], p["ntc"] = num("EMV_TOTAL"), num("EMV_LAND"), num("TAX_CAPAC")
-    p["built"] = num("EMV_BLDG") > 0
+    p["value"], p["land"], p["ntc"] = raw("EMV_TOTAL").fillna(0).clip(lower=0), raw("EMV_LAND").fillna(0).clip(lower=0), raw("TAX_CAPAC")
+    p["built"] = raw("EMV_BLDG").fillna(0) > 0
     p["group"] = p["USECLASS1"].map(group)
     exempt = p["TAX_EXEMPT"].astype(str).eq("Y")
     p.loc[exempt, "group"] = "exempt"
+    # tax capacity missing, or below zero (Carver records some commercial and industrial parcels' capacity net of an
+    # adjustment, negative though they pay tax): the city's median ratio of capacity to market value for the same use,
+    # times the parcel's market value; nothing where the market value is missing too
+    ok = p["ntc"].notna() & (p["ntc"] >= 0) & (p["value"] > 0) & ~exempt
+    ratio = (p.loc[ok, "ntc"] / p.loc[ok, "value"]).groupby(p.loc[ok, "group"]).median()
+    # only the placeholder and the negative records: a capacity simply left blank stays nothing, as before (a blank can
+    # mark a parcel that pays no tax, and Scott County leaves every parcel's blank)
+    placeholder = pd.to_numeric(p["TAX_CAPAC"], errors="coerce").eq(-9999)
+    bad = ~exempt & (placeholder | (p["ntc"] < 0))
+    if bad.any():
+        p.loc[bad, "ntc"] = p.loc[bad, "group"].map(ratio).fillna(float(ratio.median()) if len(ratio) else 0.0) * p.loc[bad, "value"]
+        est = bad & (p["value"] > 0) & p["group"].map(ratio).notna()
+        print(f"    {int(bad.sum()):,} parcels with the -9999 placeholder or a negative tax capacity: {int(est.sum()):,} estimated from their market value, the rest untaxed", flush=True)
+    p["ntc"] = p["ntc"].fillna(0).clip(lower=0)
     p.loc[exempt, "ntc"] = 0.0
     p["homes_roll"] = num("NUM_UNITS").where(p["group"].isin(["houses", "condos", "apartments"]) & p["units_roll"], 0.0)  # counties that count dwellings
     p["key"] = p.geometry.normalize().to_wkb(hex=True)

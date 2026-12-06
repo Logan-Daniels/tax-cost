@@ -88,6 +88,10 @@ DENSITY = ("homes", "floor")  # dwelling units, and building floor area in squar
 
 def grid(lots: gpd.GeoDataFrame, cols: list[str]) -> pd.DataFrame:
     """Every lot's columns shared over 100 m squares by area of overlap; one row per square with any lot in it."""
+    for c in ("tax", "cost"):
+        if c in lots and (pd.to_numeric(lots[c], errors="coerce") < 0).any():
+            neg = pd.to_numeric(lots[c], errors="coerce")
+            print(f"  WARNING: {int((neg < 0).sum()):,} lots with negative {c} ({neg[neg < 0].sum():,.0f}): a lot can't pay less than nothing; check the source", flush=True)
     xmin, ymin, xmax, ymax = lots.total_bounds
     x0, y0 = np.floor(xmin / CELL) * CELL, np.floor(ymin / CELL) * CELL
     nx, ny = int(np.ceil((xmax - x0) / CELL)), int(np.ceil((ymax - y0) / CELL))

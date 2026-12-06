@@ -45,7 +45,9 @@ def audit(slug: str) -> dict:
     limit = MAX_COVER_POINTS if slug in POINTS else MAX_COVER
     total = sum(costs) or 1
     stack = 100 * sum(p["c"] for p in P if (p.get("p") or 0) > limit and p["c"] > 0) / total
-    flags = ([f"squares over {limit}% covered carry {stack:.2f}% of its costs (worst {worst}%)"] if stack > MIN_STACK_SHARE else []) + \
+    negative = sum(1 for p in P if (p.get("t") or 0) < 0 or (p.get("c") or 0) < 0)  # no square can pay or cost less than nothing
+    flags = ([f"{negative:,} squares with negative tax or cost"] if negative else []) + \
+            ([f"squares over {limit}% covered carry {stack:.2f}% of its costs (worst {worst}%)"] if stack > MIN_STACK_SHARE else []) + \
             ([f"outlying squares carry {share:.1f}% of its costs"] if share is not None and share > MAX_OUTLIER_SHARE else [])
     return {"slug": slug, "squares": len(P), "over_150": sum(c > 150 for c in cover), "worst_cover": worst, "stacked_cost_pct": round(stack, 3),
             "outlying_cost_pct": None if share is None else round(share, 2), "flags": flags}

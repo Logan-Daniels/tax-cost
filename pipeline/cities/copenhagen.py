@@ -118,13 +118,80 @@ def build() -> None:
     out["f"] = np.where(num(uu["f"]).values > 0, num(uu["f"]).values, out["f_own"])
     print(f"Copenhagen: {len(out):,} properties ({int((out['n_units'] > 0).sum()):,} divided into {int(out['n_units'].sum()):,} condominium units; "
           f"{both:,} with land values on both the parent and its units: the units' are used); land values DKK {out['g'].sum() / 1e9:,.1f}bn", flush=True)
-    for c in ("juridiskKategoriTekst", "daekningsafgiftPligtKode", "daekningsafgiftPligtTypeKode", "benyttelseKode"):
-        print(f"  {c}: {own[c].value_counts().head(8).to_dict()}", flush=True)
-    raise SystemExit("stop here: read the categories above, then set the public and business rules")
+    # the levies: business properties (type E) pay the business levy on their levy base on top of the land tax; public
+    # ones (the other types: state, region, municipality) pay the public levy instead of the land tax
+    typ = own["daekningsafgiftPligtTypeKode"].fillna("").astype(str).str.strip().values
+    out["business"] = typ == "E"
+    out["public"] = (typ != "") & (typ != "E")
+    raw_land = np.where(out["public"], 0.0, 0.8 * out["g"] * 0.0051)
+    raw_business = np.where(out["business"], 0.8 * out["f"] * 0.0127, 0.0)
+    raw_public = np.where(out["public"], out["g"] + out["f"], 0.0)
+    k = {"land_tax": TOTALS["land_tax"] / raw_land.sum(), "business_levy": TOTALS["business_levy"] / max(raw_business.sum(), 1),
+         "public_levy": TOTALS["public_levy"] / max(raw_public.sum(), 1)}
+    out["tax"] = raw_land * k["land_tax"] + raw_business * k["business_levy"] + raw_public * k["public_levy"]
+    print(f"  land tax computed DKK {raw_land.sum() / 1e6:,.0f}M (x{k['land_tax']:.2f}); business levy DKK {raw_business.sum() / 1e6:,.0f}M on "
+          f"{int(out['business'].sum()):,} properties (x{k['business_levy']:.2f}); public levy over {int(out['public'].sum()):,} properties", flush=True)
+    # kinds of land: the valuation's use, then the building register's main use where the valuation leaves it open
+    hf = homes_and_floor()
+    out = out.join(hf, on="bfe")
+    out[["homes", "floor"]] = out[["homes", "floor"]].fillna(0)
+    use = own["benyttelseKode"].fillna("").astype(str).str.strip().str.zfill(2).values
+    unit_use = u.assign(b=u["benyttelseKode"].fillna("").astype(str).str.zfill(2)).groupby("samletFastEjendomLokalId")["b"].agg(lambda x: x.mode().iat[0] if len(x) else "")
+    uu_use = unit_use.reindex(out["bfe"].astype(str)).fillna("").values
+    bbr = [kind_from_bbr(v) for v in out["bbr_use"].values]
+    def kind(i: int) -> str:
+        if out["public"].iat[i] or (out["tax"].iat[i] <= 0):
+            return "public"
+        if out["n_units"].iat[i] > 0:
+            return "houses" if uu_use[i] in ("26", "27") else "commercial" if uu_use[i] in ("22", "23") else "industrial" if uu_use[i] == "24" else "flats"
+        c = use[i]
+        if c in ("01", "41"):
+            return bbr[i] if bbr[i] in ("houses", "flats") else ("flats" if out["homes"].iat[i] > 2 else "houses")
+        if c in ("02", "03", "22", "23", "33", "34", "42"):
+            return "commercial"
+        if c in ("04", "24"):
+            return "industrial"
+        if c in ("08",):
+            return "houses"
+        if c in ("31", "20", "21", "25"):
+            return "flats"
+        if c == "09":
+            return "vacant"
+        return bbr[i] or "other"
+    out["group"] = [kind(i) for i in range(len(out))]
+    out["value"], out["land"] = out["g"], out["g"]
+    out["taxed"] = out["tax"] > 0
+    out["served"] = out["taxed"] & (out["floor"] > 0)
+    shape = shapely.union_all(out.geometry.values).buffer(30)
+    rules, left = budget()
+    cost, info = spread(out, streets(shape), rules)
+    kc = out["tax"].sum() / cost.sum()
+    out["cost"] = cost * kc
+    out["net"] = out["tax"] - out["cost"]
+    out["cls"] = out["group"].map(CLASS).fillna("other")
+    out.loc[out["cls"].eq("multi") & (out["storeys"] >= 5), "cls"] = "tower"
+    g = grid(out, ["tax", "cost", "net", "value", "land"])
+    meta = {"slug": "copenhagen", "name": "Copenhagen", "country": "Denmark", "centre": [55.6761, 12.5683], "year": 2026, "currency": "DKK",
+            "heights": True, "tax_word": "land tax and property levies"}
+    write_grid(g, CRS, WEB / "copenhagen" / "grid.geojson", meta)
+    groups = groups_table(out, LABELS)
+    for r in groups:
+        r["class"] = CLASS.get(r["key"], "other")
+    summary = {**meta, "tax_total": float(out["tax"].sum()), "budget": {**info, "rules": rules, "left_out_by_function": left},
+               "cost_to_tax": float(kc), "left_out": float(sum(left.values())), "lot_ha": float(out.geometry.area.sum() / 1e4),
+               "cells": int(len(g)), "cells_surplus": int((g.net > 0).sum()), "cells_deficit": int((g.net < 0).sum()),
+               "surplus_total": float(g.net[g.net > 0].sum()), "median_net": float(g.net.median()), "groups": groups,
+               "taxes": {"totals_2026": TOTALS, "scale": k, "valuation_years": own["aar"].value_counts().sort_index().tail(4).to_dict()}}
+    write_json(WEB / "copenhagen" / "summary.json", summary, pretty=True)
+    print(f"Copenhagen: tax DKK {out['tax'].sum() / 1e6:,.0f}M; spending DKK {sum(rules.values()) / 1e6:,.0f}M spread ({info.get('placed_pct', 0):.0f}% of street points placed), "
+          f"costs scaled x{kc:.3f}; homes {out['homes'].sum():,.0f}; {len(g):,} squares, {summary['cells_surplus']:,} above zero", flush=True)
+    for r in groups:
+        print(f"  {r['label']}: tax DKK {r['tax_ha']:,.0f}/ha, cost DKK {r['cost_ha']:,.0f}/ha on {r['lot_ha']:,.0f} ha (ratio {r['ratio'] or 0:.2f})")
 
 
 if __name__ == "__main__":
     build()
+    raise SystemExit
     r, o = budget()
     print({k: f"DKK {v / 1e6:,.0f}M" for k, v in r.items()}, f"| left out DKK {sum(o.values()) / 1e6:,.0f}M:",
           {k: round(v / 1e6) for k, v in sorted(o.items(), key=lambda kv: -kv[1])[:8]})

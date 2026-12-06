@@ -36,6 +36,15 @@
   "flags": []
  },
  {
+  "slug": "copenhagen",
+  "squares": 9976,
+  "over_150": 281,
+  "worst_cover": 280,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "dc",
   "squares": 16520,
   "over_150": 397,
@@ -208,8 +217,8 @@
  },
  {
   "slug": "greater-washington",
-  "squares": 334812,
-  "over_150": 10083,
+  "squares": 379105,
+  "over_150": 18527,
   "worst_cover": 454,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": null,

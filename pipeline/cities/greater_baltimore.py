@@ -32,6 +32,10 @@ DIR = RAW / "maryland"
 MEMBERS = {"BACI": "Baltimore City", "ANNE": "Anne Arundel", "BACO": "Baltimore County", "CARR": "Carroll", "HARF": "Harford", "HOWA": "Howard",
            "QUEE": "Queen Anne's"}
 FIPS = ["24510", "24003", "24005", "24013", "24025", "24027", "24035"]
+# every Maryland jurisdiction's SDAT code to its Census code: Greater Washington's Maryland counties come through here too
+MD_FIPS = {"ALLE": "24001", "ANNE": "24003", "BACO": "24005", "CALV": "24009", "CARO": "24011", "CARR": "24013", "CECI": "24015", "CHAR": "24017",
+           "DORC": "24019", "FRED": "24021", "GARR": "24023", "HARF": "24025", "HOWA": "24027", "KENT": "24029", "MONT": "24031", "PRIN": "24033",
+           "QUEE": "24035", "STMA": "24037", "SOME": "24039", "TALB": "24041", "WASH": "24043", "WICO": "24045", "WORC": "24047", "BACI": "24510"}
 KEEP = {"S1200", "S1400", "S1730"}
 GROUPS = {**BC.GROUPS, "U": "condos", "A": "farm", "CA": "other", "MA": "other", "TH": "houses"}
 LABELS = {**BC.LABELS, "houses": "Houses and townhouses", "farm": "Agricultural"}
@@ -44,7 +48,7 @@ def county_land(code: str):
     f = RAW / "census" / "cb_2023_us_county_500k.zip"
     if not f.exists():
         return None
-    fips = FIPS[list(MEMBERS).index(code)]
+    fips = MD_FIPS[code]
     c = gpd.read_file(f"zip://{f}", where=f"GEOID = '{fips}'").to_crs(CRS)
     return shapely.union_all(c.geometry.values) if len(c) else None
 
