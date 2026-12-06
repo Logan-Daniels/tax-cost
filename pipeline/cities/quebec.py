@@ -29,8 +29,9 @@ DP = DIR / "Donn__es-pr__visionnelles-non-audit__es-2026-SimpleOccurrence.csv"
 REAL = DIR / "Donn__es-r__elles-2025-SimpleOccurrence.csv"
 CITIES = {"quebec": ("23027", "Québec", [46.8139, -71.2080]), "laval": ("65005", "Laval", [45.6066, -73.7124]),
           "gatineau": ("81017", "Gatineau", [45.4765, -75.7013]), "longueuil": ("58227", "Longueuil", [45.5312, -73.5181]),
-          "sherbrooke": ("43027", "Sherbrooke", [45.4042, -71.8929]), "trois-rivieres": ("37067", "Trois-Rivières", [46.3432, -72.5477]),
-          "saguenay": ("94068", "Saguenay", [48.4280, -71.0686])}
+          "sherbrooke": ("43027", "Sherbrooke", [45.4042, -71.8929])}
+# Waiting on their streets (Overpass was down on 6 December 2026); add them back to CITIES to build them, then run the
+# robustness rules for both: "trois-rivieres": ("37067", "Trois-Rivières", [46.3432, -72.5477]), "saguenay": ("94068", "Saguenay", [48.4280, -71.0686])
 # the share of a unit's value taxed as non-residential, by the roll's class (the top of each class's range)
 NR_SHARE = {"1A": .005, "1B": .01, "1C": .02, "02": .04, "03": .08, "04": .15, "05": .30, "06": .50, "07": .70, "08": .95,
             "09": 1.0, "10": 1.0, "11": 1.0, "12": 1.0, "13": 1.0}
