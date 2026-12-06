@@ -14,7 +14,7 @@ import requests
 from ..common import RAW
 
 DIR = RAW / "london"
-OA = "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Output_Areas_2021_EW_BGC_V2/FeatureServer/0/query"
+OA = "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/OA_2021_EW_BGC_V2_RUC/FeatureServer/0/query"
 BOX = {"geometry": "-0.52,51.28,0.34,51.70", "geometryType": "esriGeometryEnvelope", "inSR": 4326, "spatialRel": "esriSpatialRelIntersects"}
 
 
