@@ -7,6 +7,8 @@ file (condominium units drawn as stacked copies of their building's lot are grou
 """
 from __future__ import annotations
 
+import re
+
 import json
 import time
 
@@ -14,7 +16,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "milwaukee", 32616  # WGS 84 / UTM zone 16N
 DIR = RAW / SLUG
@@ -70,6 +72,9 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["built"] = (num("BLDG_AREA") > 0) | (num("NumberOfBu") > 0)
     p["storeys"] = num("NR_STORIES")
     p["group"] = p["FK_LandUse"].map(group)
+    raw = (DIR / "landusecode.csv").read_text(errors="ignore").replace("\r", "\n")  # old Mac line endings
+    codes = dict(re.findall(r'"(\d+)","([^"]*)"', raw))
+    p["desc"] = p["FK_LandUse"].astype(str).str.replace(r"\.0$", "", regex=True).map(codes).fillna("")
     # density: building area (square feet to m²), and dwelling units from the Master Property File (MPROP), on
     # residential land uses only (its NR_UNITS also counts hotel rooms, storage units and the like)
     p["floor"] = num("BLDG_AREA") * 0.092903
@@ -78,7 +83,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     units = pd.to_numeric(mp["NR_UNITS"], errors="coerce").fillna(0).groupby(mp["TAXKEY"].str.zfill(10)).sum()
     p["homes"] = p["Taxkey"].astype(str).str.zfill(10).map(units).fillna(0)
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
-    agg = p.groupby("key").agg(assessed=("assessed", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), storeys=("storeys", "max"),
+    agg = p.groupby("key").agg(desc=("desc", "first"), assessed=("assessed", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), storeys=("storeys", "max"),
                                homes=("homes", "sum"), floor=("floor", "sum"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
@@ -123,6 +128,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Milwaukee", "country": "United States", "centre": [43.0389, -87.9065], "year": 2026, "currency": "USD", "heights": True}

@@ -10,7 +10,7 @@ import zipfile
 import geopandas as gpd
 import pandas as pd
 
-from ..common import census_blocks, census_homes, TOWER_STOREYS, RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, census_blocks, census_homes, TOWER_STOREYS, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "boston", 26986  # NAD83 / Massachusetts Mainland, metres
 DIR = RAW / SLUG
@@ -59,16 +59,18 @@ def lots() -> gpd.GeoDataFrame:
     cp = a["LU"].astype(str).str.split(" - ").str[0].str.strip().eq("CP")
     a.loc[cp & a[cp].duplicated("GIS_ID").reindex(a.index, fill_value=False), "floor"] = 0.0
     a["lu"] = a["LU"].astype(str).str.split(" - ").str[0].str.strip()
+    a["desc"] = a["LU_DESC"].fillna("").astype(str) + " | " + a["BLDG_TYPE"].fillna("").astype(str)
     # a building's storeys: the houses' floors, or the highest floor any of its condominium units is on
     a["storeys"] = pd.concat([pd.to_numeric(a["RES_FLOOR"], errors="coerce"), pd.to_numeric(a["CD_FLOOR"], errors="coerce")], axis=1).max(axis=1)
     lu = a.groupby("gid")["lu"].agg(lambda s: "CM" if s.isin(["CM", "CD", "CP"]).any() else s.mode().iat[0])
-    by = a.groupby("gid")[["tax", "land", "value", "floor"]].sum().assign(lu=lu, storeys=a.groupby("gid")["storeys"].max())
+    by = a.groupby("gid")[["tax", "land", "value", "floor"]].sum().assign(lu=lu, storeys=a.groupby("gid")["storeys"].max(),
+                                                                    desc=a.sort_values("value", ascending=False).groupby("gid")["desc"].first())
     z = zipfile.ZipFile(PARCELS)
     p = gpd.read_file(f"zip://{PARCELS}!{next(n for n in z.namelist() if n.endswith('.geojson'))}").to_crs(CRS)
     p["gid"] = p["MAP_PAR_ID"].astype(str).str.strip()
     p["geometry"] = p.geometry.make_valid().buffer(0)  # some polygons cross themselves
     p = p.dissolve(by="gid").reset_index()[["gid", "geometry"]]  # a few parcels come in pieces
-    p = p.merge(by, left_on="gid", right_index=True, how="left").fillna({"tax": 0, "land": 0, "value": 0, "floor": 0, "lu": "", "storeys": 0})
+    p = p.merge(by, left_on="gid", right_index=True, how="left").fillna({"tax": 0, "land": 0, "value": 0, "floor": 0, "lu": "", "storeys": 0, "desc": ""})
     p["group"] = p["lu"].map(GROUPS).fillna("other")
     p.loc[(p["tax"] <= 0) & (p["group"] != "exempt"), "group"] = "exempt"  # untaxed land, whatever its use
     p["taxed"] = p["tax"] > 0
@@ -102,6 +104,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
     p.loc[p["cls"].eq("multi") & (p["storeys"].fillna(0) >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Boston", "country": "United States", "centre": [42.3601, -71.0589], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}

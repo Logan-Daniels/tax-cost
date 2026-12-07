@@ -7,6 +7,8 @@ county, so its property tax is all its own.
 """
 from __future__ import annotations
 
+import re
+
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -15,7 +17,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "baltimore", 32618  # WGS 84 / UTM zone 18N
 DIR = RAW / SLUG
@@ -44,6 +46,28 @@ LABELS = {"houses": "Rowhouses and houses", "apartments": "Apartment buildings",
           "exempt": "Exempt (public, institutional, nonprofit)", "other": "Utilities and other"}
 GROUPS = {"R": "houses", "M": "apartments", "C": "commercial", "CC": "commercial", "CR": "commercial", "RC": "commercial",
           "I": "industrial", "U": "other", "E": "exempt", "EC": "exempt"}
+
+
+def zone_words(z: str) -> str:
+    """Baltimore's zoning districts in the words classify() reads."""
+    z = str(z).upper()
+    if z.startswith("MI"):
+        return "port maritime industrial"
+    if z.startswith("I-2"):
+        return "heavy industry"
+    if z.startswith(("I-1", "IMU", "BSC")):
+        return "light manufacturing"
+    if z.startswith("OS"):
+        return "park open space"
+    if z.startswith("EC"):
+        return "college university campus"
+    if z.startswith("H"):
+        return "hospital campus"
+    if z.startswith("OR"):
+        return "office"
+    if re.match(r"^C-\d", z):
+        return "retail"
+    return ""
 
 
 def fetch() -> gpd.GeoDataFrame:
@@ -82,6 +106,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["value"] = num("CURRLAND") + num("CURRIMPR")
     p["built"] = num("CURRIMPR") > 0
     p["group"] = p["USEGROUP"].astype(str).str.strip().map(GROUPS).fillna("other")
+    p["desc"] = p["ZONECODE"].fillna("").astype(str).map(zone_words)
     p.loc[(p["group"] != "exempt") & ~p["built"] & (p["tax"] > 0), "group"] = "vacant"
     # dwelling units; no floor-area view: STRUCTAREA is missing for most exempt property (hospitals, universities,
     # government), so a floor-area ratio would show the institutions as nearly empty
@@ -90,7 +115,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
     n = p.groupby("key")["BLOCKLOT"].transform("size")
     p.loc[(n > 1) & p["group"].eq("houses"), "group"] = "condos"
-    agg = p.groupby("key").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), homes=("homes", "sum"),
+    agg = p.groupby("key").agg(desc=("desc", "first"), tax=("tax", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), homes=("homes", "sum"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
@@ -133,6 +158,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Baltimore", "country": "United States", "centre": [39.2904, -76.6122], "year": 2026, "currency": "USD"}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

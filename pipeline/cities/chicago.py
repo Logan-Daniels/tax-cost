@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import glob
 import json
+import re
 
 import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "chicago", 26916  # NAD83 / UTM zone 16N
 DIR = RAW / SLUG
@@ -38,6 +39,14 @@ LABELS = {"houses": "Houses and townhouses", "flats": "Two- to six-flats", "apar
           "condos": "Condominiums", "commercial": "Commercial and offices", "industrial": "Industrial", "vacant": "Vacant land",
           "exempt": "Exempt (public, institutional, nonprofit)", "other": "Other"}
 INDUSTRIAL = {"550", "580", "581", "583", "587", "589", "593", "663", "670", "671", "673", "680", "681", "683", "687", "689", "693"}
+
+
+def cook_words(cls) -> str:
+    """Cook County's property classes in the words classify() reads (the Assessor's class definitions)."""
+    c = re.sub(r"\D", "", str(cls))[:3]
+    return {"517": "retail store", "522": "parking garage", "523": "gas station", "526": "greenhouse", "527": "theatre", "528": "bank office",
+            "529": "motel", "530": "supermarket", "531": "shopping center", "532": "bowling", "535": "golf", "591": "office", "592": "retail store"
+            }.get(c, "nonprofit institution" if c[:1] == "4" else "")
 
 
 def group(cls: str) -> str:
@@ -71,8 +80,9 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     u["land"] = pd.to_numeric(u["board_land"], errors="coerce").fillna(0)
     u["built"] = pd.to_numeric(u["board_bldg"], errors="coerce").fillna(0) > 0
     u["group"] = u["class"].map(group)
+    u["desc"] = u["class"].map(cook_words)
     u["tall"] = u["class"].astype(str).str.replace("-", "").str.strip().eq("391")  # apartment buildings over three storeys, seven units or more
-    by = u.groupby("pin10").agg(av=("av", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
+    by = u.groupby("pin10").agg(desc=("desc", "first"), av=("av", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
                                 group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     from .cook_homes import homes_by_pin10
     by["homes"] = pd.Series(by.index.map(homes_by_pin10()), index=by.index).fillna(0.0)  # dwelling units (cook_homes.py)
@@ -116,6 +126,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     p.loc[p["cls"].eq("multi") & p["tall"].astype(bool), "cls"] = "tower"  # the map's mid- and high-rise apartments: class 391
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Chicago", "country": "United States", "centre": [41.8781, -87.6298], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}

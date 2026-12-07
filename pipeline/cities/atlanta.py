@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "atlanta", 26916  # NAD83 / UTM zone 16N
 DIR = RAW / SLUG
@@ -91,6 +91,7 @@ def group_of(c: pd.DataFrame) -> pd.Series:
 def lots() -> gpd.GeoDataFrame:
     c = parcels()
     c["group"] = group_of(c)
+    c["desc"] = np.where(c["cls"].str.startswith("U"), "utility", "")  # the class is all the roll says; OpenStreetMap finds the rest
     # condominium units stacked on their building's outline: the layer repeats the outline for each unit, digitised a little
     # differently each time (one complex: 91 copies within 5 m2), so units share a lot when their centres are within 2 m
     # and their areas within 1%
@@ -101,7 +102,7 @@ def lots() -> gpd.GeoDataFrame:
     c.loc[(n > 1) & c["group"].eq("houses"), "group"] = "condos"
     c["homes"] = c["units"].where(c["group"].isin(["houses", "condos", "apartments"]), 0.0)
     c.loc[c["group"].isin(["houses", "condos"]) & (c["homes"] <= 0), "homes"] = 1.0
-    agg = c.groupby("key").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "max"), impr=("impr", "sum"), homes=("homes", "sum"),
+    agg = c.groupby("key").agg(desc=("desc", "first"), tax=("tax", "sum"), value=("value", "sum"), land=("land", "max"), impr=("impr", "sum"), homes=("homes", "sum"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=c.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
     out["geometry"] = out.geometry.make_valid().buffer(0)
@@ -138,6 +139,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Atlanta", "country": "United States", "centre": [33.76, -84.42], "year": 2026, "currency": "USD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

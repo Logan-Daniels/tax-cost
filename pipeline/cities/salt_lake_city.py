@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "salt-lake-city", 32612  # WGS 84 / UTM zone 12N
 DIR = RAW / SLUG
@@ -61,13 +61,14 @@ def lots() -> gpd.GeoDataFrame:
     p["value"], p["land"] = num("TOTAL_MKT_VALUE"), num("LAND_MKT_VALUE")
     p["built"] = p["value"] > p["land"]
     p["group"] = p["PROP_CLASS"].map(group)
+    p["desc"] = p["PROP_CLASS"].fillna("").astype(str)
     exempt = p["group"].eq("exempt") | p["TAXEXEMPT_TYPE"].notna() & p["TAXEXEMPT_TYPE"].astype(str).ne("")
     p.loc[exempt, "group"] = "exempt"
     p["taxable"] = np.where(exempt, 0.0, p["value"] * np.where(p["PRIMARY_RES"].astype(str).eq("Y"), 0.55, 1.0))
     p["key"] = p.geometry.normalize().to_wkb(hex=True)  # condominium units stacked on their building's outline
     n = p.groupby("key")["PARCEL_ID"].transform("size")
     p.loc[(n > 1) & p["group"].eq("houses"), "group"] = "condos"
-    agg = p.groupby("key").agg(value=("value", "sum"), land=("land", "max"), taxable=("taxable", "sum"), built=("built", "any"),
+    agg = p.groupby("key").agg(desc=("desc", "first"), value=("value", "sum"), land=("land", "max"), taxable=("taxable", "sum"), built=("built", "any"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
     out["geometry"] = out.geometry.make_valid().buffer(0)
@@ -101,6 +102,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Salt Lake City", "country": "United States", "centre": [40.76, -111.89], "year": 2026, "currency": "USD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

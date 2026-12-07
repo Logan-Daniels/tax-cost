@@ -26,7 +26,8 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
+from ..luc_codes import LUC
+from ..common import classify, RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "south-bend", 32616  # WGS 84 / UTM zone 16N
 DIR = RAW / SLUG
@@ -74,10 +75,11 @@ def lots() -> gpd.GeoDataFrame:
     p["land"], p["value"] = num("REALLANDVA"), num("REALLANDVA") + num("REALIMPROV")
     p["built"] = num("REALIMPROV") > 0
     p["group"] = p["CLASSCODE"].map(group)
+    p["desc"] = p["CLASSCODE"].map(lambda c: LUC.get(str(c).strip()[:3], ""))  # the standard class code in words
     share = p["TAXDIST"].astype(str).str.strip().map(DISTRICT).rdiv(CITY_RATE).fillna(0)
     p["tax"] = num("TNETTAX").clip(lower=0) * share
     p["key"] = p.geometry.normalize().to_wkb(hex=True)  # condominium units stacked on their building's outline
-    agg = p.groupby("key").agg(value=("value", "sum"), land=("land", "max"), tax=("tax", "sum"), built=("built", "any"),
+    agg = p.groupby("key").agg(desc=("desc", "first"), value=("value", "sum"), land=("land", "max"), tax=("tax", "sum"), built=("built", "any"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
     out["geometry"] = out.geometry.make_valid().buffer(0)
@@ -110,6 +112,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "South Bend", "country": "United States", "centre": [41.68, -86.25], "year": 2026, "currency": "USD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

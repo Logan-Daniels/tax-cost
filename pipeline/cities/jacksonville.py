@@ -23,7 +23,7 @@ import requests
 import shapely
 import shapely.errors
 
-from ..common import RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, fl_dor_text, RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "jacksonville", 32617  # WGS 84 / UTM zone 17N
 DIR = RAW / SLUG
@@ -80,11 +80,12 @@ def lots() -> gpd.GeoDataFrame:
     p["value"], p["land"], p["tv"] = num("JV"), num("LND_VAL"), num("TV_NSD")
     p["built"] = p["value"] > p["land"]
     p["group"] = p["DOR_UC"].map(group)
+    p["desc"] = p["DOR_UC"].map(fl_dor_text)  # Florida's use code in words
     p["homes"] = num("NO_RES_UNT").where(p["group"].isin(["houses", "condos", "apartments"]), 0.0)
     unit = p.geometry.area < 20  # condominium units and other point-like records
     base = p[~unit].copy()
     base["key"] = base.geometry.normalize().to_wkb(hex=True)
-    agg = base.groupby("key").agg(value=("value", "sum"), land=("land", "max"), tv=("tv", "sum"), built=("built", "any"), homes=("homes", "sum"),
+    agg = base.groupby("key").agg(desc=("desc", "first"), value=("value", "sum"), land=("land", "max"), tv=("tv", "sum"), built=("built", "any"), homes=("homes", "sum"),
                                   group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=base.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
     u = p[unit]
@@ -145,6 +146,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Jacksonville", "country": "United States", "centre": [30.33, -81.66], "year": 2026, "currency": "USD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

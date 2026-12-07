@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import pyogrio
 
-from ..common import RAW, TOWER_STOREYS, WEB, fetch_to, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, TOWER_STOREYS, WEB, fetch_to, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "sf", 7131  # NAD83(2011) / San Francisco CS13, metres
 DIR = RAW / SLUG
@@ -68,12 +68,13 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     ar = pd.read_csv(DIR / "roll_2025_area.csv", dtype=str)
     r["floor"] = r["parcel_number"].map(dict(zip(ar["parcel_number"], pd.to_numeric(ar["property_area"], errors="coerce")))).fillna(0) * 0.092903
     r["group"] = [group(u, c, n) for u, c, n in zip(r["use_code"], r["property_class_code"], r["units"])]
+    r["desc"] = r["use_definition"].fillna("").astype(str)
     parcels = pyogrio.read_dataframe(DIR / "parcels.geojson", columns=["blklot", "mapblklot", "active"])
     parcels = parcels[parcels["active"].astype(str).str.lower() == "true"]
     to_map = dict(zip(parcels["blklot"], parcels["mapblklot"]))
     r["map"] = r["parcel_number"].map(to_map)
     placed = r["map"].notna()
-    by = r[placed].groupby("map").agg(net=("net", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), units=("units", "sum"), storeys=("storeys", "max"),
+    by = r[placed].groupby("map").agg(desc=("desc", "first"), net=("net", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), units=("units", "sum"), storeys=("storeys", "max"),
                                       homes=("homes", "sum"), floor=("floor", "sum"),
                                       group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     shapes = parcels.drop_duplicates("mapblklot").set_index("mapblklot")
@@ -105,6 +106,7 @@ def build() -> None:
     p["net_bal"] = p["tax"] - p["cost"]
     p = p.drop(columns=["net"]).rename(columns={"net_bal": "net"})
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     p.loc[p["cls"].eq("multi") & (p["storeys"].fillna(0) >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "San Francisco", "country": "United States", "centre": [37.7749, -122.4194], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}

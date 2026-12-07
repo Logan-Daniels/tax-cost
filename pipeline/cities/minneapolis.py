@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "minneapolis", 32615  # WGS 84 / UTM zone 15N
 DIR = RAW / SLUG
@@ -61,11 +61,12 @@ def lots() -> gpd.GeoDataFrame:
     p["value"], p["land"], p["ntc"] = num("EMV_TOTAL"), num("EMV_LAND"), num("TAX_CAPAC")
     p["built"] = num("EMV_BLDG") > 0
     p["group"] = p["USECLASS1"].map(group)
+    p["desc"] = p["USECLASS1"].fillna("").astype(str)
     exempt = p["TAX_EXEMPT"].astype(str).eq("Y")
     p.loc[exempt, "group"] = "exempt"
     p.loc[exempt, "ntc"] = 0.0
     p["key"] = p.geometry.normalize().to_wkb(hex=True)  # condominium units stacked on their building's outline
-    agg = p.groupby("key").agg(value=("value", "sum"), land=("land", "max"), ntc=("ntc", "sum"), built=("built", "any"),
+    agg = p.groupby("key").agg(desc=("desc", "first"), value=("value", "sum"), land=("land", "max"), ntc=("ntc", "sum"), built=("built", "any"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
     out["geometry"] = out.geometry.make_valid().buffer(0)
@@ -100,6 +101,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Minneapolis", "country": "United States", "centre": [44.98, -93.27], "year": 2026, "currency": "USD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

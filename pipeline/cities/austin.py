@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "austin", 26914  # NAD83 / UTM zone 14N
 DIR = RAW / SLUG
@@ -65,6 +65,7 @@ def roll() -> pd.DataFrame:
     sc = sc.where(sc.ne(""), m["land_state_cd"].fillna("").str.strip()).str[:2].str.strip()
     m["state"] = sc
     m["group"] = sc.map(GROUP).fillna("other")
+    m["desc"] = sc.map(lambda c: "utility" if str(c).startswith("J") else {"F2": "industrial", "F4": "commercial condominium", "C1": "vacant lot"}.get(str(c), ""))
     m.loc[m["group"].ne("exempt") & sc.str.startswith("J"), "group"] = "other"
     d = pd.read_parquet(DIR / "multifamily_detail.parquet")
     floor = d[d["det_type"].isin(FLOORS)].groupby("prop_id")["area"].sum()
@@ -127,12 +128,12 @@ def lots() -> gpd.GeoDataFrame:
     m.attrs["unplaced"] = {"properties": int(m["parcel"].isna().sum()), "tax": float(m.loc[m["parcel"].isna(), "tax"].sum())}
     m = m[m["parcel"].notna()]
     rank = {"exempt": 0, "other": 1, "farm": 2, "vacant": 3, "industrial": 4, "commercial": 5, "houses": 6, "plexes": 7, "condos": 8, "apartments": 9}
-    a = m.groupby("parcel").agg(tax=("tax", "sum"), value=("market_value", "sum"), homes=("homes", "sum"), n=("tax", "size"),
+    a = m.groupby("parcel").agg(desc=("desc", "first"), tax=("tax", "sum"), value=("market_value", "sum"), homes=("homes", "sum"), n=("tax", "size"),
                                 group=("group", lambda s: max(s, key=lambda x: rank.get(x, 1)) if (s != "exempt").any() else "exempt"))
     # every parcel inside the City (its taxing units include 02) is a lot; those with no City row on the roll (exempt and
     # public land: the roll lists no City row for wholly exempt property) pay nothing
     inside = g["entities"].fillna("").astype(str).str.replace(" ", "").str.split(",").apply(lambda x: "02" in x) | g["pid"].isin(a.index)
-    p = g[inside].merge(a, left_on="pid", right_index=True, how="left")[["pid", "tax", "value", "homes", "n", "group", "geometry"]]
+    p = g[inside].merge(a, left_on="pid", right_index=True, how="left")[["pid", "tax", "value", "homes", "n", "group", "desc", "geometry"]]
     for c in ("tax", "value", "homes", "n"):
         p[c] = p[c].fillna(0.0)
     p["group"] = p["group"].fillna("exempt")
@@ -167,6 +168,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Austin", "country": "United States", "centre": [30.28, -97.74], "year": 2026, "currency": "USD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

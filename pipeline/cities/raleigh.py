@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "raleigh", 32617  # WGS 84 / UTM zone 17N
 DIR = RAW / SLUG
@@ -53,6 +53,7 @@ def lots() -> gpd.GeoDataFrame:
     p["built"] = num("BLDG_VAL") > 0
     cls = p["LAND_CLASS_DECODE"].astype(str).str.strip()
     p["group"] = cls.map(GROUPS).fillna("other")
+    p["desc"] = p["TYPE_USE_DECODE"].fillna("").astype(str) + " | " + p["EXEMPTDESC"].fillna("").astype(str)
     units = num("TOTUNITS")
     housing = cls.isin(["Residential Less Than 10 Acres", "Residential 10 Acres or More", "Apartment", "Retirement Home", "Part Exempt"])
     public_housing = cls.eq("EXEMPT") & p["EXEMPTSTAT"].astype(str).str.strip().eq("PHA")
@@ -61,7 +62,7 @@ def lots() -> gpd.GeoDataFrame:
     p["key"] = p.geometry.normalize().to_wkb(hex=True)  # condominium units stacked on their building's outline
     n = p.groupby("key")["REID"].transform("size")
     p.loc[(n > 1) & p["group"].eq("houses"), "group"] = "condos"
-    agg = p.groupby("key").agg(value=("value", "sum"), land=("land", "max"), taxable=("taxable", "sum"), built=("built", "any"), homes=("homes", "sum"),
+    agg = p.groupby("key").agg(desc=("desc", "first"), value=("value", "sum"), land=("land", "max"), taxable=("taxable", "sum"), built=("built", "any"), homes=("homes", "sum"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
     out["geometry"] = out.geometry.make_valid().buffer(0)
@@ -94,6 +95,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Raleigh", "country": "United States", "centre": [35.78, -78.64], "year": 2026, "currency": "USD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

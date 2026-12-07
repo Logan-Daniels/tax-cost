@@ -15,7 +15,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "la", 2229  # NAD83 / California zone 5 (US feet), as the County draws it; converted to metres below
 METRIC = 32611  # WGS 84 / UTM zone 11N
@@ -101,12 +101,13 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["land"] = num("Roll_LandValue")
     p["built"] = num("Roll_ImpValue") > 0
     p["group"] = p["UseCode"].map(group)
+    p["desc"] = p["UseDescription"].fillna("").astype(str)
     p["homes"], p["floor"] = density(p)
     # condominium units are drawn as copies of their building's lot, stacked: one lot per outline, the units' values summed
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
     n = p.groupby("key")["AIN"].transform("size")
     p.loc[(n > 1) & p["group"].isin(["houses", "condos", "apartments"]), "group"] = "condos"
-    agg = p.groupby("key").agg(value=("value", "sum"), net=("net", "sum"), land=("land", "sum"), built=("built", "any"),
+    agg = p.groupby("key").agg(desc=("desc", "first"), value=("value", "sum"), net=("net", "sum"), land=("land", "sum"), built=("built", "any"),
                                homes=("homes", "sum"), floor=("floor", "sum"), group=("group", lambda g: g.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=METRIC).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
@@ -127,6 +128,7 @@ def build() -> None:
     p["bal"] = p["tax"] - p["cost"]
     p = p.drop(columns=["net"]).rename(columns={"bal": "net"})
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Los Angeles", "country": "United States", "centre": [34.0522, -118.2437], "year": 2026, "currency": "USD"}
     write_grid(g, METRIC, WEB / SLUG / "grid.geojson", meta)

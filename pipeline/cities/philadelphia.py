@@ -13,7 +13,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import census_blocks, census_homes, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, census_blocks, census_homes, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "philadelphia", 32618  # WGS 84 / UTM zone 18N
 DIR = RAW / SLUG
@@ -38,6 +38,21 @@ CLASS = {"houses": "houses", "apartments": "multi", "mixed": "commercial", "comm
 LABELS = {"houses": "Houses (single family and two to four units)", "apartments": "Apartment buildings (more than four units)",
           "mixed": "Mixed use", "commercial": "Commercial, offices and hotels", "industrial": "Industrial", "vacant": "Vacant land",
           "exempt": "Exempt (public, institutional, nonprofit)", "other": "Other"}
+
+
+def zone_words(z: str) -> str:
+    """Philadelphia's zoning districts in the words classify() reads (special purpose districts for the airport, port,
+    parks, institutions and stadiums)."""
+    z = str(z).upper()
+    for key, words in (("SP-AIR", "airport"), ("I-P", "port industrial"), ("SP-PO", "park open space"), ("SP-INS", "institution campus"),
+                       ("SP-STA", "stadium"), ("I-3", "heavy industry")):
+        if z.startswith(key):
+            return words
+    if z.startswith(("I-1", "I-2", "IRMX", "ICMX")):
+        return "light manufacturing"
+    if z.startswith(("CMX", "CA-")):
+        return "retail"
+    return ""
 
 
 def arcgis(url: str, dest) -> gpd.GeoDataFrame:
@@ -76,14 +91,16 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     parcels = parcels[parcels.geometry.area > 0].reset_index(drop=True)
     hit = gpd.sjoin(pts, parcels[["geometry"]], how="inner", predicate="within")
     hit = hit[~hit.index.duplicated()]
-    top = hit.sort_values("market_value", ascending=False).drop_duplicates("index_right").set_index("index_right")["cat"]
+    top_rows = hit.sort_values("market_value", ascending=False).drop_duplicates("index_right").set_index("index_right")
+    top = top_rows["cat"]
     by = hit.groupby("index_right").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), storeys=("storeys", "max"),
                                         floor=("floor", "sum"))
     p = parcels.loc[by.index, ["geometry"]].join(by)
     p["group"] = top.reindex(p.index).map(GROUPS).fillna("other")
+    p["desc"] = (top_rows["zoning"] if "zoning" in top_rows else pd.Series("", index=top_rows.index)).reindex(p.index).fillna("").astype(str).map(zone_words)
     p.loc[p["tax"] <= 0, "group"] = "exempt"
     # parcels with no OPA record (rights of way, some public land) count as exempt land
-    rest = parcels.drop(index=by.index).assign(tax=0.0, value=0.0, land=0.0, floor=0.0, built=False, group="exempt")
+    rest = parcels.drop(index=by.index).assign(tax=0.0, value=0.0, land=0.0, floor=0.0, built=False, group="exempt", desc="")
     p = gpd.GeoDataFrame(pd.concat([p, rest]), geometry="geometry", crs=CRS).reset_index(drop=True)
     p["taxed"] = p["tax"] > 0
     p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
@@ -102,6 +119,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
     p.loc[p["cls"].eq("multi") & (p["storeys"].fillna(0) >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Philadelphia", "country": "United States", "centre": [39.9526, -75.1652], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}

@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "saint-paul", 32615  # WGS 84 / UTM zone 15N
 DIR = RAW / SLUG
@@ -57,6 +57,7 @@ def lots() -> gpd.GeoDataFrame:
     p["homes"] = num("NUM_UNITS")
     p["built"] = num("EMV_BLDG") > 0
     p["group"] = p["USECLASS1"].map(group)
+    p["desc"] = p["USECLASS1"].fillna("").astype(str)
     exempt = p["TAX_EXEMPT"].astype(str).eq("Y")
     p.loc[exempt, "group"] = "exempt"
     p.loc[exempt, "ntc"] = 0.0
@@ -64,7 +65,7 @@ def lots() -> gpd.GeoDataFrame:
     n = p.groupby("key")["COUNTY_PIN"].transform("size")
     p.loc[(n > 1) & p["group"].eq("houses"), "group"] = "condos"
     p.loc[~p["group"].isin(["houses", "condos", "apartments"]), "homes"] = 0.0
-    agg = p.groupby("key").agg(value=("value", "sum"), land=("land", "max"), ntc=("ntc", "sum"), built=("built", "any"), homes=("homes", "sum"),
+    agg = p.groupby("key").agg(desc=("desc", "first"), value=("value", "sum"), land=("land", "max"), ntc=("ntc", "sum"), built=("built", "any"), homes=("homes", "sum"),
                                group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
     out["geometry"] = out.geometry.make_valid().buffer(0)
@@ -97,6 +98,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Saint Paul", "country": "United States", "centre": [44.95, -93.10], "year": 2026, "currency": "USD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

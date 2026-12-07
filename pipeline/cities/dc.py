@@ -14,7 +14,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import stack_agg, merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, stack_agg, merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "dc", 26985  # NAD83 / Maryland, metres (the District's own projection)
 DIR = RAW / SLUG
@@ -81,6 +81,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     t["land"] = pd.to_numeric(t["NEWLAND"], errors="coerce").fillna(0)
     t["built"] = pd.to_numeric(t["NEWIMPR"], errors="coerce").fillna(0) > 0
     t["group"] = t["PROPTYPE"].map(group)
+    t["desc"] = t["PROPTYPE"].fillna("").astype(str)
     t["tall"] = pd.to_numeric(t["USECODE"], errors="coerce").isin([22, 17, 117, 217])  # elevator apartments and vertical condominiums (the codes are numbers)
     # density from the assessor's appraisal records (CAMA): dwelling units (houses' units, one per condominium unit, and
     # apartment buildings' units; hotel rooms and office suites in the commercial file left out) and gross building area
@@ -98,7 +99,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     t["floor"] = t["ssl"].map(floor).fillna(0)
     direct = t[t["ssl"].isin(set(owner["ssl"]))]
     rest = t[~t["ssl"].isin(set(owner["ssl"]))]
-    by = direct.groupby("ssl").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
+    by = direct.groupby("ssl").agg(desc=("desc", "first"), tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
                                    homes=("homes", "sum"), floor=("floor", "sum"), group=("group", "first"))
     p = owner.merge(by, left_on="ssl", right_index=True, how="left").fillna({"tax": 0.0, "value": 0.0, "land": 0.0, "homes": 0.0, "floor": 0.0,
                                                                               "built": False, "tall": False, "group": "other"})
@@ -140,6 +141,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     p.loc[p["cls"].eq("multi") & p["tall"].astype(bool), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Washington", "country": "United States", "centre": [38.9072, -77.0369], "year": 2026, "currency": "USD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}

@@ -279,9 +279,10 @@ def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: b
     p = lots.copy()
     text = p[desc].fillna("").astype(str) if desc in p else pd.Series("", index=p.index)
     cls = p["cls"].fillna("other").replace({"tower": "multi"})
-    moved = text.str.contains(TRANSPORT) & ~cls.isin(["houses", "multi"])
+    mapped = special_share(p) >= 0.5  # at least half inside an airport, railway land, a port or a utility works on OpenStreetMap
+    moved = (text.str.contains(TRANSPORT) | mapped) & ~cls.isin(["houses", "multi"])
     opened = text.str.contains(OPEN_LAND) & cls.isin(["commercial", "industrial"]) & ~moved
-    before = {"moved": int(moved.sum()), "moved_ha": float(p.geometry.area[moved].sum() / 1e4),
+    before = {"moved": int(moved.sum()), "moved_ha": float(p.geometry.area[moved].sum() / 1e4), "by_osm": int((mapped & ~text.str.contains(TRANSPORT) & moved).sum()),
               "moved_from": p.loc[moved, "group"].value_counts().head(6).to_dict() if "group" in p else {}}
     if moved.any() or opened.any():
         p.loc[moved | opened, "group"] = other_group
@@ -316,7 +317,7 @@ def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: b
         one = n.eq(1)
         sub.loc[one[one].index] = hits[one].idxmax(axis=1)
     o = cls.eq("other")
-    sub[o] = np.where(text[o].str.contains(TRANSPORT) | moved[o], "ot", "ox")
+    sub[o] = np.where(text[o].str.contains(TRANSPORT) | moved[o] | mapped[o], "ot", "ox")
     if homes_by_lot and "homes" in p:
         m = cls.eq("multi")
         dens = pd.to_numeric(p.loc[m, "homes"], errors="coerce").fillna(0) / (p.geometry.area[m] / 1e4).clip(lower=1e-6)
@@ -337,6 +338,102 @@ def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: b
             f.write(json.dumps(rec, default=float) + "\n")
     return p
 
+
+
+
+OVERPASS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+_SPECIAL_TAGS = ('way["aeroway"="aerodrome"]', 'relation["aeroway"="aerodrome"]', 'way["landuse"="railway"]', 'relation["landuse"="railway"]',
+                 'way["landuse"="port"]', 'relation["landuse"="port"]', 'way["industrial"="port"]', 'way["power"~"^(plant|substation)$"]',
+                 'relation["power"="plant"]', 'way["man_made"~"^(wastewater_plant|water_works)$"]', 'relation["man_made"~"^(wastewater_plant|water_works)$"]')
+
+
+def osm_special(bounds4326, crs) -> gpd.GeoSeries:
+    """OpenStreetMap's airports, railway land, ports, power plants and substations, and water and wastewater works in a
+    box (west, south, east, north in degrees), as polygons in crs; fetched once per box (tiles of about 0.4 degrees, since
+    the public Overpass servers drop heavy queries) and kept under data/raw/osm_special/."""
+    import hashlib
+    import time
+    import requests
+    w, s_, e, n = [float(v) for v in bounds4326]
+    key = hashlib.md5(f"{w:.3f},{s_:.3f},{e:.3f},{n:.3f}".encode()).hexdigest()[:12]
+    f = RAW / "osm_special" / f"{key}.geojson"
+    if not f.exists():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        feats, seen = [], set()
+        ny, nx = max(1, math.ceil((n - s_) / 0.4)), max(1, math.ceil((e - w) / 0.4))
+        for i in range(ny):
+            for j in range(nx):
+                bb = f"{s_ + i * (n - s_) / ny:.5f},{w + j * (e - w) / nx:.5f},{s_ + (i + 1) * (n - s_) / ny:.5f},{w + (j + 1) * (e - w) / nx:.5f}"
+                q = "[out:json][timeout:180];(" + "".join(f"{t}({bb});" for t in _SPECIAL_TAGS) + ");out geom;"
+                els = None
+                for attempt in range(6):
+                    try:
+                        r = requests.post(OVERPASS[attempt % len(OVERPASS)], data={"data": q}, timeout=240, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
+                        r.raise_for_status()
+                        els = r.json().get("elements", [])
+                        break
+                    except (requests.RequestException, ValueError):
+                        time.sleep(15 * (attempt + 1))
+                if els is None:
+                    raise RuntimeError(f"Overpass failed for {bb}")
+                for el in els:
+                    if (el["type"], el["id"]) in seen:
+                        continue
+                    seen.add((el["type"], el["id"]))
+                    lines = []
+                    if el["type"] == "way" and len(el.get("geometry", [])) >= 4:
+                        lines = [[(pt["lon"], pt["lat"]) for pt in el["geometry"]]]
+                    elif el["type"] == "relation":
+                        lines = [[(pt["lon"], pt["lat"]) for pt in m.get("geometry", [])] for m in el.get("members", []) if m.get("role") in ("outer", "") and len(m.get("geometry", [])) >= 2]
+                    polys = list(shapely.polygonize([shapely.LineString(x) for x in lines if len(x) >= 2]).geoms) if lines else []
+                    tags = el.get("tags", {})
+                    kind = "airport" if tags.get("aeroway") else "rail" if tags.get("landuse") == "railway" else "port" if "port" in (tags.get("landuse"), tags.get("industrial")) else "utility"
+                    feats += [{"type": "Feature", "properties": {"kind": kind}, "geometry": shapely.geometry.mapping(pl)} for pl in polys if pl.area > 0]
+                time.sleep(2)
+        f.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+    g = gpd.read_file(f)
+    if g.empty:
+        return gpd.GeoSeries([], crs=crs)
+    return g.set_crs(4326, allow_override=True).to_crs(crs).geometry.make_valid()
+
+
+def special_share(lots: gpd.GeoDataFrame) -> pd.Series:
+    """Each lot's share of its area inside OpenStreetMap's special land (osm_special), 0 where there's none."""
+    out = pd.Series(0.0, index=lots.index)
+    try:
+        sp = osm_special(lots.to_crs(4326).total_bounds, lots.crs)
+    except Exception as e:  # noqa: BLE001 - no network: the roll's words still classify
+        print(f"  osm_special unavailable ({e}); special land from the roll's words only", flush=True)
+        return out
+    if sp.empty:
+        return out
+    u = shapely.union_all(sp.values)
+    geoms = np.asarray(lots.geometry.values)
+    idx = shapely.STRtree(geoms).query(u, predicate="intersects")
+    if len(idx):
+        a = shapely.area(shapely.intersection(geoms[idx], u))
+        out.iloc[idx] = a / np.maximum(shapely.area(geoms[idx]), 1e-9)
+    return out
+
+
+
+# Florida's Department of Revenue land-use codes (DOR_UC), as published with every county's tax roll, in classify()'s words
+FL_DOR = {"011": "retail store", "012": "retail store office", "013": "department store", "014": "supermarket", "015": "shopping center", "016": "shopping center",
+          "017": "office", "018": "office", "019": "medical office", "020": "airport bus terminal marine terminal", "021": "restaurant", "022": "restaurant",
+          "023": "bank office", "024": "insurance office", "025": "repair service", "026": "service station", "027": "auto dealer", "028": "parking",
+          "029": "wholesale", "030": "florist greenhouse", "032": "theatre", "033": "bar", "034": "bowling arena", "035": "tourist attraction", "038": "golf",
+          "039": "hotel motel", "041": "light manufacturing", "042": "heavy industry", "043": "lumber yard", "044": "packing plant", "045": "brewery",
+          "046": "food processing", "047": "mineral processing heavy", "048": "warehouse distribution", "049": "open storage", "071": "church", "072": "private school college",
+          "073": "hospital", "074": "home for the aged", "075": "nonprofit charitable", "076": "cemetery", "077": "club lodge", "078": "nursing", "079": "cultural",
+          "081": "military government", "082": "park forest recreation", "083": "public school", "084": "college", "085": "hospital", "086": "county government",
+          "087": "state government", "088": "federal government", "089": "municipal government", "091": "utility", "092": "mining petroleum", "094": "road right of way",
+          "096": "sewage solid waste", "097": "park outdoor recreation", "098": "railroad centrally assessed rail"}
+
+
+def fl_dor_text(code) -> str:
+    c = re.sub(r"\D", "", str(code)).zfill(3)[-3:]
+    return FL_DOR.get(c, "")
 
 
 CUBF_HEAVY = ("29", "31", "36", "37", "38")  # paper, primary metals, mineral products, petroleum and coal, chemicals
