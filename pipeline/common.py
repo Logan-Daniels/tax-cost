@@ -287,6 +287,20 @@ def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: b
         p.loc[moved | opened, "group"] = other_group
         cls[moved | opened] = "other"
     before["open_land"] = {"lots": int(opened.sum()), "ha": float(p.geometry.area[opened].sum() / 1e4)}
+    # a commercial lot over 50 ha paying under a tenth of commercial land's usual tax per hectare is mostly
+    # untaxed land under a few taxed leases (an airport's or a university's): it goes to 'other' too
+    if "tax" in p:
+        ha = p.geometry.area / 1e4
+        per = pd.to_numeric(p["tax"], errors="coerce").fillna(0) / ha.clip(lower=1e-6)
+        low = pd.Series(False, index=p.index)
+        for k in ("commercial",):  # not industrial: quarries and plants are often assessed low per hectare and are what they say
+            m = cls.eq(k) & (per > 0)
+            if m.sum() >= 20:
+                low |= cls.eq(k) & (ha > 50) & (per < 0.10 * float(per[m].median()))
+        if low.any():
+            p.loc[low, "group"] = other_group
+            cls[low] = "other"
+        before["large_low_tax"] = {"lots": int(low.sum()), "ha": float(ha[low].sum()), "desc": text[low].str.slice(0, 50).head(6).tolist()}
     p["cls"] = cls
     sub = pd.Series(None, index=p.index, dtype=object)
     for code, rules in RULES_SUB.items():

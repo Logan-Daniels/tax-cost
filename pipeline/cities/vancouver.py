@@ -8,11 +8,13 @@ The Vancouver land study page keeps its own fuller version, which counts the uti
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import geopandas as gpd
+import pandas as pd
 
-from ..common import stack_agg, merge_stacked, census_homes, statcan_das, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, stack_agg, merge_stacked, census_homes, statcan_das, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "vancouver", 26910
 VL = Path.home() / "Documents" / "GitHub" / "vancouver-land"
@@ -22,6 +24,18 @@ BUDGET = {"streets": 142, "every_lot": 192 + 205, "taxed_lot": 526 + 215 + 152 +
 LEFT_OUT = 572  # water, sewers, garbage and district energy
 CLASS = {"houses": "houses", "rt": "houses", "apartments": "multi", "cd1": "multi", "downtown": "commercial", "highstreet": "commercial",
          "commercial": "commercial", "historic": "commercial", "industrial": "industrial", "exempt": "public", "other": "other"}
+
+
+def zone_words(z: str) -> str:
+    """Vancouver's zoning districts in the words classify() reads."""
+    z = str(z).upper()
+    if z.startswith("M-2"):
+        return "heavy industry"
+    if z.startswith(("M-1", "I-", "IC-", "MC-")):
+        return "light manufacturing"
+    if re.match(r"^C-\d", z):
+        return "retail"
+    return ""
 
 
 def build() -> None:
@@ -39,6 +53,13 @@ def build() -> None:
     p["cost"], p["value"] = cost * k, p["value"]
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    # each lot's zoning district from the City's property tax report (its latest year), in words for classify(); homes are
+    # spread from census areas, so no density split
+    r = pd.read_parquet(VL / "data" / "raw" / "property-tax-report.parquet", columns=["land_coordinate", "zoning_district", "report_year"])
+    r = r.sort_values("report_year").drop_duplicates("land_coordinate", keep="last")
+    zone = p["tax_coord"].astype(str).map(r.set_index(r["land_coordinate"].astype(str))["zoning_district"]).fillna("")
+    p["desc"] = zone.map(zone_words) + " | " + zone
+    p = classify(p, other_group="other", homes_by_lot=False)
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Vancouver", "country": "Canada", "centre": [49.2577, -123.1207], "year": 2026, "currency": "CAD"}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

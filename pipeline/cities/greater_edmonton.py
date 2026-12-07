@@ -35,7 +35,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import RAW, WEB, census_homes, grid, groups_table, spread, statcan_das, write_grid, write_json
+from ..common import classify, RAW, WEB, census_homes, grid, groups_table, spread, statcan_das, write_grid, write_json
 from . import edmonton as E
 
 SLUG, CRS = "greater-edmonton", E.CRS
@@ -50,6 +50,12 @@ LEDUC = {"res": 0.006775, "nonres": 0.010137, "streets": (11.974508 + 5.219081) 
 INDUSTRIAL_ZONES = ("IL", "IM", "IH", "IBL", "IBP")
 
 
+def leduc_zone(z: str) -> str:
+    """Leduc's zoning codes in words for classify()."""
+    z = str(z).upper()
+    return "heavy industry" if z.startswith("IH") else "light manufacturing" if z.startswith(("IL", "IBL", "IBP")) else "retail" if z.startswith("C") else "park" if z.startswith(("PS", "OS", "PR")) else z
+
+
 def st_albert() -> gpd.GeoDataFrame:
     s = gpd.read_parquet(RAW / "st-albert" / "parcels.parquet").to_crs(CRS)
     d = s["Assessment_Description"].astype(str)
@@ -58,11 +64,13 @@ def st_albert() -> gpd.GeoDataFrame:
                    d.str.contains("Single Family|Duplex|Mobile"), d.str.contains("Industrial"), d.str.contains("Commercial"), d.str.contains("Agricultural|Farm")],
                   ["exempt", "vacant", "condos", "apartments", "houses", "industrial", "commercial", "farm"], "other")
     s["group"] = g
+    s["desc"] = d
     nonres = d.str.startswith("Class 2") | s["Property_Class"].astype(str).str.startswith("Non")
     rate = np.where(nonres, ST_ALBERT["nonres"], ST_ALBERT["res"])
     s["raw"] = np.where(d.str.contains("Exempt"), 0.0, s["value"] * rate)
     s["key"] = s.geometry.normalize().to_wkb(hex=True)  # condominium units stacked on their building's outline
-    agg = s.groupby("key").agg(value=("value", "sum"), raw=("raw", "sum"), group=("group", lambda x: "condos" if (x == "condos").any() else x.mode().iat[0]))
+    agg = s.groupby("key").agg(value=("value", "sum"), raw=("raw", "sum"), desc=("desc", "first"),
+                               group=("group", lambda x: "condos" if (x == "condos").any() else x.mode().iat[0]))
     out = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=s.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS)
     out["geometry"] = out.geometry.make_valid().buffer(0)
     out = out[out.geometry.area > 0].reset_index(drop=True)
@@ -84,19 +92,20 @@ def leduc() -> gpd.GeoDataFrame:
     l["group"] = np.select([res & style.eq("Unknown") & z.str.startswith("MU"), res, z.str.startswith(INDUSTRIAL_ZONES)],
                            ["condos", "houses", "industrial"], "commercial")
     l["raw"] = l["value"] * np.where(res, LEDUC["res"], LEDUC["nonres"])
+    l["desc"] = t + " | " + z.map(leduc_zone)
     lines = gpd.read_parquet(RAW / "leduc" / "property_lines.parquet").to_crs(CRS)
     merged = shapely.union_all(lines.geometry.values)  # noded, so the segments meet at their crossings
     polys = gpd.GeoDataFrame(geometry=shapely.get_parts(shapely.polygonize([merged])), crs=CRS)
     polys = polys[(polys.geometry.area > 20) & (polys.geometry.area < 2_000_000)].reset_index(drop=True)
-    j = gpd.sjoin(l[["value", "raw", "group", "LOT_SIZE_M2", "geometry"]], polys, how="left", predicate="within")
+    j = gpd.sjoin(l[["value", "raw", "group", "desc", "LOT_SIZE_M2", "geometry"]], polys, how="left", predicate="within")
     j = j[~j.index.duplicated()]
     inside = j["index_right"].notna()
-    agg = j[inside].groupby("index_right").agg(value=("value", "sum"), raw=("raw", "sum"),
+    agg = j[inside].groupby("index_right").agg(value=("value", "sum"), raw=("raw", "sum"), desc=("desc", "first"),
                                                group=("group", lambda x: "condos" if (x == "condos").sum() > 1 or (x == "condos").any() else x.mode().iat[0]))
     lots = gpd.GeoDataFrame(agg.reset_index(drop=True), geometry=polys.geometry.iloc[agg.index.astype(int)].values, crs=CRS)
     rest = j[~inside].copy()
     side = np.sqrt(pd.to_numeric(rest["LOT_SIZE_M2"], errors="coerce").fillna(400).clip(lower=25, upper=40_000))
-    rest = gpd.GeoDataFrame(rest[["value", "raw", "group"]].reset_index(drop=True),
+    rest = gpd.GeoDataFrame(rest[["value", "raw", "group", "desc"]].reset_index(drop=True),
                             geometry=[shapely.box(pt.x - s / 2, pt.y - s / 2, pt.x + s / 2, pt.y + s / 2) for pt, s in zip(rest.geometry.values, side.values)], crs=CRS)
     out = pd.concat([lots, rest], ignore_index=True)
     out = gpd.GeoDataFrame(out, geometry="geometry", crs=CRS)
@@ -153,6 +162,7 @@ def build() -> None:
         p["cost"] = cost * k
         p["net"] = p["tax"] - p["cost"]
         p["cls"] = p["group"].map(CLASS).fillna("other")
+        p = classify(p, other_group="other", homes_by_lot=False)  # homes are spread from census areas
         p["mun"] = code
         groups = groups_table(p, LABELS)
         for x in groups:

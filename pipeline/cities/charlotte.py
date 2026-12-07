@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "charlotte", 32119  # NAD83 / North Carolina (metres)
 DIR = RAW / SLUG
@@ -111,11 +111,12 @@ def lots() -> gpd.GeoDataFrame:
     p["key"] = p["pid"].astype(str)
     many = p.groupby("key")["value"].transform("nunique") > 1  # condominium units under their building's parcel
     p["group"] = p["landuse_description"].map(group_of)
+    p["desc"] = p["landuse_description"].fillna("").astype(str)
     p["taxable"] = taxable(p["exemption"], p["value"], p["land"], p["bldg"])
     one = p[~many].groupby("key").agg(value=("value", "first"), land=("land", "first"), bldg=("bldg", "first"), taxable=("taxable", "first"),
-                                      homes=("units", "sum"), year=("year", "max"), group=("group", "first"))
+                                      homes=("units", "sum"), year=("year", "max"), group=("group", "first"), desc=("desc", "first"))
     unit = p[many].groupby("key").agg(value=("value", "sum"), land=("land", "max"), bldg=("bldg", "sum"), taxable=("taxable", "sum"),
-                                      homes=("units", "sum"), year=("year", "max"), group=("group", lambda g: g.mode().iat[0]))
+                                      homes=("units", "sum"), year=("year", "max"), group=("group", lambda g: g.mode().iat[0]), desc=("desc", "first"))
     agg = pd.concat([one, unit])
     geom = p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index)
     out = gpd.GeoDataFrame(agg.reset_index(), geometry=geom.values, crs=CRS)
@@ -166,6 +167,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Charlotte", "country": "United States", "centre": [35.23, -80.84], "year": 2026, "currency": "USD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
