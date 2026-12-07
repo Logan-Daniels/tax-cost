@@ -1,0 +1,127 @@
+{
+ "slug": "sao-paulo",
+ "name": "São Paulo",
+ "country": "Brazil",
+ "centre": [
+  -23.55,
+  -46.63
+ ],
+ "year": 2026,
+ "currency": "BRL",
+ "heights": false,
+ "tax_word": "property tax (IPTU)",
+ "tax_total": 17806903878.797935,
+ "budget": {
+  "street_km": 20038.568964264625,
+  "street_points": 2004115,
+  "row_lots_skipped": 0,
+  "placed_pct": 91.01239200345289,
+  "per_m": 1100.568932071409,
+  "streets": 22053826445.239998,
+  "every_lot": 7187390245.97,
+  "taxed_lot": 37893878336.35999,
+  "total": 67135095027.56999,
+  "rules": {
+   "streets": 22053826445.239998,
+   "every_lot": 7187390245.97,
+   "taxed_lot": 37893878336.35999
+  },
+  "left_out_by_function": {
+   "09": 15371382733.72,
+   "12": 23584096338.05
+  }
+ },
+ "cost_to_tax": 0.2652398700185838,
+ "left_out": 38955479071.77,
+ "lot_ha": 67615.40968942051,
+ "cells": 94529,
+ "cells_surplus": 22417,
+ "cells_deficit": 72112,
+ "surplus_total": 8606481026.72448,
+ "median_net": -86992.80408446514,
+ "groups": [
+  {
+   "key": "flats",
+   "label": "Mostly apartment buildings",
+   "lot_ha": 6532.410814889028,
+   "tax": 3707567039.298615,
+   "cost": 1797532469.2029026,
+   "net": 1910034570.0957124,
+   "tax_ha": 567564.8920989668,
+   "cost_ha": 275171.3754906333,
+   "net_ha": 292393.5166083335,
+   "ratio": 2.0625869645307144,
+   "lot_share": 9.66112731534795,
+   "tax_share": 20.820952730098615,
+   "class": "multi"
+  },
+  {
+   "key": "commercial",
+   "label": "Mostly shops, offices and other businesses",
+   "lot_ha": 19290.239624503196,
+   "tax": 9427617980.354303,
+   "cost": 5490187832.16784,
+   "net": 3937430148.1864624,
+   "tax_ha": 488724.7729353753,
+   "cost_ha": 284609.6232622219,
+   "net_ha": 204115.1496731533,
+   "ratio": 1.7171758541878048,
+   "lot_share": 28.52935405273668,
+   "tax_share": 52.94361133481179,
+   "class": "commercial"
+  },
+  {
+   "key": "vacant",
+   "label": "Vacant land",
+   "lot_ha": 7623.944802183341,
+   "tax": 875874537.2341903,
+   "cost": 719154923.5496645,
+   "net": 156719613.68452582,
+   "tax_ha": 114884.69026997124,
+   "cost_ha": 94328.45360366635,
+   "net_ha": 20556.236666304896,
+   "ratio": 1.2179219088301254,
+   "lot_share": 11.275454570493016,
+   "tax_share": 4.918735694850714,
+   "class": "other"
+  },
+  {
+   "key": "exempt",
+   "label": "Exempt and public land",
+   "lot_ha": 5361.999712668859,
+   "tax": 0.0,
+   "cost": 876021415.0776353,
+   "net": -876021415.0776353,
+   "tax_ha": 0.0,
+   "cost_ha": 163375.87878042017,
+   "net_ha": -163375.87878042017,
+   "ratio": 0.0,
+   "lot_share": 7.9301445296246245,
+   "tax_share": 0.0,
+   "class": "public"
+  },
+  {
+   "key": "houses",
+   "label": "Mostly houses",
+   "lot_ha": 28806.81473517608,
+   "tax": 3795844321.9108253,
+   "cost": 8924007238.799892,
+   "net": -5128162916.889068,
+   "tax_ha": 131768.970530286,
+   "cost_ha": 309788.0595560176,
+   "net_ha": -178019.0890257316,
+   "ratio": 0.4253519994254614,
+   "lot_share": 42.60391953179774,
+   "tax_share": 21.316700240238877,
+   "class": "houses"
+  }
+ ],
+ "iptu": {
+  "computed": 28472059935.159874,
+  "collected_2025": 18259700000.0
+ },
+ "unplaced": {
+  "units": 66395,
+  "tax": 452793860.7942353
+ }
+}

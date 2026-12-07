@@ -22,7 +22,9 @@ and leisure and special charges (debt) over every lot; the rest over taxed lots 
 pensions left out.
 
 Lots: GeoSampa's fiscal lots (lote_cidadao, open WFS); units join on sector, block and lot, and condominium units on
-their building's lot (lot 0000 with the condominium's number). Streets: CET's road classification (the whole network).
+their building's lot (lot 0000 with the condominium's number). A lot is on the roll when it has units that aren't all
+immune: homes exempt by value stay houses or flats and share the costs of taxed buildings; only lots off the roll
+(public land, temples) are exempt land. Streets: CET's road classification (the whole network).
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.sao_paulo
 """
@@ -109,7 +111,7 @@ def units() -> pd.DataFrame:
                       [1.0, 2.0, np.maximum(2.0, np.round(ac / 70)), np.maximum(2.0, np.round(ac / 30))], 0.0)
     return pd.DataFrame({"key": key, "value": value, "land": land, "floor": np.where(vacant, 0.0, ac), "tax": tax, "homes": homes,
                          "apt": use.isin(["Apartamento em condomínio", "Flat residencial em condomínio"]).to_numpy() | use.str.startswith("Prédio de apartamento").to_numpy(),
-                         "com": ~residential & ~vacant & ~garage, "vac": vacant, "counted": ~garage})
+                         "com": ~residential & ~vacant & ~garage, "vac": vacant, "counted": ~garage, "imm": use.eq("Templo").to_numpy()})
 
 
 def lots(u: pd.DataFrame) -> gpd.GeoDataFrame:
@@ -123,13 +125,16 @@ def lots(u: pd.DataFrame) -> gpd.GeoDataFrame:
                         g["cd_setor_fiscal"].astype(str) + g["cd_quadra_fiscal"].astype(str) + "C" + c)
     g = g.dissolve("key", as_index=False)[["key", "geometry"]] if g["key"].duplicated().any() else g[["key", "geometry"]]
     a = u.groupby("key").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), floor=("floor", "sum"), homes=("homes", "sum"),
-                             apt=("apt", "sum"), com=("com", "sum"), vac=("vac", "sum"), n=("counted", "sum"), units=("tax", "size"))
+                             apt=("apt", "sum"), com=("com", "sum"), vac=("vac", "sum"), n=("counted", "sum"), units=("tax", "size"), imm=("imm", "sum"))
     p = g.merge(a, left_on="key", right_index=True, how="left")
-    for col in ("tax", "value", "land", "floor", "homes", "apt", "com", "vac", "n", "units"):
+    for col in ("tax", "value", "land", "floor", "homes", "apt", "com", "vac", "n", "units", "imm"):
         p[col] = p[col].fillna(0.0)
     p.attrs["unplaced"] = {"units": int(a.loc[~a.index.isin(g["key"]), "units"].sum()), "tax": float(a.loc[~a.index.isin(g["key"]), "tax"].sum())}
+    # on the roll: a lot with units in the cadastre that aren't all immune. Modest homes exempt by value are on it, taxed at
+    # nothing, and stay houses or flats; only lots off the roll (public land, temples) are exempt land
+    p["roll"] = (p["units"] > 0) & (p["imm"] < p["units"])
     n = p["n"].clip(lower=1)
-    p["group"] = np.select([p["tax"] <= 0, (p["vac"] > 0) & (p["vac"] >= p["units"]), p["com"] * 2 > n, (p["apt"] > 0) | (p["homes"] > 2), p["homes"] > 0],
+    p["group"] = np.select([~p["roll"], (p["vac"] > 0) & (p["vac"] >= p["units"]), p["com"] * 2 > n, (p["apt"] > 0) | (p["homes"] > 2), p["homes"] > 0],
                            ["exempt", "vacant", "commercial", "flats", "houses"], "commercial")
     p["geometry"] = shapely.make_valid(p.geometry.values)
     return p[p.geometry.area > 0].reset_index(drop=True)
@@ -166,8 +171,9 @@ def build() -> None:
     stamp(f"units: {len(u):,}; computed IPTU R$ {computed / 1e6:,.0f}M, scaled x{IPTU_2025 / computed:.3f}; value R$ {u['value'].sum() / 1e9:,.0f}bn")
     p = lots(u)
     stamp(f"lots: {len(p):,}; units not on a lot {p.attrs['unplaced']['units']:,} (R$ {p.attrs['unplaced']['tax'] / 1e6:,.1f}M)")
-    p["taxed"] = p["tax"] > 0
-    p["served"] = p["taxed"] & (p["floor"] > 0)
+    # exempt homes are served like any other: the taxed-lot costs go to every built lot on the roll, whatever its bill
+    p["taxed"] = p["roll"]
+    p["served"] = p["roll"] & (p["floor"] > 0)
     rules, left = budget()
     rd = streets()
     stamp(f"streets: {len(rd):,} segments, {rd.length.sum() / 1000:,.0f} km")

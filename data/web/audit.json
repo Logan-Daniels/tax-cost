@@ -414,6 +414,15 @@
   "flags": []
  },
  {
+  "slug": "sao-paulo",
+  "squares": 94529,
+  "over_150": 2,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "saskatoon",
   "squares": 23105,
   "over_150": 0,
