@@ -89,7 +89,9 @@ def lots(u: pd.DataFrame) -> pd.DataFrame:
                              vac=("vac", "sum"), agr=("agr", "sum"), n=("lot", "size"))
     g["area"] = area
     g = g.join(u.drop_duplicates("lot").set_index("lot")[["code", "num"]])
-    g["group"] = np.select([g["tax"] <= 0, g["agr"] > 0, g["vac"] == g["n"], g["com"] * 2 > g["n"], (g["apt"] > 0) | (g["homes"] > 2), g["homes"] > 0],
+    # a lot with homes stays a house or flats lot even when its homes pay nothing (exempt by value): only untaxed lots
+    # without homes (public, immune and other) are exempt land, as in São Paulo
+    g["group"] = np.select([(g["tax"] <= 0) & (g["homes"] <= 0), g["agr"] > 0, g["vac"] == g["n"], g["com"] * 2 > g["n"], (g["apt"] > 0) | (g["homes"] > 2), g["homes"] > 0],
                            ["exempt", "farm", "vacant", "commercial", "flats", "houses"], "commercial")
     return g
 
@@ -149,7 +151,7 @@ def build() -> None:
     geom, fill = fill_land(geom, xs, ys, g["area"].to_numpy(dtype=float), land, cap=CAP)
     stamp("filled")
     p = gpd.GeoDataFrame(g.reset_index(drop=True), geometry=geom, crs=CRS)
-    p["taxed"] = p["tax"] > 0
+    p["taxed"] = (p["tax"] > 0) | (p["homes"] > 0)  # exempt homes are on the roll and served like the rest
     p["served"] = p["taxed"] & (p["floor"] > 0)
     rules, left = budget()
     streets = e.geometry  # the City's own street axes, inside its limits already (clipping to a buffer of the 300,000-vertex outline took minutes)
