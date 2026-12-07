@@ -198,10 +198,10 @@ def groups_table(lots: gpd.GeoDataFrame, labels: dict[str, str]) -> list[dict]:
              "tax_ha": float(r.tax / r.ha), "cost_ha": float(r.cost / r.ha), "net_ha": float(r.net / r.ha),
              "ratio": float(r.tax / r.cost) if r.cost else None, "lot_share": float(r.ha / by.ha.sum() * 100),
              "tax_share": float(r.tax / by.tax.sum() * 100) if by.tax.sum() else 0.0} for k, r in by.iterrows()]
-    if "sub" in lots:  # each group's subgroups, where it has more than one
+    if "sub" in lots:  # each group's subgroups, where its lots have them
         for r in rows:
             g = lots[lots["group"].eq(r["key"]) & lots["sub"].notna()]
-            if g["sub"].nunique() < 2:
+            if g["sub"].isna().all():  # (a single subgroup is kept too, so a class's subgroups add up across its groups)
                 continue
             sb = g.groupby("sub").agg(ha=("ha", "sum"), tax=("tax", "sum"), cost=("cost", "sum"), net=("net", "sum"))
             r["subs"] = sorted([{"key": k, "label": SUB_LABELS.get(k, k), "lot_ha": float(x.ha), "tax": float(x.tax), "cost": float(x.cost),

@@ -15,19 +15,36 @@ from .common import WEB
 SITE = Path.home() / "Documents" / "GitHub" / "logan-daniels.com"
 PUBLIC, SRC = SITE / "public" / "data" / "tax-cost", SITE / "src" / "data" / "tax-cost"
 LIMIT = 20_000_000  # bytes per grid file on the site
-CLASSES = {"houses": "Houses (detached and low-rise)", "multi": "Apartments and condominiums", "commercial": "Commercial and downtown",
-           "industrial": "Industrial", "public": "Exempt and public land", "vacant": "Vacant land", "other": "Other"}
+CLASSES = {"houses": "Houses (detached and low-rise)", "multi": "Apartments and condominiums", "commercial": "Commercial",
+           "industrial": "Industrial", "public": "Exempt and public land", "vacant": "Vacant land", "other": "Transport, utilities and other"}
 
 
 def classes(groups: list[dict]) -> dict:
-    """The groups' land, tax, cost and balance summed by the map's land-use classes."""
-    by = {}
+    """The groups' land, tax, cost and balance summed by the map's land-use classes ('tower', the old storey-based class,
+    counts as apartments), with each class's subgroups summed the same way where its groups have them."""
+    by, subs = {}, {}
     for g in groups:
-        c = by.setdefault(g.get("class", "other"), {"lot_ha": 0.0, "tax": 0.0, "cost": 0.0, "net": 0.0})
-        for k in c:
-            c[k] += g[k]
-    return {k: {**v, "ratio": v["tax"] / v["cost"] if v["cost"] else None, "net_ha": v["net"] / v["lot_ha"] if v["lot_ha"] else None}
-            for k, v in by.items() if k in CLASSES}
+        k = g.get("class", "other")
+        k = "multi" if k == "tower" else k
+        c = by.setdefault(k, {"lot_ha": 0.0, "tax": 0.0, "cost": 0.0, "net": 0.0})
+        for f in c:
+            c[f] += g[f]
+        for sb in g.get("subs") or []:
+            x = subs.setdefault(k, {}).setdefault(sb["key"], {"label": sb["label"], "lot_ha": 0.0, "tax": 0.0, "cost": 0.0, "net": 0.0})
+            x["lot_ha"] += sb["lot_ha"]
+            x["tax"] += sb["tax"]
+            x["cost"] += sb["cost"]
+            x["net"] += sb.get("net_ha", 0.0) * sb["lot_ha"]
+    out = {}
+    for k, v in by.items():
+        if k not in CLASSES:
+            continue
+        out[k] = {**v, "ratio": v["tax"] / v["cost"] if v["cost"] else None, "net_ha": v["net"] / v["lot_ha"] if v["lot_ha"] else None}
+        sk = {s: {**x, "ratio": x["tax"] / x["cost"] if x["cost"] else None, "share": x["lot_ha"] / v["lot_ha"] if v["lot_ha"] else 0.0}
+              for s, x in sorted(subs.get(k, {}).items(), key=lambda kv: -kv[1]["lot_ha"])}
+        if len(sk) >= 2:  # one subgroup is no breakdown
+            out[k]["subs"] = sk
+    return out
 
 
 def main() -> None:
