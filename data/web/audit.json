@@ -63,6 +63,15 @@
   "flags": []
  },
  {
+  "slug": "columbus",
+  "squares": 61288,
+  "over_150": 8,
+  "worst_cover": 220,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "copenhagen",
   "squares": 9976,
   "over_150": 281,
