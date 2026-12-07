@@ -374,11 +374,14 @@ def osm_special(bounds4326, crs) -> gpd.GeoSeries:
     # since refetching whole boxes at build time only adds to the load that gets this machine rate-limited
     if not f.exists():
         f.parent.mkdir(parents=True, exist_ok=True)
-        feats, seen, skipped = [], set(), []
+        feats, seen, skipped, fails = [], set(), [], 0
         ny, nx = max(1, math.ceil((n - s_) / 0.4)), max(1, math.ceil((e - w) / 0.4))
         for i in range(ny):
             for j in range(nx):
                 bb = f"{s_ + i * (n - s_) / ny:.5f},{w + j * (e - w) / nx:.5f},{s_ + (i + 1) * (n - s_) / ny:.5f},{w + (j + 1) * (e - w) / nx:.5f}"
+                if fails >= 2:  # the servers are refusing this machine: note the rest for tools/osm_prefetch.py and go on
+                    skipped.append(bb)
+                    continue
                 q = "[out:json][timeout:80];(" + "".join(f"{t}({bb});" for t in _SPECIAL_TAGS) + ");out geom;"
                 els = None
                 for attempt in range(4):
@@ -395,7 +398,9 @@ def osm_special(bounds4326, crs) -> gpd.GeoSeries:
                 if els is None:  # a tile the servers won't answer is skipped (and noted), not a reason to stop the build
                     print(f"  osm_special: tile {bb} skipped (Overpass didn't answer)", flush=True)
                     skipped.append(bb)
+                    fails += 1
                     continue
+                fails = 0
                 for el in els:
                     if (el["type"], el["id"]) in seen:
                         continue
@@ -410,6 +415,8 @@ def osm_special(bounds4326, crs) -> gpd.GeoSeries:
                     kind = "airport" if tags.get("aeroway") else "rail" if tags.get("landuse") == "railway" else "port" if "port" in (tags.get("landuse"), tags.get("industrial")) else "utility"
                     feats += [{"type": "Feature", "properties": {"kind": kind}, "geometry": shapely.geometry.mapping(pl)} for pl in polys if pl.area > 0]
                 time.sleep(2)
+        if skipped:
+            print(f"  osm_special: {len(skipped)} of {nx * ny} tiles left for tools/osm_prefetch.py", flush=True)
         f.write_text(json.dumps({"type": "FeatureCollection", "features": feats, "skipped_tiles": skipped}))
     g = gpd.read_file(f)
     if g.empty:
