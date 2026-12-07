@@ -15,7 +15,8 @@ Austin Resource Recovery are enterprises.
 
 Lots: TCAD's parcels inside the City (Travis County's TCAD_public layer, whose taxing units include the City's 02), joined on
 the property id, and those with no City row on the roll are exempt land; condominium units, which have no
-parcel of their own, join their regime's parcel by geographic id. Homes: one per house or condominium, two to four
+parcel of their own, join their regime's parcel by geographic id, and what still has no parcel (condominium regimes, mostly: TCAD's public layer leaves
+their land unattributed) is placed by address in the unattributed parcel there, a regime's units together. Homes: one per house or condominium, two to four
 per plex by its code, and for multifamily one per 900 square feet of 85% of the floors in TCAD's improvement detail.
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.austin
@@ -82,6 +83,7 @@ def lots() -> gpd.GeoDataFrame:
     g["geo"] = g["geo_id"].fillna("").astype(str).str.strip()
     g = g[g.geometry.notna() & ~g.geometry.is_empty]
     g = g.drop_duplicates("pid")
+    g0 = g.copy()
     by_pid = set(g["pid"])
     m["pid"] = pd.to_numeric(m["prop_id"], errors="coerce").astype("Int64").astype(str)
     m["parcel"] = np.where(m["pid"].isin(by_pid), m["pid"], None)
@@ -89,6 +91,39 @@ def lots() -> gpd.GeoDataFrame:
     geo10 = g.assign(g10=g["geo"].str[:10]).drop_duplicates("g10").set_index("g10")["pid"]
     miss = m["parcel"].isna()
     m.loc[miss, "parcel"] = m.loc[miss, "geo"].str[:10].map(geo10)
+    # condominium regimes (and some newer accounts) have no parcel in TCAD's public layer under their ids: their land is in
+    # the layer's unattributed parcels (no geographic id). Each property still unplaced is located by its address (the
+    # parcel on the same street and zip code with the nearest number) and put in the unattributed parcel there, or the
+    # nearest within 80 m; every unit of a regime (one geographic id) then goes where most of its units went
+    blank = g0[g0["geo"].eq("")][["pid", "geometry"]]
+    miss = m["parcel"].isna()
+    if miss.any() and len(blank):
+        sit = pd.read_parquet(DIR / "roll_situs.parquet")
+        q = pd.read_parquet(DIR / "parcel_situs.parquet").drop_duplicates("PROP_ID")
+        q["pid"] = pd.to_numeric(q["PROP_ID"], errors="coerce").astype("Int64").astype(str)
+        named = g.merge(q[["pid", "situs_num", "situs_street", "situs_zip"]], on="pid", how="left")
+        named["n"] = pd.to_numeric(named["situs_num"], errors="coerce")
+        named["street"] = named["situs_street"].fillna("").str.upper().str.strip()
+        named["zip"] = named["situs_zip"].fillna("").astype(str).str[:5]
+        named = named[named["n"].notna() & named["geo"].ne("")]
+        named["pt"] = named.geometry.representative_point()
+        by = {k: d for k, d in named.groupby(["street", "zip"])}
+        x = m.loc[miss, ["pid", "geo"]].merge(sit.rename(columns={"prop_id": "pid"}), on="pid", how="left")
+        x["n"] = pd.to_numeric(x["num"], errors="coerce")
+        pts = []
+        for st, zp, n in zip(x["street"].fillna("").str.upper().str.strip(), x["zip"].fillna("").astype(str).str[:5], x["n"]):
+            d = by.get((st, zp))
+            pts.append(None if d is None or pd.isna(n) else d.at[(d["n"] - n).abs().idxmin(), "pt"])
+        x["geometry"] = pts
+        loc = gpd.GeoDataFrame(x[x["geometry"].notna()], geometry="geometry", crs=CRS)
+        j = gpd.sjoin_nearest(loc, blank.rename(columns={"pid": "bpid"}), how="left", max_distance=80)
+        j = j[~j.index.duplicated()]
+        put = j.dropna(subset=["bpid"]).drop_duplicates("pid").set_index("pid")["bpid"]  # a property with several owners is one property
+        regime = j.dropna(subset=["bpid"]).groupby("geo")["bpid"].agg(lambda s: s.mode().iat[0])
+        m.loc[miss, "parcel"] = m.loc[miss, "pid"].map(put)
+        miss = m["parcel"].isna()
+        m.loc[miss, "parcel"] = m.loc[miss, "geo"].map(regime)
+        # the unattributed parcels are already in g; those that now hold City properties count as inside the City below
     m.attrs["unplaced"] = {"properties": int(m["parcel"].isna().sum()), "tax": float(m.loc[m["parcel"].isna(), "tax"].sum())}
     m = m[m["parcel"].notna()]
     rank = {"exempt": 0, "other": 1, "farm": 2, "vacant": 3, "industrial": 4, "commercial": 5, "houses": 6, "plexes": 7, "condos": 8, "apartments": 9}

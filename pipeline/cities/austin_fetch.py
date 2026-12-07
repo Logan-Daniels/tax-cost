@@ -89,6 +89,34 @@ def roll(entity: str = "02") -> None:
         print(f"  property rows: {len(rows):,}", flush=True)
 
 
+def situs() -> None:
+    """Addresses: every parcel's (no geometry) and the roll's for the City's properties, so the properties with no parcel
+    of their own (condominium regimes TCAD's public layer leaves unattributed) can be placed by address."""
+    import zipfile
+    rows, offset = [], 0
+    while True:
+        q = {"where": "1=1", "outFields": "PROP_ID,situs_num,situs_street,situs_street_prefx,situs_street_suffix,situs_zip", "orderByFields": "OBJECTID",
+             "returnGeometry": "false", "resultOffset": offset, "resultRecordCount": 2000, "f": "json"}
+        req = urllib.request.Request(Q + "?" + urllib.parse.urlencode(q), headers=UA)
+        with urllib.request.urlopen(req, timeout=300) as r:
+            feats = json.loads(r.read()).get("features", [])
+        if not feats:
+            break
+        rows += [x["attributes"] for x in feats]
+        offset += 2000
+    pd.DataFrame(rows).to_parquet(D / "parcel_situs.parquet")
+    ids = set(pd.read_parquet(D / "city_entity.parquet")["prop_id"].str.strip().str.lstrip("0"))
+    out = []
+    with zipfile.ZipFile(D / "tcad_2026_certified.zip") as z, z.open("PROP.TXT") as fh:
+        for raw in fh:
+            t = raw.decode("latin-1")
+            pid = t[0:12].strip().lstrip("0")
+            if pid in ids:
+                out.append({"prop_id": pid, "street": t[1049:1099].strip(), "zip": t[1139:1149].strip(), "num": t[4459:4474].strip(), "unit": t[4474:4479].strip()})
+    pd.DataFrame(out).drop_duplicates("prop_id").to_parquet(D / "roll_situs.parquet")
+    print(f"  addresses: {len(rows):,} parcels, {len(out):,} roll properties", flush=True)
+
+
 if __name__ == "__main__":
     import sys
-    roll() if len(sys.argv) > 1 and sys.argv[1] == "roll" else main()
+    {"roll": roll, "situs": situs}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()

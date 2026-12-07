@@ -9,6 +9,15 @@
   "flags": []
  },
  {
+  "slug": "austin",
+  "squares": 74560,
+  "over_150": 104,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "baltimore",
   "squares": 21801,
   "over_150": 0,
