@@ -341,7 +341,7 @@ def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: b
 
 
 
-OVERPASS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter",
+OVERPASS = ["https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter",
             "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
 _SPECIAL_TAGS = ('way["aeroway"="aerodrome"]', 'relation["aeroway"="aerodrome"]', 'way["landuse"="railway"]', 'relation["landuse"="railway"]',
                  'way["landuse"="port"]', 'relation["landuse"="port"]', 'way["industrial"="port"]', 'way["power"="plant"]',
@@ -373,7 +373,10 @@ def osm_special(bounds4326, crs) -> gpd.GeoSeries:
                     try:
                         r = requests.post(OVERPASS[attempt % len(OVERPASS)], data={"data": q}, timeout=100, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
                         r.raise_for_status()
-                        els = r.json().get("elements", [])
+                        js = r.json()
+                        if "error" in str(js.get("remark", "")).lower():  # a query that timed out comes back as JSON with no elements and a remark
+                            raise ValueError(js["remark"])
+                        els = js.get("elements", [])
                         break
                     except (requests.RequestException, ValueError):
                         time.sleep(20)
