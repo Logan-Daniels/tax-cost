@@ -52,6 +52,23 @@ class Areas(osmium.SimpleHandler):
         self.out.append((kind, oid, g))
 
 
+def write(tiles: dict, covered: set) -> None:
+    """Each tile's features merged with those already kept (by OpenStreetMap id), so extracts that share a tile at a
+    border, and runs side by side, add to it rather than replace it; a covered tile with none is written empty."""
+    d = RAW / "osm_special" / "tiles"
+    d.mkdir(parents=True, exist_ok=True)
+    for key in covered | set(tiles):
+        f = d / f"{key[0]}_{key[1]}.geojson"
+        old = {}
+        if f.exists():
+            try:
+                old = {x["properties"].get("osm", str(i)): x for i, x in enumerate(json.loads(f.read_text())["features"])}
+            except (ValueError, KeyError):
+                old = {}
+        old.update(tiles.get(key, {}))
+        f.write_text(json.dumps({"type": "FeatureCollection", "features": list(old.values()), "source": "geofabrik"}))
+
+
 def main(names: list[str]) -> None:
     TMP.mkdir(exist_ok=True)
     tiles, covered = defaultdict(dict), set()
@@ -76,11 +93,10 @@ def main(names: list[str]) -> None:
             covered |= {(iy, ix) for iy in range(math.floor(s / TILE_DEG), math.floor(n / TILE_DEG) + 1) for ix in range(math.floor(w / TILE_DEG), math.floor(e / TILE_DEG) + 1)}
         except ValueError:
             pass
+        write(tiles, covered)  # each extract's tiles at once, merged with what they hold, so builds use them straight away
+        tiles, covered = defaultdict(dict), set()
         print(f"{name}: {size:,.0f} MB, {len(h.out):,} special areas, {time.time() - t0:,.0f} s", flush=True)
     d = RAW / "osm_special" / "tiles"
-    d.mkdir(parents=True, exist_ok=True)
-    for key in covered | set(tiles):
-        (d / f"{key[0]}_{key[1]}.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": list(tiles.get(key, {}).values()), "source": "geofabrik"}))
     w = RAW / "osm_special" / "wanted.txt"
     if w.exists():
         left = sorted({t for t in w.read_text().split() if not (d / f"{t}.geojson").exists()})
