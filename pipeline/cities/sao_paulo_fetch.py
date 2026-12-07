@@ -25,13 +25,13 @@ def page(start: int) -> gpd.GeoDataFrame:
     q = {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": "geoportal:lote_cidadao", "outputFormat": "application/json",
          "propertyName": FIELDS, "CQL_FILTER": "tx_situ_lote<>'CANCELADO'", "sortBy": "cd_identificador", "count": PAGE, "startIndex": start,
          "srsName": "EPSG:31983"}
-    for attempt in range(6):
+    for attempt in range(12):  # the server resets long transfers now and then
         try:
             with urllib.request.urlopen(WFS + "?" + urllib.parse.urlencode(q), timeout=600) as r:
                 return gpd.read_file(io.BytesIO(r.read()))
         except Exception as e:  # noqa: BLE001
             print(f"  page {start}: {e}; retrying", flush=True)
-            time.sleep(20 * (attempt + 1))
+            time.sleep(min(30 * (attempt + 1), 180))
     raise RuntimeError(f"page {start} failed")
 
 
