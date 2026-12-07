@@ -58,6 +58,9 @@ def main() -> None:
         compact.write(d / "grid.geojson", dst)  # the site's compact grid, in parts under the host's file limit
         entry = {k: s[k] for k in ("slug", "name", "country", "centre", "year", "currency", "tax_total", "lot_ha", "cells",
                                    "cells_surplus", "cells_deficit", "surplus_total", "median_net", "cost_to_tax", "left_out")}
+        for g in s["groups"]:  # the 'other' group holds transport and utility land everywhere now: one name for it
+            if g.get("key") == "other" and "transport" not in g.get("label", "").lower():
+                g["label"] = "Transport, utilities and other"
         entry |= {"budget": s["budget"], "classes": classes(s["groups"]), "groups": s["groups"]}
         if s.get("region"):  # a metro region: one map, its municipalities' own summaries for the map's municipality menu
             extra = ("council_tax", "business_rates", "cost_total", "net_total")  # London's authorities, scaled together
