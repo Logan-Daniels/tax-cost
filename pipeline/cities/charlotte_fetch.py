@@ -1,6 +1,10 @@
 """Charlotte's parcels with Mecklenburg County's mass-appraisal values (meckgis TaxParcel_camadata, open data), the City's
 tax district only (taxmundist CHARLOTTE: 334,095 parcels), paged 2,000 at a time and saved page by page. Owner names
-are not requested: the study needs values, uses and areas only.
+are not requested: the study needs values, uses, units and areas only.
+
+The layer repeats a parcel once per building (each record with the parcel's whole value) and lists condominium units under
+their building's parcel id (each with its own value); charlotte.py sorts the two apart. Building and total values come
+back as integers read as doubles (about 1e-318): charlotte.py reads their bits back as integers.
 
     ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.charlotte_fetch
 """
@@ -20,7 +24,7 @@ from ..common import RAW
 D = RAW / "charlotte"
 Q = "https://meckgis.mecklenburgcountync.gov/server/rest/services/TaxParcel_camadata/FeatureServer/0/query"
 FIELDS = ("objectid_1,pid,commonpid,parcel_type,condo_town_flag,lusecode,landuse_description,totlandval,totalyardval,totalbldgval,totalvalue,"
-          "exemption,heatedarea,legalacres,ownertype,taxmundist,taxspecdist,taxfiredist")
+          "exemption,heatedarea,legalacres,ownertype,taxmundist,taxspecdist,taxfiredist,address,resunits,comunits,bldgtype,yearbuilt,totalarea")
 PAGE = 2000
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 

@@ -879,6 +879,297 @@
     ]
    }
   },
+  "charlotte": {
+   "name": "Charlotte",
+   "baseline": {
+    "classes": {
+     "multi": {
+      "lot_ha": 5216.6,
+      "net": 99369778,
+      "ratio": 2.453
+     },
+     "commercial": {
+      "lot_ha": 6224.7,
+      "net": 42607837,
+      "ratio": 1.527
+     },
+     "vacant": {
+      "lot_ha": 5938.2,
+      "net": 5756876,
+      "ratio": 1.652
+     },
+     "other": {
+      "lot_ha": 4796.1,
+      "net": -5458307,
+      "ratio": 0.589
+     },
+     "public": {
+      "lot_ha": 14346.5,
+      "net": -23498105,
+      "ratio": 0.064
+     },
+     "houses": {
+      "lot_ha": 27574.9,
+      "net": -78725597,
+      "ratio": 0.783
+     },
+     "industrial": {
+      "lot_ha": 5873.8,
+      "net": -40052483,
+      "ratio": 0.446
+     }
+    },
+    "bands": [
+     {
+      "squares": 34086,
+      "ratio": 0.745
+     },
+     {
+      "squares": 5878,
+      "ratio": 1.492
+     },
+     {
+      "squares": 1427,
+      "ratio": 2.812
+     },
+     {
+      "squares": 123,
+      "ratio": 15.653
+     }
+    ],
+    "transfer": 0.36736173726143334,
+    "share": 0.25889507515113863,
+    "houses": 0.7831514065080357,
+    "multi": 2.4532411736982023,
+    "commercial": 1.5270568576843508,
+    "sparse": 0.7452365178645861,
+    "dense": 15.652920161540852,
+    "sparse_band": [
+     0,
+     10
+    ],
+    "dense_band": [
+     100,
+     null
+    ]
+   },
+   "streets": {
+    "classes": {
+     "multi": {
+      "lot_ha": 5216.6,
+      "net": 109371767,
+      "ratio": 2.874
+     },
+     "commercial": {
+      "lot_ha": 6224.7,
+      "net": 59655771,
+      "ratio": 1.935
+     },
+     "industrial": {
+      "lot_ha": 5873.8,
+      "net": 3208117,
+      "ratio": 1.11
+     },
+     "houses": {
+      "lot_ha": 27574.9,
+      "net": -36747892,
+      "ratio": 0.886
+     },
+     "other": {
+      "lot_ha": 4796.1,
+      "net": -43807874,
+      "ratio": 0.152
+     },
+     "public": {
+      "lot_ha": 14346.5,
+      "net": -64194731,
+      "ratio": 0.024
+     },
+     "vacant": {
+      "lot_ha": 5938.2,
+      "net": -27485157,
+      "ratio": 0.347
+     }
+    },
+    "bands": [
+     {
+      "squares": 34086,
+      "ratio": 0.781
+     },
+     {
+      "squares": 5878,
+      "ratio": 1.399
+     },
+     {
+      "squares": 1427,
+      "ratio": 2.746
+     },
+     {
+      "squares": 123,
+      "ratio": 13.325
+     }
+    ],
+    "transfer": 0.4447103298171428,
+    "share": 0.3900451623694712,
+    "houses": 0.8855442502480863,
+    "multi": 2.8735726813282567,
+    "commercial": 1.9351441098869804,
+    "sparse": 0.7807302244382717,
+    "dense": 13.3245405262462,
+    "sparse_band": [
+     0,
+     10
+    ],
+    "dense_band": [
+     100,
+     null
+    ]
+   },
+   "every_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 5216.6,
+      "net": 120646258,
+      "ratio": 3.561
+     },
+     "commercial": {
+      "lot_ha": 6224.7,
+      "net": 67245378,
+      "ratio": 2.196
+     },
+     "houses": {
+      "lot_ha": 27574.9,
+      "net": 35340275,
+      "ratio": 1.142
+     },
+     "industrial": {
+      "lot_ha": 5873.8,
+      "net": -20791712,
+      "ratio": 0.608
+     },
+     "vacant": {
+      "lot_ha": 5938.2,
+      "net": -39024037,
+      "ratio": 0.272
+     },
+     "other": {
+      "lot_ha": 4796.1,
+      "net": -35479582,
+      "ratio": 0.181
+     },
+     "public": {
+      "lot_ha": 14346.5,
+      "net": -127936581,
+      "ratio": 0.012
+     }
+    },
+    "bands": [
+     {
+      "squares": 34086,
+      "ratio": 1.001
+     },
+     {
+      "squares": 5878,
+      "ratio": 2.02
+     },
+     {
+      "squares": 1427,
+      "ratio": 3.904
+     },
+     {
+      "squares": 123,
+      "ratio": 21.581
+     }
+    ],
+    "transfer": 0.43887217292234487,
+    "share": 0.32639967502210326,
+    "houses": 1.1419412397961188,
+    "multi": 3.561407095551346,
+    "commercial": 2.196461965958175,
+    "sparse": 1.0006926073363374,
+    "dense": 21.581218545882855,
+    "sparse_band": [
+     0,
+     10
+    ],
+    "dense_band": [
+     100,
+     null
+    ]
+   },
+   "taxed_lot": {
+    "classes": {
+     "multi": {
+      "lot_ha": 5216.6,
+      "net": 96089619,
+      "ratio": 2.341
+     },
+     "commercial": {
+      "lot_ha": 6224.7,
+      "net": 37943381,
+      "ratio": 1.444
+     },
+     "vacant": {
+      "lot_ha": 5938.2,
+      "net": 14592409,
+      "ratio": null
+     },
+     "other": {
+      "lot_ha": 4796.1,
+      "net": 3010562,
+      "ratio": 1.625
+     },
+     "public": {
+      "lot_ha": 14346.5,
+      "net": -8727985,
+      "ratio": 0.155
+     },
+     "houses": {
+      "lot_ha": 27574.9,
+      "net": -94465798,
+      "ratio": 0.751
+     },
+     "industrial": {
+      "lot_ha": 5873.8,
+      "net": -48442188,
+      "ratio": 0.4
+     }
+    },
+    "bands": [
+     {
+      "squares": 34086,
+      "ratio": 0.725
+     },
+     {
+      "squares": 5878,
+      "ratio": 1.477
+     },
+     {
+      "squares": 1427,
+      "ratio": 2.764
+     },
+     {
+      "squares": 123,
+      "ratio": 15.736
+     }
+    ],
+    "transfer": 0.3725455293906601,
+    "share": 0.31387846782479867,
+    "houses": 0.7506079213895225,
+    "multi": 2.340943898033639,
+    "commercial": 1.4437535778753066,
+    "sparse": 0.7253983573672458,
+    "dense": 15.73602435977514,
+    "sparse_band": [
+     0,
+     10
+    ],
+    "dense_band": [
+     100,
+     null
+    ]
+   }
+  },
   "chicago": {
    "name": "Chicago",
    "baseline": {

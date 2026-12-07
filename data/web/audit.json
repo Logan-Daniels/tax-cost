@@ -27,6 +27,15 @@
   "flags": []
  },
  {
+  "slug": "charlotte",
+  "squares": 83698,
+  "over_150": 0,
+  "worst_cover": 103,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "chicago",
   "squares": 60231,
   "over_150": 35,
