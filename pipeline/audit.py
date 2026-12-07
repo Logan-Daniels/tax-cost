@@ -26,7 +26,7 @@ MAX_COVER, MAX_COVER_POINTS = 600, 1200  # %, the worst square's lot coverage: o
 MAX_OUTLIER_SHARE = 1.0  # % of a city's costs in squares over ten times its median
 MIN_STACK_SHARE = 0.1  # % of a place's costs in squares over the coverage limit, below which stacking is immaterial (a few public squares)
 POINTS = {"quebec", "laval", "longueuil", "gatineau", "sherbrooke", "trois-rivieres", "saguenay", "greater-montreal", "greater-quebec", "greater-baltimore",
-          "greater-washington", "edmonton", "greater-edmonton"}  # places drawn wholly or partly from rolls of points
+          "greater-washington", "edmonton", "greater-edmonton", "porto-alegre"}  # places drawn wholly or partly from rolls of points
 
 
 def audit(slug: str) -> dict:

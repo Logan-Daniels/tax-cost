@@ -41,15 +41,18 @@ def units() -> pd.DataFrame:
 
 def axes() -> gpd.GeoDataFrame:
     e = gpd.read_file(f"zip://{D / 'Shapefile_Logradouros.zip'}!EixosLogradouros.shp").to_crs(CRS)
+    e = e[e.geometry.notna() & ~e.geometry.is_empty].reset_index(drop=True)  # a few segments come without a line
     for c in ("NRIMPINI", "NRIMPFIN", "NRPARINI", "NRPARFIN"):
         e[c] = pd.to_numeric(e[c], errors="coerce")
     return e
 
 
-def geocode(codes: np.ndarray, nums: np.ndarray, e: gpd.GeoDataFrame) -> tuple[np.ndarray, np.ndarray, int]:
+def geocode(codes: np.ndarray, nums: np.ndarray, e: gpd.GeoDataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, int]:
     """Each address's point: the segment of its street whose range on the address's side (odd or even) holds the
-    number, at the number's place along it; else the nearest range on the street. Returns x, y and how many matched."""
+    number, at the number's place along it; else the nearest range on the street. Returns x, y, the side's unit normal
+    (odd numbers to one side of the segment, even to the other) and how many matched."""
     xs, ys, hit = np.full(len(codes), np.nan), np.full(len(codes), np.nan), 0
+    nx, ny = np.zeros(len(codes)), np.zeros(len(codes))
     by = {int(k): (g.geometry.values, g["NRIMPINI"].values, g["NRIMPFIN"].values, g["NRPARINI"].values, g["NRPARFIN"].values) for k, g in e.groupby("CDLOG")}
     for i, (code, num) in enumerate(zip(codes, nums)):
         if not np.isfinite(code) or int(code) not in by or not np.isfinite(num):
@@ -66,9 +69,14 @@ def geocode(codes: np.ndarray, nums: np.ndarray, e: gpd.GeoDataFrame) -> tuple[n
                 continue
             j = int(np.nanargmin(d))
             t = 0.0 if abs(lo[j] - num) <= abs(hi[j] - num) else 1.0
-        p = geo[j].interpolate(float(np.clip(t, 0, 1)), normalized=True)
-        xs[i], ys[i] = p.x, p.y
-    return xs, ys, hit
+        t = float(np.clip(t, 0, 1))
+        p = geo[j].interpolate(t, normalized=True)
+        a, b = geo[j].interpolate(max(t - 0.02, 0), normalized=True), geo[j].interpolate(min(t + 0.02, 1), normalized=True)
+        dx, dy = b.x - a.x, b.y - a.y
+        n = (dx * dx + dy * dy) ** 0.5 or 1.0
+        side = 1.0 if int(num) % 2 == 1 else -1.0
+        xs[i], ys[i], nx[i], ny[i] = p.x, p.y, -dy / n * side, dx / n * side
+    return xs, ys, nx, ny, hit
 
 
 def lots(u: pd.DataFrame) -> pd.DataFrame:
@@ -110,16 +118,32 @@ def build() -> None:
     g = lots(u)
     e = axes()
     stamp("lots and axes")
-    xs, ys, hit = geocode(g["code"].values.astype(float), g["num"].values.astype(float), e)
+    xs, ys, nx, ny, hit = geocode(g["code"].values.astype(float), g["num"].values.astype(float), e)
     stamp("geocoded")
     ok = np.isfinite(xs)
     print(f"Porto Alegre: {len(u):,} units on {len(g):,} lots; IPTU R$ {u['vlr_imposto'].sum() / 1e6:,.1f}M; {hit:,} lots matched to a "
           f"segment's range, {int(ok.sum()) - hit:,} to the nearest range on their street, {int((~ok).sum()):,} not placed "
           f"(R$ {g.loc[~ok, 'tax'].sum() / 1e6:,.2f}M)", flush=True)
-    g, xs, ys = g[ok].copy(), xs[ok], ys[ok]
+    g, xs, ys, nx, ny = g[ok].copy(), xs[ok], ys[ok], nx[ok], ny[ok]
     land = gpd.read_file(f"zip://{D / 'Shapefile_Bairros.zip'}").to_crs(CRS)
     land = shapely.union_all(shapely.make_valid(land.geometry.values))
     side = np.sqrt(g["area"].clip(lower=50, upper=CAP).values)
+    # beside the street, not on it: odd numbers one side, even the other, half the lot's width plus half a street (6 m) out
+    # from the centreline (lots facing each other across a street otherwise share the line and stack: 1,624% at worst)
+    xs, ys = xs + nx * (side / 2 + 6), ys + ny * (side / 2 + 6)
+    # lots sharing one address (a gated development's houses behind its gate: up to 75 at one number) laid out as a grid
+    # behind the street point, columns along the street and rows back into the block, not stacked on one point (grouping
+    # by landing point instead also merged lots from opposite sides of a street and made the overlaps worse)
+    tx, ty = ny, -nx
+    for idx in pd.Series(np.arange(len(g))).groupby([g["code"].values, g["num"].values]).groups.values():
+        idx = np.asarray(idx)
+        if len(idx) < 2:
+            continue
+        c, cell = int(np.ceil(np.sqrt(len(idx)))), float(np.median(side[idx]))
+        for r, i in enumerate(idx):
+            row, col = divmod(r, c)
+            xs[i] += tx[i] * (col - (c - 1) / 2) * cell + nx[i] * row * cell
+            ys[i] += ty[i] * (col - (c - 1) / 2) * cell + ny[i] * row * cell
     geom = shapely.box(xs - side / 2, ys - side / 2, xs + side / 2, ys + side / 2)
     stamp("land outline")
     geom, fill = fill_land(geom, xs, ys, g["area"].to_numpy(dtype=float), land, cap=CAP)

@@ -177,6 +177,14 @@ def build() -> None:
         p["served"] = p["taxed"] & p["built"].astype(bool) & (p["group"] != "land")
         row = ex.loc[tid]
         spend = {"streets": float(row[STREETS].sum()), "every_lot": float(row[EVERY].sum()), "taxed_lot": float(row[TAXED].sum())}
+        imputed = not sum(v for v in spend.values() if v == v) > 0
+        if imputed:  # a town whose Schedule A shows no spending (Hudson's is all zeros): the region's median split between the
+            # three rules, since its costs are scaled to its own tax anyway (without this, every lot's cost was 0 x infinity)
+            tot = ex[STREETS].sum(axis=1) + ex[EVERY].sum(axis=1) + ex[TAXED].sum(axis=1)
+            ok = tot > 0
+            spend = {"streets": float((ex.loc[ok, STREETS].sum(axis=1) / tot[ok]).median()), "every_lot": float((ex.loc[ok, EVERY].sum(axis=1) / tot[ok]).median()),
+                     "taxed_lot": float((ex.loc[ok, TAXED].sum(axis=1) / tot[ok]).median())}
+            print(f"  {name}: no spending in its Schedule A; the region's median split between the rules is used", flush=True)
         p["homes"] = census_homes(p, BLOCKS())  # 2020 census housing units by block (common.census_homes)
         cost, info = spread(p, clip(rd, p), spend)
         k = p["tax"].sum() / cost.sum()
@@ -190,7 +198,7 @@ def build() -> None:
         for x in groups:
             x["class"] = B.CLASS.get(x["key"], "other")
         box = gpd.GeoSeries([p.geometry.union_all().envelope], crs=CRS).to_crs(4326).total_bounds
-        members.append({"code": code, "name": name, "tax_total": float(p["tax"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
+        members.append({"spending_imputed": bool(imputed), "code": code, "name": name, "tax_total": float(p["tax"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
                         "budget": {**info, **spend}, "groups": groups, "box": [round(float(v), 4) for v in box]})
         parts.append(p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "floor", "homes"]])
         houses = next((x for x in groups if x["key"] == "houses"), {})

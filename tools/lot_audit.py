@@ -38,7 +38,7 @@ def main(slugs: list[str]) -> None:
         t = time.time()
         with open(OUT / f"{slug}.log", "w") as f:
             r = subprocess.run([str(PY), "-W", "ignore", *cmd], cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT)
-        warn = sum("WARNING" in line for line in open(OUT / f"{slug}.log"))
+        warn = sum("WARNING:" in line for line in open(OUT / f"{slug}.log"))  # the pipeline's own warnings ('WARNING: ...'), not libraries' noise
         print(f"{slug}: {' '.join(cmd[1:])} exit {r.returncode} in {(time.time() - t) / 60:.1f} min, {warn} warnings", flush=True)
 
 

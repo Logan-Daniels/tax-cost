@@ -13,6 +13,7 @@
  "region": true,
  "members": [
   {
+   "spending_imputed": false,
    "code": "035",
    "name": "Boston",
    "tax_total": 3106535883.79,
@@ -174,6 +175,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "002",
    "name": "Acton",
    "tax_total": 112766732.96000001,
@@ -335,6 +337,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "010",
    "name": "Arlington",
    "tax_total": 163794014.23,
@@ -496,6 +499,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "014",
    "name": "Ashland",
    "tax_total": 56945910.75,
@@ -657,6 +661,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "023",
    "name": "Bedford",
    "tax_total": 82651735.53999999,
@@ -818,6 +823,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "025",
    "name": "Bellingham",
    "tax_total": 51617056.21000001,
@@ -979,6 +985,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "026",
    "name": "Belmont",
    "tax_total": 131155513.85,
@@ -1140,6 +1147,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "030",
    "name": "Beverly",
    "tax_total": 123759418.78999999,
@@ -1301,6 +1309,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "034",
    "name": "Bolton",
    "tax_total": 27135753.220000003,
@@ -1462,6 +1471,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "037",
    "name": "Boxborough",
    "tax_total": 26169680.5,
@@ -1623,6 +1633,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "040",
    "name": "Braintree",
    "tax_total": 120099463.89,
@@ -1784,6 +1795,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "046",
    "name": "Brookline",
    "tax_total": 305775520.27,
@@ -1930,6 +1942,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "048",
    "name": "Burlington",
    "tax_total": 140263476.93,
@@ -2076,6 +2089,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "049",
    "name": "Cambridge",
    "tax_total": 599160412.8699999,
@@ -2222,6 +2236,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "050",
    "name": "Canton",
    "tax_total": 92564037.2,
@@ -2383,6 +2398,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "051",
    "name": "Carlisle",
    "tax_total": 31289283.159999996,
@@ -2544,6 +2560,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "057",
    "name": "Chelsea",
    "tax_total": 77604416.5,
@@ -2690,6 +2707,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "065",
    "name": "Cohasset",
    "tax_total": 49111694.4,
@@ -2851,6 +2869,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "067",
    "name": "Concord",
    "tax_total": 115433284.99000001,
@@ -3012,6 +3031,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "071",
    "name": "Danvers",
    "tax_total": 93355514.86,
@@ -3173,6 +3193,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "073",
    "name": "Dedham",
    "tax_total": 108818202.22000001,
@@ -3334,6 +3355,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "078",
    "name": "Dover",
    "tax_total": 39518818.18000001,
@@ -3495,6 +3517,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "082",
    "name": "Duxbury",
    "tax_total": 72666045.88,
@@ -3656,6 +3679,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "092",
    "name": "Essex",
    "tax_total": 17124436.41,
@@ -3817,6 +3841,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "093",
    "name": "Everett",
    "tax_total": 100916719.70000002,
@@ -3963,6 +3988,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "099",
    "name": "Foxborough",
    "tax_total": 60481303.3,
@@ -4124,6 +4150,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "100",
    "name": "Framingham",
    "tax_total": 212667703.99,
@@ -4285,6 +4312,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "101",
    "name": "Franklin",
    "tax_total": 94716154.32,
@@ -4446,6 +4474,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "107",
    "name": "Gloucester",
    "tax_total": 103503256.38,
@@ -4607,6 +4636,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "119",
    "name": "Hamilton",
    "tax_total": 35492686.88,
@@ -4768,6 +4798,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "122",
    "name": "Hanover",
    "tax_total": 54130688.64000001,
@@ -4929,6 +4960,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "131",
    "name": "Hingham",
    "tax_total": 112839511.85000001,
@@ -5090,6 +5122,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "133",
    "name": "Holbrook",
    "tax_total": 29403232.219999995,
@@ -5236,6 +5269,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "136",
    "name": "Holliston",
    "tax_total": 57617005.50999999,
@@ -5397,6 +5431,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "139",
    "name": "Hopkinton",
    "tax_total": 88337200.34,
@@ -5558,141 +5593,127 @@
    ]
   },
   {
+   "spending_imputed": true,
    "code": "141",
    "name": "Hudson",
    "tax_total": 64337413.14000001,
    "lot_ha": 2740.09452533652,
-   "cost_to_tax": Infinity,
+   "cost_to_tax": 65907208.5039415,
    "budget": {
     "street_km": 203.2677353345798,
     "street_points": 20344,
     "row_lots_skipped": 0,
     "placed_pct": 99.9852536374361,
-    "per_m": 0.0,
-    "streets": 0.0,
-    "every_lot": 0.0,
-    "taxed_lot": 0.0,
-    "total": 0.0
+    "per_m": 6.283865021214767e-07,
+    "streets": 0.1277307012010507,
+    "every_lot": 0.12261362713550421,
+    "taxed_lot": 0.7258374065665762,
+    "total": 0.9761817349031312
    },
    "groups": [
+    {
+     "key": "mixed",
+     "label": "Mixed residential and commercial",
+     "lot_ha": 0.8520020491126588,
+     "tax": 139401.73557511214,
+     "cost": 38183.72965784407,
+     "net": 101218.00591726805,
+     "tax_ha": 163616.66702597248,
+     "cost_ha": 44816.47631905531,
+     "net_ha": 118800.19070691714,
+     "ratio": 3.6508150676809246,
+     "lot_share": 0.03109389260970921,
+     "tax_share": 0.21667289493248676,
+     "class": "commercial"
+    },
     {
      "key": "apartments",
      "label": "Apartment buildings (four or more units)",
      "lot_ha": 31.728744458275827,
      "tax": 3062799.91622005,
-     "cost": 0.0,
-     "net": 0.0,
+     "cost": 1010493.1641333663,
+     "net": 2052306.7520866834,
      "tax_ha": 96530.76314594534,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
+     "cost_ha": 31847.87741797324,
+     "net_ha": 64682.885727972105,
+     "ratio": 3.0309951862433553,
      "lot_share": 1.1579434273122062,
      "tax_share": 4.760526988480733,
      "class": "multi"
-    },
-    {
-     "key": "commercial",
-     "label": "Commercial",
-     "lot_ha": 237.477395107409,
-     "tax": 6073401.473446519,
-     "cost": 0.0,
-     "net": 0.0,
-     "tax_ha": 25574.650887085787,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
-     "lot_share": 8.666759227156357,
-     "tax_share": 9.439921776510705,
-     "class": "commercial"
     },
     {
      "key": "condos",
      "label": "Condominiums",
      "lot_ha": 91.55645388332023,
      "tax": 8780092.203621497,
-     "cost": 0.0,
-     "net": 0.0,
+     "cost": 2976641.001685107,
+     "net": 5803451.20193639,
      "tax_ha": 95898.1243944951,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
+     "cost_ha": 32511.536603181965,
+     "net_ha": 63386.58779131313,
+     "ratio": 2.949664470337873,
      "lot_share": 3.3413611478266754,
      "tax_share": 13.646946271395421,
      "class": "multi"
-    },
-    {
-     "key": "exempt",
-     "label": "Exempt (public, institutional, nonprofit)",
-     "lot_ha": 566.4139042966043,
-     "tax": 21553.554788669182,
-     "cost": 0.0,
-     "net": 0.0,
-     "tax_ha": 38.05265835667516,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
-     "lot_share": 20.671327177190765,
-     "tax_share": 0.03350081039436268,
-     "class": "public"
     },
     {
      "key": "houses",
      "label": "One- to three-family houses",
      "lot_ha": 1375.0364295682073,
      "tax": 40425617.01168867,
-     "cost": 0.0,
-     "net": 0.0,
+     "cost": 43605231.329754904,
+     "net": -3179614.3180662272,
      "tax_ha": 29399.66981411775,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
+     "cost_ha": 31712.0553260163,
+     "net_ha": -2312.3855118985457,
+     "ratio": 0.9270818151606375,
      "lot_share": 50.18208010175614,
      "tax_share": 62.8337619414716,
      "class": "houses"
-    },
-    {
-     "key": "industrial",
-     "label": "Industrial",
-     "lot_ha": 220.47156362364058,
-     "tax": 5293161.173282811,
-     "cost": 0.0,
-     "net": 0.0,
-     "tax_ha": 24008.3622862066,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
-     "lot_share": 8.04612985373429,
-     "tax_share": 8.22718992721194,
-     "class": "industrial"
     },
     {
      "key": "land",
      "label": "Vacant land",
      "lot_ha": 206.59940301429666,
      "tax": 540447.4638883481,
-     "cost": 0.0,
-     "net": 0.0,
+     "cost": 1060369.5006072395,
+     "net": -519922.03671889135,
      "tax_ha": 2615.919775193877,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
+     "cost_ha": 5132.490632288333,
+     "net_ha": -2516.5708570944553,
+     "ratio": 0.509678431507933,
      "lot_share": 7.53986408512398,
      "tax_share": 0.8400205067498119,
      "class": "vacant"
     },
     {
-     "key": "mixed",
-     "label": "Mixed residential and commercial",
-     "lot_ha": 0.8520020491126588,
-     "tax": 139401.73557511214,
-     "cost": 0.0,
-     "net": 0.0,
-     "tax_ha": 163616.66702597248,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
-     "lot_share": 0.03109389260970921,
-     "tax_share": 0.21667289493248676,
+     "key": "industrial",
+     "label": "Industrial",
+     "lot_ha": 220.47156362364058,
+     "tax": 5293161.173282811,
+     "cost": 5908474.80531716,
+     "net": -615313.6320343479,
+     "tax_ha": 24008.3622862066,
+     "cost_ha": 26799.260222979658,
+     "net_ha": -2790.8979367730553,
+     "ratio": 0.895859142619917,
+     "lot_share": 8.04612985373429,
+     "tax_share": 8.22718992721194,
+     "class": "industrial"
+    },
+    {
+     "key": "commercial",
+     "label": "Commercial",
+     "lot_ha": 237.477395107409,
+     "tax": 6073401.473446519,
+     "cost": 6984583.069678279,
+     "net": -911181.5962317601,
+     "tax_ha": 25574.650887085787,
+     "cost_ha": 29411.570168685786,
+     "net_ha": -3836.9192816000045,
+     "ratio": 0.869543881554303,
+     "lot_share": 8.666759227156357,
+     "tax_share": 9.439921776510705,
      "class": "commercial"
     },
     {
@@ -5700,15 +5721,30 @@
      "label": "Other",
      "lot_ha": 9.958629335653317,
      "tax": 938.6074883277317,
-     "cost": 0.0,
-     "net": 0.0,
+     "cost": 47164.48386098327,
+     "net": -46225.87637265555,
      "tax_ha": 94.25067011655737,
-     "cost_ha": 0.0,
-     "net_ha": 0.0,
-     "ratio": null,
+     "cost_ha": 4736.041705270391,
+     "net_ha": -4641.791035153834,
+     "ratio": 0.01990072638331558,
      "lot_share": 0.36344108728987246,
      "tax_share": 0.0014588828529448266,
      "class": "other"
+    },
+    {
+     "key": "exempt",
+     "label": "Exempt (public, institutional, nonprofit)",
+     "lot_ha": 566.4139042966043,
+     "tax": 21553.554788669182,
+     "cost": 2706272.055305131,
+     "net": -2684718.500516461,
+     "tax_ha": 38.05265835667516,
+     "cost_ha": 4777.905405881392,
+     "net_ha": -4739.852747524716,
+     "ratio": 0.007964297139460737,
+     "lot_share": 20.671327177190765,
+     "tax_share": 0.03350081039436268,
+     "class": "public"
     }
    ],
    "box": [
@@ -5719,6 +5755,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "142",
    "name": "Hull",
    "tax_total": 37173091.2,
@@ -5850,6 +5887,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "144",
    "name": "Ipswich",
    "tax_total": 52058213.81,
@@ -6011,6 +6049,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "155",
    "name": "Lexington",
    "tax_total": 246439285.23,
@@ -6172,6 +6211,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "157",
    "name": "Lincoln",
    "tax_total": 37527697.77,
@@ -6333,6 +6373,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "158",
    "name": "Littleton",
    "tax_total": 50080796.22,
@@ -6494,6 +6535,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "163",
    "name": "Lynn",
    "tax_total": 158508722.29999995,
@@ -6640,6 +6682,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "164",
    "name": "Lynnfield",
    "tax_total": 55558614.64999999,
@@ -6801,6 +6844,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "165",
    "name": "Malden",
    "tax_total": 108572993.73999998,
@@ -6947,6 +6991,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "166",
    "name": "Manchester-by-the-Sea",
    "tax_total": 32408032.849999994,
@@ -7093,6 +7138,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "168",
    "name": "Marblehead",
    "tax_total": 83531686.1,
@@ -7239,6 +7285,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "170",
    "name": "Marlborough",
    "tax_total": 100660480.04,
@@ -7400,6 +7447,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "171",
    "name": "Marshfield",
    "tax_total": 82031314.02000001,
@@ -7561,6 +7609,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "174",
    "name": "Maynard",
    "tax_total": 39579922.45999999,
@@ -7722,6 +7771,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "175",
    "name": "Medfield",
    "tax_total": 55586785.07999999,
@@ -7883,6 +7933,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "176",
    "name": "Medford",
    "tax_total": 148838021.53999996,
@@ -8029,6 +8080,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "177",
    "name": "Medway",
    "tax_total": 47628383.64,
@@ -8190,6 +8242,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "178",
    "name": "Melrose",
    "tax_total": 76744345.16000001,
@@ -8351,6 +8404,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "184",
    "name": "Middleton",
    "tax_total": 38354288.97,
@@ -8512,6 +8566,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "185",
    "name": "Milford",
    "tax_total": 78819402.76999998,
@@ -8673,6 +8728,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "187",
    "name": "Millis",
    "tax_total": 34292562.96,
@@ -8834,6 +8890,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "189",
    "name": "Milton",
    "tax_total": 98461053.86,
@@ -8995,6 +9052,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "196",
    "name": "Nahant",
    "tax_total": 12606299.91,
@@ -9141,6 +9199,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "198",
    "name": "Natick",
    "tax_total": 142225063.3,
@@ -9302,6 +9361,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "199",
    "name": "Needham",
    "tax_total": 183437540.13000003,
@@ -9463,6 +9523,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "207",
    "name": "Newton",
    "tax_total": 429839319.53000003,
@@ -9624,6 +9685,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "208",
    "name": "Norfolk",
    "tax_total": 42419473.629999995,
@@ -9785,6 +9847,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "213",
    "name": "North Reading",
    "tax_total": 63467143.21,
@@ -9931,6 +9994,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "219",
    "name": "Norwell",
    "tax_total": 54459174.41,
@@ -10092,6 +10156,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "220",
    "name": "Norwood",
    "tax_total": 103291542.19000001,
@@ -10238,6 +10303,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "229",
    "name": "Peabody",
    "tax_total": 127054284.79,
@@ -10399,6 +10465,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "231",
    "name": "Pembroke",
    "tax_total": 50403771.44,
@@ -10560,6 +10627,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "243",
    "name": "Quincy",
    "tax_total": 297228330.48999995,
@@ -10706,6 +10774,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "244",
    "name": "Randolph",
    "tax_total": 74447103.83000001,
@@ -10867,6 +10936,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "246",
    "name": "Reading",
    "tax_total": 88428732.25,
@@ -11028,6 +11098,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "248",
    "name": "Revere",
    "tax_total": 116300278.29999998,
@@ -11174,6 +11245,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "251",
    "name": "Rockland",
    "tax_total": 46076863.55,
@@ -11335,6 +11407,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "252",
    "name": "Rockport",
    "tax_total": 28993442.669999994,
@@ -11496,6 +11569,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "258",
    "name": "Salem",
    "tax_total": 115090185.88,
@@ -11657,6 +11731,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "262",
    "name": "Saugus",
    "tax_total": 86711948.33000001,
@@ -11818,6 +11893,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "264",
    "name": "Scituate",
    "tax_total": 81523658.14,
@@ -11979,6 +12055,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "266",
    "name": "Sharon",
    "tax_total": 85889894.06000003,
@@ -12140,6 +12217,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "269",
    "name": "Sherborn",
    "tax_total": 30174400.01,
@@ -12286,6 +12364,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "274",
    "name": "Somerville",
    "tax_total": 254533301.28000003,
@@ -12432,6 +12511,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "277",
    "name": "Southborough",
    "tax_total": 50754298.62,
@@ -12593,6 +12673,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "284",
    "name": "Stoneham",
    "tax_total": 65804718.17,
@@ -12739,6 +12820,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "285",
    "name": "Stoughton",
    "tax_total": 82585885.08999999,
@@ -12900,6 +12982,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "286",
    "name": "Stow",
    "tax_total": 34396335.41000001,
@@ -13061,6 +13144,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "288",
    "name": "Sudbury",
    "tax_total": 105781795.18999997,
@@ -13222,6 +13306,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "291",
    "name": "Swampscott",
    "tax_total": 56857005.780000016,
@@ -13383,6 +13468,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "298",
    "name": "Topsfield",
    "tax_total": 30425148.57,
@@ -13544,6 +13630,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "305",
    "name": "Wakefield",
    "tax_total": 90565894.84000002,
@@ -13705,6 +13792,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "307",
    "name": "Walpole",
    "tax_total": 91707533.13999999,
@@ -13866,6 +13954,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "308",
    "name": "Waltham",
    "tax_total": 228412898.06999993,
@@ -14012,6 +14101,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "314",
    "name": "Watertown",
    "tax_total": 159226710.00999996,
@@ -14158,6 +14248,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "315",
    "name": "Wayland",
    "tax_total": 88139437.71,
@@ -14304,6 +14395,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "317",
    "name": "Wellesley",
    "tax_total": 178457068.36,
@@ -14465,6 +14557,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "320",
    "name": "Wenham",
    "tax_total": 21188675.89,
@@ -14626,6 +14719,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "333",
    "name": "Weston",
    "tax_total": 95089677.36000003,
@@ -14787,6 +14881,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "335",
    "name": "Westwood",
    "tax_total": 96544347.92000002,
@@ -14948,6 +15043,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "336",
    "name": "Weymouth",
    "tax_total": 136591442.17999998,
@@ -15109,6 +15205,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "342",
    "name": "Wilmington",
    "tax_total": 103564684.07000001,
@@ -15270,6 +15367,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "344",
    "name": "Winchester",
    "tax_total": 124532777.18999997,
@@ -15416,6 +15514,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "346",
    "name": "Winthrop",
    "tax_total": 38694698.51,
@@ -15577,6 +15676,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "347",
    "name": "Woburn",
    "tax_total": 124623427.85000001,
@@ -15738,6 +15838,7 @@
    ]
   },
   {
+   "spending_imputed": false,
    "code": "350",
    "name": "Wrentham",
    "tax_total": 41856389.91,
@@ -15901,28 +16002,28 @@
  ],
  "tax_total": 12983017479.41,
  "budget": {
-  "total": 10378879805.0
+  "total": 10378879805.976181
  },
- "cost_to_tax": 1.2509073930266985,
+ "cost_to_tax": 1.250907392909045,
  "left_out": 0.0,
  "lot_ha": 337184.3229555127,
  "cells": 375919,
- "cells_surplus": 111214,
- "cells_deficit": 261722,
- "surplus_total": 4467228759.502311,
- "median_net": -2683.2555234579036,
+ "cells_surplus": 112337,
+ "cells_deficit": 263582,
+ "surplus_total": 4487372695.132008,
+ "median_net": -2728.5690765450654,
  "groups": [
   {
    "key": "condos",
    "label": "Condominiums",
    "lot_ha": 9251.423400999778,
    "tax": 2018878012.3295116,
-   "cost": 1004277522.3155128,
-   "net": 1005820397.8103774,
+   "cost": 1007254163.3171978,
+   "net": 1011623849.0123137,
    "tax_ha": 218223.5019220217,
-   "cost_ha": 108553.83855926247,
-   "net_ha": 108720.610247033,
-   "ratio": 2.0102789990506658,
+   "cost_ha": 108875.58807527351,
+   "net_ha": 109347.91384674817,
+   "ratio": 2.00433821557086,
    "lot_share": 2.743728806816559,
    "tax_share": 15.550144760501835,
    "class": "multi"
@@ -15932,12 +16033,12 @@
    "label": "Commercial",
    "lot_ha": 16167.65106719127,
    "tax": 2266615581.446195,
-   "cost": 1494825183.853305,
-   "net": 765716996.1194437,
+   "cost": 1501809766.9229834,
+   "net": 764805814.523212,
    "tax_ha": 140194.48910830333,
-   "cost_ha": 92457.7836100587,
-   "net_ha": 47361.05405399921,
-   "ratio": 1.5163081314989604,
+   "cost_ha": 92889.79337082426,
+   "net_ha": 47304.69573747908,
+   "ratio": 1.5092561197615602,
    "lot_share": 4.794899989856407,
    "tax_share": 17.458311097869668,
    "class": "commercial"
@@ -15947,12 +16048,12 @@
    "label": "Apartment buildings (four or more units)",
    "lot_ha": 4643.916322654264,
    "tax": 684052542.1711408,
-   "cost": 575514502.3683172,
-   "net": 105475239.88660346,
+   "cost": 576524995.5324507,
+   "net": 107527546.63869014,
    "tax_ha": 147300.7898170236,
-   "cost_ha": 123928.6977590022,
-   "net_ha": 22712.562535217756,
-   "ratio": 1.188593057787728,
+   "cost_ha": 124146.29280032626,
+   "net_ha": 23154.497016697318,
+   "ratio": 1.1865097740287616,
    "lot_share": 1.3772634154367172,
    "tax_share": 5.26882555042379,
    "class": "multi"
@@ -15962,12 +16063,12 @@
    "label": "Industrial",
    "lot_ha": 10609.210276050257,
    "tax": 625105926.1763366,
-   "cost": 508359630.9224443,
-   "net": 111453134.08060949,
+   "cost": 514268105.72776145,
+   "net": 110837820.44857514,
    "tax_ha": 58921.06103198661,
-   "cost_ha": 47916.82111061931,
-   "net_ha": 10505.31860342227,
-   "ratio": 1.2296529624943866,
+   "cost_ha": 48473.74049025073,
+   "net_ha": 10447.320541735871,
+   "ratio": 1.2155253635488907,
    "lot_share": 3.146412675137929,
    "tax_share": 4.814796923501823,
    "class": "industrial"
@@ -15977,12 +16078,12 @@
    "label": "Vacant land",
    "lot_ha": 23961.440008488433,
    "tax": 113177492.93233389,
-   "cost": 142165306.2240318,
-   "net": -29528260.75558627,
+   "cost": 143225675.72463906,
+   "net": -30048182.79230516,
    "tax_ha": 4723.317667562564,
-   "cost_ha": 5933.086916882675,
-   "net_ha": -1232.3241318186958,
-   "ratio": 0.7960978380617184,
+   "cost_ha": 5977.340079473554,
+   "net_ha": -1254.02241191099,
+   "ratio": 0.790203937664956,
    "lot_share": 7.106332761398831,
    "tax_share": 0.8717348883787924,
    "class": "vacant"
@@ -15992,12 +16093,12 @@
    "label": "Mixed residential and commercial",
    "lot_ha": 12752.72406488204,
    "tax": 428879377.9587613,
-   "cost": 478642445.5955694,
-   "net": -49902469.37238323,
+   "cost": 478680629.3252272,
+   "net": -49801251.36646596,
    "tax_ha": 33630.4130612998,
-   "cost_ha": 37532.56505515057,
-   "net_ha": -3913.0831278473847,
-   "ratio": 0.8960328986810009,
+   "cost_ha": 37535.5592177674,
+   "net_ha": -3905.1461564675997,
+   "ratio": 0.895961423304995,
    "lot_share": 3.782122476247096,
    "tax_share": 3.3033875109459627,
    "class": "commercial"
@@ -16007,12 +16108,12 @@
    "label": "One- to three-family houses",
    "lot_ha": 134478.14849078856,
    "tax": 6819818106.531527,
-   "cost": 7580124459.359447,
-   "net": -800731969.8396083,
+   "cost": 7623729690.689201,
+   "net": -803911584.1576746,
    "tax_ha": 50713.206443340256,
-   "cost_ha": 56366.96031607445,
-   "net_ha": -5954.36491969888,
-   "ratio": 0.8996973787298251,
+   "cost_ha": 56691.215459524334,
+   "net_ha": -5978.009016184073,
+   "ratio": 0.8945514050505378,
    "lot_share": 39.882681173327065,
    "tax_share": 52.52876010794254,
    "class": "houses"
@@ -16022,12 +16123,12 @@
    "label": "Exempt (public, institutional, nonprofit)",
    "lot_ha": 118375.65172968231,
    "tax": 21412461.442695875,
-   "cost": 1053989921.8520838,
-   "net": -1032599013.9641767,
+   "cost": 1056696193.9073889,
+   "net": -1035283732.4646931,
    "tax_ha": 180.88569000314757,
-   "cost_ha": 8903.772916570133,
-   "net_ha": -8723.069304168872,
-   "ratio": 0.020315622567879624,
+   "cost_ha": 8926.634645445638,
+   "net_ha": -8745.74895544249,
+   "ratio": 0.020263592853039563,
    "lot_share": 35.10710423666421,
    "tax_share": 0.16492669347980377,
    "class": "public"
@@ -16037,12 +16138,12 @@
    "label": "Other",
    "lot_ha": 6944.157594775733,
    "tax": 5077978.421497911,
-   "cost": 80781093.7792885,
-   "net": -75704053.96527892,
+   "cost": 80828258.26314948,
+   "net": -75750279.84165157,
    "tax_ha": 731.2590983416338,
-   "cost_ha": 11632.958019279715,
-   "net_ha": -10901.834085999577,
-   "ratio": 0.06286097629938078,
+   "cost_ha": 11639.749985507047,
+   "net_ha": -10908.490887165413,
+   "ratio": 0.0628242959902183,
    "lot_share": 2.059454465115192,
    "tax_share": 0.03911246695578411,
    "class": "other"

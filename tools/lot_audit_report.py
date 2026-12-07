@@ -20,7 +20,7 @@ for slug, r in runs.items():
     lots = sum(x["lots"] for x in mine)
     g = lambda c, k: sum(x.get(c, {}).get(k, 0) for x in mine)  # noqa: E731
     big = max((x.get("tax", {}).get("max_share", 0) for x in mine), default=0)
-    row = (g("tax", "neg"), g("tax", "nan"), g("cost", "neg"), g("cost", "nan"), g("value", "neg") + g("land", "neg"))
+    row = (g("tax", "neg"), g("tax", "nan") + g("tax", "inf"), g("cost", "neg"), g("cost", "nan") + g("cost", "inf"), g("value", "neg") + g("land", "neg"))
     print(f"{slug:22s} {r['exit']:4d} {lots:10,d} {row[0]:8,d} {row[1]:8,d} {row[2]:8,d} {row[3]:8,d} {row[4]:9,d} {big * 100:10.2f}%")
     total += lots
     if r["exit"] or any(row) or r["warnings"] or big > 0.05 or not mine:

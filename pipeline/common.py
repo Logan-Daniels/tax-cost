@@ -56,6 +56,8 @@ def spread(lots: gpd.GeoDataFrame, streets: gpd.GeoSeries, budget: dict[str, flo
     """Each lot's share of the budget: street spending by the street beside it, the every-lot services by lot area,
     the taxed-lot services by taxed lot area. The street points that find no lot are spread like everything else, so
     the shares add up to the whole budget."""
+    if not sum(v for v in budget.values() if v == v) > 0:
+        print("  WARNING: spread() was given no spending (the budget totals nothing): every lot's cost will be 0, and scaling to the tax will fail", flush=True)
     area = lots.geometry.area
     cost = pd.Series(0.0, index=lots.index)
     pts = points(streets)

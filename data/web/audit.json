@@ -351,6 +351,15 @@
   "flags": []
  },
  {
+  "slug": "porto-alegre",
+  "squares": 32658,
+  "over_150": 4254,
+  "worst_cover": 1025,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "quebec",
   "squares": 41011,
   "over_150": 4575,

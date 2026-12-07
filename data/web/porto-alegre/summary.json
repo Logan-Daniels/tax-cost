@@ -1,0 +1,130 @@
+{
+ "slug": "porto-alegre",
+ "name": "Porto Alegre",
+ "country": "Brazil",
+ "centre": [
+  -30.0346,
+  -51.2177
+ ],
+ "year": 2026,
+ "currency": "BRL",
+ "heights": false,
+ "tax_word": "property tax (IPTU)",
+ "tax_total": 1252272834.96,
+ "budget": {
+  "street_km": 3932.3459308000147,
+  "street_points": 393270,
+  "row_lots_skipped": 0,
+  "placed_pct": 86.59343453606937,
+  "per_m": 148.7171189745822,
+  "streets": 584807157.64,
+  "every_lot": 584995902.9100001,
+  "taxed_lot": 4092634032.6699996,
+  "total": 5262437093.219999,
+  "rules": {
+   "streets": 584807157.64,
+   "every_lot": 584995902.9100001,
+   "taxed_lot": 4092634032.6699996
+  },
+  "left_out_by_function": {
+   "09": 1955877892.82,
+   "12": 1229544915.38,
+   "17": 1212836645.03
+  }
+ },
+ "cost_to_tax": 0.23796442841538176,
+ "left_out": 4398259453.23,
+ "lot_ha": 32391.97752699298,
+ "cells": 32658,
+ "cells_surplus": 5956,
+ "cells_deficit": 26702,
+ "surplus_total": 733107777.4157709,
+ "median_net": -6617.3631004908675,
+ "groups": [
+  {
+   "key": "flats",
+   "label": "Mostly apartment buildings",
+   "lot_ha": 3029.5999436252296,
+   "tax": 538277722.52,
+   "cost": 258254838.0845108,
+   "net": 280022884.4354892,
+   "tax_ha": 177672.87184323586,
+   "cost_ha": 85243.87473267582,
+   "net_ha": 92428.99711056003,
+   "ratio": 2.084289016664443,
+   "lot_share": 9.352932963418468,
+   "tax_share": 42.98406125987662,
+   "class": "multi"
+  },
+  {
+   "key": "vacant",
+   "label": "Vacant land",
+   "lot_ha": 1250.839381811415,
+   "tax": 79907562.52,
+   "cost": 13398764.10505759,
+   "net": 66508798.414942406,
+   "tax_ha": 63883.152131236144,
+   "cost_ha": 10711.818239727983,
+   "net_ha": 53171.33389150816,
+   "ratio": 5.963800981453024,
+   "lot_share": 3.861571528842479,
+   "tax_share": 6.381002628916117,
+   "class": "other"
+  },
+  {
+   "key": "commercial",
+   "label": "Mostly shops, offices and other businesses",
+   "lot_ha": 7295.460524926573,
+   "tax": 450373751.67,
+   "cost": 304858506.96331155,
+   "net": 145515244.70668843,
+   "tax_ha": 61733.42315145114,
+   "cost_ha": 41787.42464875168,
+   "net_ha": 19945.99850269946,
+   "ratio": 1.477320597532811,
+   "lot_share": 22.522430187681802,
+   "tax_share": 35.964507022496086,
+   "class": "commercial"
+  },
+  {
+   "key": "exempt",
+   "label": "Land that pays no IPTU (public, immune or exempt)",
+   "lot_ha": 13954.750015930975,
+   "tax": 0.0,
+   "cost": 96380231.7198101,
+   "net": -96380231.7198101,
+   "tax_ha": 0.0,
+   "cost_ha": 6906.625457982466,
+   "net_ha": -6906.625457982466,
+   "ratio": 0.0,
+   "lot_share": 43.080883235060774,
+   "tax_share": 0.0,
+   "class": "public"
+  },
+  {
+   "key": "houses",
+   "label": "Mostly houses",
+   "lot_ha": 6861.327660698792,
+   "tax": 183713798.25,
+   "cost": 579380494.08731,
+   "net": -395666695.83731,
+   "tax_ha": 26775.255072323667,
+   "cost_ha": 84441.4554643646,
+   "net_ha": -57666.20039204094,
+   "ratio": 0.3170866125539863,
+   "lot_share": 21.182182084996473,
+   "tax_share": 14.670429088711181,
+   "class": "houses"
+  }
+ ],
+ "fill": {
+  "units": 288,
+  "wanted_ha": 9784.871288,
+  "placed_ha": 9787.0,
+  "unplaced_ha": 0.0
+ },
+ "geocoded": {
+  "lots": 172119,
+  "on_a_range": 169486
+ }
+}
