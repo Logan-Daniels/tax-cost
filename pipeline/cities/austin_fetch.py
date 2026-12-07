@@ -1,0 +1,94 @@
+"""Austin: Travis Central Appraisal District's parcels from Travis County's public map service (TCAD_public, 389,622
+parcels, rebuilt monthly from TCAD's records), paged 2,000 at a time in NAD83 / UTM zone 14N and saved page by page.
+The values come from TCAD's 2026 certified appraisal export (downloaded beside them). No owner fields are requested.
+
+    ~/Documents/GitHub/road-danger/.venv/bin/python -m pipeline.cities.austin_fetch
+"""
+from __future__ import annotations
+
+import json
+import time
+import urllib.parse
+import urllib.request
+
+import geopandas as gpd
+import pandas as pd
+
+from ..common import RAW
+
+D = RAW / "austin"
+Q = "https://gis.traviscountytx.gov/server1/rest/services/Boundaries_and_Jurisdictions/TCAD_public/MapServer/0/query"
+UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
+
+
+def main() -> None:
+    (D / "pages").mkdir(parents=True, exist_ok=True)
+    offset = 0
+    while True:
+        f = D / "pages" / f"p_{offset:07d}.parquet"
+        if not f.exists():
+            q = {"where": "1=1", "outFields": "PROP_ID,geo_id,entities,tcad_acres", "orderByFields": "OBJECTID", "outSR": 26914,
+                 "resultOffset": offset, "resultRecordCount": 2000, "f": "geojson"}
+            feats = None
+            for attempt in range(8):
+                try:
+                    req = urllib.request.Request(Q + "?" + urllib.parse.urlencode(q), headers=UA)
+                    with urllib.request.urlopen(req, timeout=300) as r:
+                        feats = json.loads(r.read()).get("features", [])
+                    break
+                except Exception as e:  # noqa: BLE001
+                    print(f"  {offset}: {e}; retrying", flush=True)
+                    time.sleep(15 * (attempt + 1))
+            if feats is None:
+                raise RuntimeError(f"offset {offset} failed")
+            if not feats:
+                break
+            gpd.GeoDataFrame.from_features(feats, crs=26914).to_parquet(f)
+            if offset % 40_000 == 0:
+                print(f"  {offset + len(feats):,} parcels", flush=True)
+        offset += 2000
+    parts = [gpd.read_parquet(p) for p in sorted((D / "pages").glob("p_*.parquet"))]
+    gpd.GeoDataFrame(pd.concat(parts, ignore_index=True), crs=26914).to_parquet(D / "parcels.parquet")
+    print("parcels saved", flush=True)
+
+
+ENT = {"prop_id": (1, 12), "sup_num": (18, 29), "owner_id": (30, 41), "entity_cd": (54, 63), "assessed_val": (149, 163), "taxable_val": (164, 178),
+       "hs_amt": (299, 313), "ov65_amt": (314, 328), "dp_amt": (329, 343), "dv_amt": (344, 358), "ex_amt": (359, 373), "market_value": (389, 403),
+       "appraised_value": (404, 418), "hs_cap": (419, 433), "freeze_yr": (615, 618), "freeze_ceiling": (619, 633)}
+PROP = {"prop_id": (1, 12), "prop_type_cd": (13, 17), "sup_num": (23, 34), "geo_id": (547, 596), "appraised_val": (1916, 1930), "assessed_val": (1946, 1960),
+        "hs_exempt": (2609, 2609), "imprv_state_cd": (2732, 2741), "land_state_cd": (2742, 2751), "market_value": (4214, 4227), "situs_unit": (4475, 4479)}
+
+
+def cut(line: str, spec: dict) -> dict:
+    return {k: line[a - 1:b].strip() for k, (a, b) in spec.items()}
+
+
+def roll(entity: str = "02") -> None:
+    """The City of Austin's rows (entity 02) of TCAD's 2026 certified export, streamed from the zip (PROP_ENT.TXT is 9.8 GB),
+    and the property file's rows for the same properties: one parquet each."""
+    import zipfile
+    rows, ids = [], set()
+    with zipfile.ZipFile(D / "tcad_2026_certified.zip") as z:
+        with z.open("PROP_ENT.TXT") as f:
+            for raw in f:
+                s = raw.decode("latin-1")
+                if s[53:63].strip() == entity:
+                    r = cut(s, ENT)
+                    rows.append(r)
+                    ids.add(r["prop_id"])
+        ent = pd.DataFrame(rows)
+        ent.to_parquet(D / "city_entity.parquet")
+        print(f"  entity {entity}: {len(ent):,} rows, {len(ids):,} properties", flush=True)
+        rows = []
+        with z.open("PROP.TXT") as f:
+            for raw in f:
+                s = raw.decode("latin-1")
+                if s[0:12].strip() in ids:
+                    rows.append(cut(s, PROP))
+        pd.DataFrame(rows).to_parquet(D / "city_property.parquet")
+        print(f"  property rows: {len(rows):,}", flush=True)
+
+
+if __name__ == "__main__":
+    import sys
+    roll() if len(sys.argv) > 1 and sys.argv[1] == "roll" else main()
