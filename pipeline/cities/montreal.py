@@ -16,7 +16,7 @@ import pyogrio
 import requests
 import shapely
 
-from ..common import TOWER_STOREYS, RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, cubf_text, TOWER_STOREYS, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "montreal", 32188  # NAD83 / MTM zone 8 (Quebec), metres
 DIR = RAW / SLUG
@@ -115,6 +115,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p = p[p.geometry.area > 0].reset_index(drop=True)
     p = merge_stacked(p)
     p["group"] = [group(c, n, k) for c, n, k in zip(p["code"], p["units"], p["condo"])]
+    p["desc"] = p["code"].map(cubf_text)  # the land-use code (CUBF) in words, for classify()
     p.loc[p["tax"] <= 0, "group"] = "exempt"
     p["land"] = 0.0  # the tax files carry the taxable value, not land and building apart
     p["homes"] = p["units"]
@@ -148,6 +149,7 @@ def build() -> None:
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
     p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other; density by homes per hectare
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Montréal", "country": "Canada", "centre": [45.5019, -73.5674], "year": 2026, "currency": "CAD", "heights": True}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

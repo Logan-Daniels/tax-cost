@@ -26,7 +26,7 @@ import pyogrio
 import requests
 import shapely
 
-from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 from . import montreal as M
 from . import quebec as Q
 
@@ -131,6 +131,7 @@ def member(code: str, name: str, crs) -> tuple[gpd.GeoDataFrame, dict]:
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(classes).fillna("other")
     p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other; density by homes per hectare
     p["mun"] = code
     groups = groups_table(p, labels)
     for r in groups:

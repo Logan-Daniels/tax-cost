@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import shapely
 
-from ..common import TOWER_STOREYS, RAW, WEB, fetch_to, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, TOWER_STOREYS, RAW, WEB, fetch_to, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "winnipeg", 26914  # NAD83 / UTM zone 14N
 DIR = RAW / SLUG
@@ -83,10 +83,12 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     a["code"] = a["Property Use Code"].fillna("").astype(str).str.split(" - ").str[0]
     # a parcel's use: condominium if any unit is a residential condominium, otherwise the use of its biggest taxpayer
     top = a.sort_values("tax", ascending=False).drop_duplicates("GISID").set_index("GISID")["code"]
+    words = a.sort_values("tax", ascending=False).drop_duplicates("GISID").set_index("GISID")["Property Use Code"].fillna("").astype(str)
     condo = a.groupby("GISID")["code"].agg(lambda c: c.isin(["CNAPT", "CNRES"]).any())
     is_condo = condo.reindex(top.index).fillna(False).astype(bool)
     by["code"] = top.where(~is_condo, "CNAPT")
     by["group"] = [group(c, e) for c, e in zip(by["code"], by["exempt"])]
+    by["desc"] = words.reindex(by.index).fillna("")
     wkt = np.array([w if isinstance(w, str) and w else None for w in first["Geometry"]], dtype=object)
     geom = gpd.GeoSeries(shapely.from_wkt(wkt), index=first.index, crs=4326)
     p = gpd.GeoDataFrame(by.join(geom.rename("geometry")), geometry="geometry", crs=4326).to_crs(CRS)
@@ -106,6 +108,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)
     p.loc[p["cls"].eq("multi") & (p["storeys"].fillna(0) >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Winnipeg", "country": "Canada", "centre": [49.8951, -97.1384], "year": 2026, "currency": "CAD", "heights": bool((g["u"] == "r").any() or (g["ut"] == "r").any())}

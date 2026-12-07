@@ -22,7 +22,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json, fill_land
+from ..common import classify, cubf_text, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json, fill_land
 
 DIR = RAW / "quebec"
 CRS = 32198  # NAD83 / Quebec Lambert
@@ -179,6 +179,7 @@ def lots(code: str, cats: dict) -> tuple[gpd.GeoDataFrame, dict]:
     geom, fill = fill_land(geom, x, y, p["area"].to_numpy(dtype=float), land(code), cap=CAP)
     out = gpd.GeoDataFrame(p[["tax", "value", "land", "units", "storeys", "group", "floor"]].reset_index(drop=True), geometry=geom, crs=CRS)
     out["homes"] = out["units"]  # the roll's dwelling units (logements)
+    out["desc"] = p["rl0105a"].map(cubf_text).values  # the land-use code (CUBF) in words, for classify()
     out["taxed"] = out["tax"] > 0
     out["served"] = out["taxed"] & (pd.to_numeric(p["rl0403a"], errors="coerce").fillna(0).values > 0) & ~out["group"].isin(["vacant", "farm"])
     info = {"units": int(len(u)), "placed": int(len(out)), "fill": fill, "taxable_value": float(u["taxable"].sum()),
@@ -249,6 +250,7 @@ def build(slug: str) -> None:
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
     p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"  # the map's mid- and high-rise apartments
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other; density by homes per hectare
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": slug, "name": name, "country": "Canada", "centre": centre, "year": 2026, "currency": "CAD", "heights": True}
     write_grid(g, CRS, WEB / slug / "grid.geojson", meta)

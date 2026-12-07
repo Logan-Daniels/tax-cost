@@ -10,7 +10,7 @@ import geopandas as gpd
 import pandas as pd
 import shapely
 
-from ..common import census_homes, statcan_das, RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, census_homes, statcan_das, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 from ..common import fetch_to
 
 SLUG, CRS = "calgary", 3776  # NAD83 / Alberta 3TM ref merid 114 W, metres
@@ -38,6 +38,18 @@ def exempt(cls: pd.Series, code: pd.Series) -> pd.Series:
     c = code.fillna("")
     nr = c.str.match(r"^(S|X|P0|P2(?!07)|P3)") | c.isin(["AA02", "AP03", "AP04", "A002"])
     return ((cls == "NR") & nr) | ((cls == "RE") & c.str.startswith("X"))
+
+
+def zone_text(z: str) -> str:
+    """Calgary's land-use districts in words, for classify(): special purpose (S-), industrial (I-) and commercial (C-) districts."""
+    z, out = str(z).upper(), []
+    for keys, words in ((("S-TUC",), "transportation utility corridor"), (("S-CS",), "city infrastructure utility"),
+                        (("S-SPR", "S-R", "S-UN", "S-PR", "S-CRI"), "park recreation"), (("S-CI",), "community institution school"),
+                        (("I-H",), "heavy industry"), (("I-E", "I-R"), "light manufacturing"), (("C-O",), "office"),
+                        (("C-R", "C-C", "C-N", "C-COR", "CC-COR", "CR20"), "retail")):
+        if any(k in z for k in keys):
+            out.append(words)
+    return " ".join(out)
 
 
 def group(code: str, ex: bool, cls: str) -> str:
@@ -75,6 +87,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     a["built"] = a["YEAR_OF_CONSTRUCTION"].notna()
     by = a.groupby("CPID").agg(tax=("tax", "sum"), value=("value", "sum"), ex=("ex", "all"), built=("built", "any"))
     by["code"], by["cls"] = first["code"], first["ASSESSMENT_CLASS"]
+    by["desc"] = first["LAND_USE_DESIGNATION"].fillna("").astype(str).map(zone_text) + " | " + first["code"]
     by["group"] = [group(c, e, k) for c, e, k in zip(by["code"], by["ex"], by["cls"])]
     geom = gpd.GeoSeries(shapely.from_wkt(first["MULTIPOLYGON"].fillna("").replace("", None).values), index=first.index, crs=4326)
     p = gpd.GeoDataFrame(by.join(geom.rename("geometry")), geometry="geometry", crs=4326).to_crs(CRS)
@@ -98,6 +111,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=False)
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Calgary", "country": "Canada", "centre": [51.0447, -114.0719], "year": 2026, "currency": "CAD"}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

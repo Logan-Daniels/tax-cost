@@ -242,6 +242,8 @@ TRANSPORT = _R(r"\bair ?ports?\b", r"a[ée]roport", r"aeroporto", r"lufthavn", r
                r"\bpower ?(plant|station|line|house)", r"substation", r"generating", r"hydro[- ]?(one|qu[ée]bec|electric|électrique)", r"electric(al)? (utility|company|transmission)",
                r"pipe ?line", r"gas (distribution|utility|transmission)", r"water (treatment|works|plant|tower|utility)", r"sewage", r"waste ?water", r"wastewater",
                r"[ée]puration", r"telecom", r"cell (tower|site)", r"transit (yard|garage|centre|center)", r"bus (garage|depot)", r"transport(ation)?\b(?! (company|services? (ltd|inc)))")
+# private cemeteries and golf courses: open land, not commerce (a public one is a park)
+OPEN_LAND = _R(r"cemeter", r"cimeti", r"cemit[ée]rio", r"kirkeg[åa]rd", r"\bgolf", r"burial")
 RULES_SUB = {
     "c": [("ch", _R(r"\bhote?l", r"\bmotel", r"h[ôo]tel", r"\binns?\b", r"lodging", r"\bhostel", r"bed and breakfast", r"flat de uso comercial", r"hospedagem")),
           ("cp", _R(r"parking", r"stationnement", r"estacionamento", r"parkering", r"garagem", r"parkade", r"car park")),
@@ -255,7 +257,7 @@ RULES_SUB = {
           ("ih", _R(r"heavy", r"refin", r"chemic", r"\bsteel", r"\bmill\b", r"mining", r"quarr", r"petrol", r"foundry", r"smelt", r"cement", r"asphalt", r"lourde",
                     r"pesad", r"packing plant", r"slaughter", r"\bpaper\b", r"pulp")),
           ("il", _R(r"light", r"l[ée]g[èe]re", r"\bleve\b", r"manufactur", r"assembl", r"fabric", r"small shops?", r"machine", r"workshop", r"industrial (park|condo)",
-                    r"ind[úu]stria", r"industri", r"brewer", r"bakery", r"laborator", r"research"))],
+                    r"ind[úu]stria leve", r"brewer", r"bakery", r"laborator", r"research"))],
     "p": [("pp", _R(r"\bparks?\b", r"\bparcs?\b", r"\bparques?\b", r"recreation", r"r[ée]cr[ée]ati", r"playground", r"green ?space", r"open space", r"golf", r"cemeter",
                     r"cimeti", r"cemit[ée]rio", r"kirkeg[åa]rd", r"conservation", r"nature", r"preserve", r"greenway", r"\btrail", r"sports? (field|park|complex)",
                     r"stadium", r"arena", r"\bpool\b", r"zoo\b", r"garden", r"jardin", r"pra[çc]a", r"forest")),
@@ -278,11 +280,13 @@ def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: b
     text = p[desc].fillna("").astype(str) if desc in p else pd.Series("", index=p.index)
     cls = p["cls"].fillna("other").replace({"tower": "multi"})
     moved = text.str.contains(TRANSPORT) & ~cls.isin(["houses", "multi"])
+    opened = text.str.contains(OPEN_LAND) & cls.isin(["commercial", "industrial"]) & ~moved
     before = {"moved": int(moved.sum()), "moved_ha": float(p.geometry.area[moved].sum() / 1e4),
               "moved_from": p.loc[moved, "group"].value_counts().head(6).to_dict() if "group" in p else {}}
-    if moved.any():
-        p.loc[moved, "group"] = other_group
-        cls[moved] = "other"
+    if moved.any() or opened.any():
+        p.loc[moved | opened, "group"] = other_group
+        cls[moved | opened] = "other"
+    before["open_land"] = {"lots": int(opened.sum()), "ha": float(p.geometry.area[opened].sum() / 1e4)}
     p["cls"] = cls
     sub = pd.Series(None, index=p.index, dtype=object)
     for code, rules in RULES_SUB.items():
@@ -314,6 +318,55 @@ def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: b
         with open(os.environ["TC_LANDUSE_AUDIT"], "a") as f:
             f.write(json.dumps(rec, default=float) + "\n")
     return p
+
+
+
+CUBF_HEAVY = ("29", "31", "36", "37", "38")  # paper, primary metals, mineral products, petroleum and coal, chemicals
+
+
+def cubf_text(code) -> str:
+    """Words for Quebec's land-use code (CUBF, Manuel d'évaluation foncière), for classify(): its classes are structured by
+    their first digits (4 transport, communications and utilities; 5 commerce; 6 services; 7 culture and recreation)."""
+    c = re.sub(r"\D", "", str(code))[:4]
+    if len(c) < 2:
+        return ""
+    two, three = c[:2], c[:3]
+    if two[0] in "23":
+        return "heavy industry" if two in CUBF_HEAVY else "light manufacturing"
+    t4 = {"41": "rail", "42": "transportation terminal", "43": "airport", "44": "port", "45": "road right of way", "46": "parking", "47": "telecom",
+          "48": "utility", "49": "transportation"}
+    if two in t4:
+        return t4[two]
+    if two == "51":
+        return "wholesale"
+    if two == "58":
+        return {"581": "restaurant", "582": "bar", "583": "hotel"}.get(three, "restaurant")
+    if three == "624":
+        return "cemetery"
+    if two[0] == "5":
+        return "retail store"
+    t6 = {"60": "office building", "61": "office finance", "62": "personal service", "64": "repair service", "66": "construction contractor",
+          "67": "government", "68": "school education", "69": "religious institution"}
+    if three == "637":
+        return "warehouse storage"
+    if three == "651":
+        return "medical clinic health"
+    if two in ("63", "65"):
+        return "professional office"
+    if two in t6:
+        return t6[two]
+    t7 = {"71": "museum library culture", "72": "stadium arena", "73": "amusement", "74": "sports recreation", "75": "resort hotel", "76": "park"}
+    if two in t7:
+        return t7[two]
+    if two[0] == "7":
+        return "recreation"
+    if two in ("84", "85"):
+        return "mining quarry"
+    if two[0] == "8":
+        return "farm forest"
+    if two == "92":
+        return "water"
+    return ""
 
 
 RESIDENTIAL = ("houses", "townhouses", "condos", "apartments", "mixed")
