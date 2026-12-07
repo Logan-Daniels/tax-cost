@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..common import census_homes, statcan_das, RAW, WEB, grid, groups_table, spread, write_grid, write_json, fill_land
+from ..common import classify, census_homes, statcan_das, RAW, WEB, grid, groups_table, spread, write_grid, write_json, fill_land
 
 SLUG, CRS = "edmonton", 32612  # WGS 84 / UTM zone 12N
 DIR = RAW / SLUG
@@ -39,9 +39,9 @@ BOUNDARY = "https://data.edmonton.ca/resource/qqvh-dp5m.geojson"  # City of Edmo
 CITY_TAX = 2_469.9e6  # the 2026 budget's taxation revenues (open data, Approved Operating Budget - Revenues): the roll times the rates comes ~10% higher
 RATE = {"Residential": 0.0077419, "Other Residential": 0.0082064, "Mature Area Derelict Residential": 0.0252216,
         "Non Residential": 0.0252216, "Farmland": 0.0077419}  # Bylaw 21442, 2026 municipal rates
-LABELS = {"houses": "Houses", "condos": "Condominiums", "apartments": "Apartment buildings (four or more units)",
-          "commercial": "Non-residential (commercial and industrial)", "farm": "Farmland", "exempt": "Untaxed (public, parks, schools)"}
-CLASS = {"houses": "houses", "condos": "multi", "apartments": "multi", "commercial": "commercial", "farm": "other", "exempt": "public"}
+LABELS = {"industrial": "Industrial (in industrial zones)", "other": "Transport, utilities and other", "houses": "Houses", "condos": "Condominiums", "apartments": "Apartment buildings (four or more units)",
+          "commercial": "Commercial and other non-residential", "farm": "Farmland", "exempt": "Untaxed (public, parks, schools)"}
+CLASS = {"industrial": "industrial", "other": "other", "houses": "houses", "condos": "multi", "apartments": "multi", "commercial": "commercial", "farm": "other", "exempt": "public"}
 
 
 def get(url: str, name: str) -> pd.DataFrame | gpd.GeoDataFrame:
@@ -66,6 +66,16 @@ def budget() -> dict[str, float]:
     out = {"total": float(b["b"].sum()), "streets": float(b.loc[roads, "b"].sum()), "every_lot": float(b.loc[every, "b"].sum())}
     out["taxed_lot"] = out["total"] - out["streets"] - out["every_lot"]
     return out
+
+
+def zone_words(d: str) -> str:
+    """Edmonton's zone names in the words classify() reads (Public Utility, parks and natural areas, Urban Facilities,
+    Alternative Jurisdiction, industrial and commercial zones)."""
+    d = str(d)
+    return {"Public Utility": "public utility", "Parks and Services": "park", "Neighbourhood Parks and Services": "park", "River Valley": "park river valley",
+            "Natural Areas": "park nature", "Urban Facilities": "institution campus hospital", "Alternative Jurisdiction": "government federal provincial",
+            "Heavy Industrial": "heavy industry", "Business Employment": "light industrial business", "General Commercial": "retail",
+            "Neighbourhood Commercial": "retail", "Business Commercial": "retail", "Agriculture Zone": "farm"}.get(d, d)
 
 
 def lots() -> gpd.GeoDataFrame:
@@ -104,6 +114,20 @@ def lots() -> gpd.GeoDataFrame:
     p[["value", "tax"]] = p[["value", "tax"]].fillna(0)
     p["group"] = np.select([p["n"].isna(), p["farm"].eq(True), p["com"] > 0, p["apt"] > 0, (p["n"] > 1) | (p["suites"] > 0)],
                            ["exempt", "farm", "commercial", "apartments", "condos"], "houses")
+    # the zone at each parcel's point (Zoning Bylaw 20001, open data fixa-tstc), in words for classify(): the assessment roll
+    # gives only a tax class
+    zf = DIR / "zoning.geojson"
+    if zf.exists():
+        zz = gpd.read_file(zf)[["description", "geometry"]].to_crs(CRS)
+        hit_z = gpd.sjoin(p[["geometry"]], zz, how="left", predicate="within")
+        hit_z = hit_z[~hit_z.index.duplicated()]
+        zone = hit_z["description"].reindex(p.index).fillna("")
+        p["desc"] = zone.map(zone_words)
+        # the roll's non-residential class covers shops, offices and plants alike: land in an industrial zone is industrial
+        ind = zone.str.contains("Industrial|Business Employment|Energy and Technology Park", regex=True)
+        p.loc[p["group"].eq("commercial") & ind, "group"] = "industrial"
+    else:
+        p["desc"] = ""
     side = np.sqrt(p["area"].clip(lower=50, upper=400 * 400))  # each parcel as a square of its area, 50 m² to 16 ha
     px, py = p.geometry.x.to_numpy(), p.geometry.y.to_numpy()
     p["geometry"] = [pt.buffer(s / 2, cap_style="square") for pt, s in zip(p.geometry, side)]
@@ -162,6 +186,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=False)  # homes are spread from census areas: no density split
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Edmonton", "country": "Canada", "centre": [53.546, -113.49], "year": 2026, "currency": "CAD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)
