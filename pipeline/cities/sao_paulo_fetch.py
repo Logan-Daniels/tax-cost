@@ -7,6 +7,8 @@ GeoSampa's CAPTCHA and comes from Logan's browser into data/raw/sao-paulo/.
 from __future__ import annotations
 
 import io
+import sys
+from pathlib import Path
 import time
 import urllib.parse
 import urllib.request
@@ -35,6 +37,38 @@ def page(start: int) -> gpd.GeoDataFrame:
     raise RuntimeError(f"page {start} failed")
 
 
+def layer(name: str, out: Path, where: str | None = None, page_size: int = 20_000) -> None:
+    """Any other GeoSampa layer, paged the same way: the streets (CET's road classification, the whole network; segmento_logradouro
+    holds only 10,200 segments) and the districts (distrito_municipal)."""
+    out.mkdir(parents=True, exist_ok=True)
+    start = 0
+    while True:
+        f = out / f"page_{start:07d}.parquet"
+        if not f.exists():
+            q = {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": f"geoportal:{name}", "outputFormat": "application/json",
+                 "count": page_size, "startIndex": start, "srsName": "EPSG:31983"}
+            if where:
+                q["CQL_FILTER"] = where
+            g = None
+            for attempt in range(12):
+                try:
+                    with urllib.request.urlopen(WFS + "?" + urllib.parse.urlencode(q), timeout=600) as r:
+                        g = gpd.read_file(io.BytesIO(r.read()))
+                    break
+                except Exception as e:  # noqa: BLE001
+                    print(f"  {name} {start}: {e}; retrying", flush=True)
+                    time.sleep(min(30 * (attempt + 1), 180))
+            if g is None:
+                raise RuntimeError(f"{name} page {start} failed")
+            if g.empty:
+                break
+            g.to_parquet(f)
+            print(f"  {name}: {start + len(g):,}", flush=True)
+            if len(g) < page_size:
+                break
+        start += page_size
+
+
 def main() -> None:
     D.mkdir(parents=True, exist_ok=True)
     for start in range(0, TOTAL + PAGE, PAGE):
@@ -49,4 +83,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "condos":
+        # condominium lots (lot 0000) have no status, and 'status <> CANCELADO' drops nulls: fetched on their own (39,820)
+        layer("lote_cidadao", RAW / "sao-paulo" / "lots_condo", where="cd_lote='0000'")
+    elif len(sys.argv) > 1 and sys.argv[1] == "layers":
+        layer("classificacao_viaria_cet", RAW / "sao-paulo" / "streets")  # CET's classified network: 210,754 segments, about 19,000 km
+        layer("distrito_municipal", RAW / "sao-paulo" / "districts")
+    else:
+        main()
