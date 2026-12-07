@@ -231,7 +231,7 @@ def build() -> None:
     p = gpd.GeoDataFrame(pd.concat([q[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "homes"]] for q in parts], ignore_index=True),
                          geometry="geometry", crs=CRS)
     g = grid(p, ["tax", "cost", "net", "value", "land"])
-    meta = {"slug": SLUG, "name": "London", "country": "United Kingdom", "centre": [51.5074, -0.1278], "year": 2026, "currency": "GBP",
+    meta = {"slug": SLUG, "name": "Greater London", "country": "United Kingdom", "centre": [51.5074, -0.1278], "year": 2026, "currency": "GBP",
             "heights": False, "member_noun": "Borough", "all_label": "All of London (33 authorities)",
             "tax_note": "London’s tax here is council tax, the Mayor’s precept included, and the 67% of business rates kept in London.",
             "members": [{"code": m["code"], "name": m["name"], "box": m["box"]} for m in members]}

@@ -12,7 +12,7 @@ import glob
 import geopandas as gpd
 import pandas as pd
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "nyc", 32618  # WGS 84 / UTM zone 18N
 DIR = RAW / "nyc"
@@ -29,12 +29,30 @@ EVERY_LOT = 688 + 4_874  # Parks and Recreation and Debt Service over all lots
 USE = {"01": "houses", "02": "walkups", "03": "elevator", "04": "mixed", "05": "commercial", "06": "industrial", "07": "transport",
        "08": "institutions", "09": "open", "10": "parking", "11": "vacant"}
 CLASS = {"houses": "houses", "walkups": "multi", "elevator": "multi", "mixed": "commercial", "commercial": "commercial",
-         "industrial": "industrial", "transport": "other", "institutions": "other", "open": "public", "parking": "other",
+         "industrial": "industrial", "transport": "other", "institutions": "other", "open": "public", "parking": "commercial",
          "vacant": "vacant", "exempt": "public", "other": "other"}
 LABELS = {"houses": "One- and two-family houses", "walkups": "Walk-up apartment buildings", "elevator": "Elevator apartment buildings",
           "mixed": "Mixed residential and commercial", "commercial": "Commercial and offices", "industrial": "Industrial and manufacturing",
           "transport": "Transport and utility", "institutions": "Taxable public facilities and institutions", "open": "Open space",
           "parking": "Parking", "vacant": "Vacant land", "exempt": "Exempt (public, institutional, nonprofit)", "other": "Other"}
+
+
+def bldg_words(b: str) -> str:
+    """PLUTO's building class in the words classify() reads (the Department of Finance's building class codes)."""
+    b = str(b).upper().strip()
+    c, d = b[:1], b[:2]
+    special = {"G6": "parking", "G7": "parking", "Z2": "parking", "G1": "parking garage", "G2": "parking garage", "G0": "parking garage",
+               "G3": "gas station", "G4": "gas station", "G8": "auto dealer", "F1": "heavy industry", "F8": "heavy industry tank farm",
+               "F5": "light manufacturing", "F2": "light manufacturing", "F4": "light manufacturing", "F9": "light manufacturing",
+               "Q1": "park", "Q5": "golf", "Q6": "stadium", "Z8": "cemetery", "T1": "airport", "T2": "port pier", "Y7": "port terminal",
+               "Y1": "fire station government", "Y2": "police government", "Y3": "prison government", "Y4": "military government", "Z1": "court government",
+               "Z3": "post office", "W5": "college university", "W6": "college university", "I1": "hospital", "I5": "hospital", "M1": "church", "M2": "church",
+               "M3": "church", "M4": "church", "M9": "church"}
+    if d in special:
+        return special[d]
+    return {"O": "office", "K": "retail store", "H": "hotel", "E": "warehouse", "L": "light manufacturing loft", "J": "theatre",
+            "I": "hospital health", "M": "church religious", "N": "institution nursing", "P": "museum culture", "Q": "park recreation",
+            "T": "transportation", "U": "utility", "W": "school education", "Y": "government", "Z": ""}.get(c, "")
 
 
 def tax_class(bc: pd.Series) -> pd.Series:
@@ -61,6 +79,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["value"] = p["AssessTot"] / p["cls_tax"].map({1: 0.06, 2: 0.45, 3: 0.45, 4: 0.45})
     p["land"] = p["AssessLand"] / p["cls_tax"].map({1: 0.06, 2: 0.45, 3: 0.45, 4: 0.45})
     p["group"] = p["LandUse"].astype(str).str.zfill(2).map(USE).fillna("other")
+    p["desc"] = p["BldgClass"].fillna("").astype(str).map(bldg_words) + " | " + p["BldgClass"].fillna("").astype(str)
     p.loc[p["tax"] <= 0, "group"] = "exempt"
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
@@ -81,6 +100,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="transport", homes_by_lot=True)  # subgroups; transport and utilities to the transport group
     p.loc[p["group"].eq("elevator"), "cls"] = "tower"  # the map's mid- and high-rise apartments: PLUTO's elevator buildings
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "New York City", "country": "United States", "centre": [40.7128, -74.0060], "year": 2026, "currency": "USD", "heights": True}
