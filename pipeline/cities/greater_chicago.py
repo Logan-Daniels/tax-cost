@@ -54,9 +54,10 @@ def suburbs() -> gpd.GeoDataFrame:
     u["land"] = pd.to_numeric(u["board_land"], errors="coerce").fillna(0)
     u["built"] = pd.to_numeric(u["board_bldg"], errors="coerce").fillna(0) > 0
     u["group"] = u["class"].map(C.group)
+    u["desc"] = u["class"].map(C.cook_words)  # the class in words, as in chicago.py
     u["tall"] = u["class"].astype(str).str.replace("-", "").str.strip().eq("391")
     u["muni"] = u["tax_municipality_name"].map(key)
-    by = u.groupby("pin10").agg(av=("av", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
+    by = u.groupby("pin10").agg(desc=("desc", "first"), av=("av", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
                                 muni=("muni", lambda m: m.mode().iat[0]),
                                 group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
     from .cook_homes import homes_by_pin10

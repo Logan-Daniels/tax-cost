@@ -88,10 +88,10 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     by["homes"] = pd.Series(by.index.map(homes_by_pin10()), index=by.index).fillna(0.0)  # dwelling units (cook_homes.py)
     shapes = pd.concat([gpd.read_parquet(f) for f in sorted(glob.glob(str(DIR / "parcels" / "part_*.parquet")))], ignore_index=True)
     shapes = gpd.GeoDataFrame(shapes, geometry="geometry", crs=4326).dissolve(by="Pin10").to_crs(CRS)
-    p = shapes.join(by, how="left").fillna({"av": 0.0, "land": 0.0, "homes": 0.0, "built": False, "tall": False, "group": "exempt"}).reset_index(drop=True)
+    p = shapes.join(by, how="left").fillna({"av": 0.0, "land": 0.0, "homes": 0.0, "built": False, "tall": False, "group": "exempt", "desc": ""}).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
-    p, folded = merge_stacked(p, {"av": "sum", "land": "sum", "homes": "sum", "built": "any", "tall": "any", "group": "first"}, order="av")  # air-rights and divided parcels on one outline
+    p, folded = merge_stacked(p, {"av": "sum", "land": "sum", "homes": "sum", "built": "any", "tall": "any", "group": "first", "desc": "first"}, order="av")  # air-rights and divided parcels on one outline
     print(f"  stacked outlines merged: {folded:,} copies")
     p["tax"] = p["av"] * CITY_TAX / p["av"].sum()
     p["value"] = p["av"]  # assessed value (10% of market for homes, 25% for business)
