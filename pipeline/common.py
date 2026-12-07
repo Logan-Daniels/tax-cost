@@ -358,8 +358,8 @@ def osm_special(bounds4326, crs) -> gpd.GeoSeries:
     w, s_, e, n = [float(v) for v in bounds4326]
     key = hashlib.md5(f"{w:.3f},{s_:.3f},{e:.3f},{n:.3f}".encode()).hexdigest()[:12]
     f = RAW / "osm_special" / f"{key}.geojson"
-    if f.exists() and json.loads(f.read_text()).get("skipped_tiles"):  # a tile the servers didn't answer last time: try the box again
-        f.rename(f.with_suffix(".incomplete.geojson"))
+    # a cached box with tiles the servers didn't answer is used as it is: tools/osm_prefetch.py fills those gaps slowly,
+    # since refetching whole boxes at build time only adds to the load that gets this machine rate-limited
     if not f.exists():
         f.parent.mkdir(parents=True, exist_ok=True)
         feats, seen, skipped = [], set(), []
@@ -403,6 +403,41 @@ def osm_special(bounds4326, crs) -> gpd.GeoSeries:
     if g.empty:
         return gpd.GeoSeries([], crs=crs)
     return g.set_crs(4326, allow_override=True).to_crs(crs).geometry.make_valid()
+
+
+def osm_tile(bb: str, pause: float = 20.0, tries: int = 4) -> list | None:
+    """One tile's special land from Overpass (bb as 'south,west,north,east'), as GeoJSON features, or None if no server
+    answers with real data."""
+    import time
+    import requests
+    q = "[out:json][timeout:80];(" + "".join(f"{t}({bb});" for t in _SPECIAL_TAGS) + ");out geom;"
+    for attempt in range(tries):
+        try:
+            r = requests.post(OVERPASS[attempt % len(OVERPASS)], data={"data": q}, timeout=100, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
+            r.raise_for_status()
+            js = r.json()
+            if "error" in str(js.get("remark", "")).lower():
+                raise ValueError(js["remark"])
+            break
+        except (requests.RequestException, ValueError):
+            time.sleep(pause)
+    else:
+        return None
+    feats, seen = [], set()
+    for el in js.get("elements", []):
+        if (el["type"], el["id"]) in seen:
+            continue
+        seen.add((el["type"], el["id"]))
+        lines = []
+        if el["type"] == "way" and len(el.get("geometry", [])) >= 4:
+            lines = [[(pt["lon"], pt["lat"]) for pt in el["geometry"]]]
+        elif el["type"] == "relation":
+            lines = [[(pt["lon"], pt["lat"]) for pt in m.get("geometry", [])] for m in el.get("members", []) if m.get("role") in ("outer", "") and len(m.get("geometry", [])) >= 2]
+        polys = list(shapely.polygonize([shapely.LineString(x) for x in lines if len(x) >= 2]).geoms) if lines else []
+        tags = el.get("tags", {})
+        kind = "airport" if tags.get("aeroway") else "rail" if tags.get("landuse") == "railway" else "port" if "port" in (tags.get("landuse"), tags.get("industrial")) else "utility"
+        feats += [{"type": "Feature", "properties": {"kind": kind, "osm": f"{el['type']}/{el['id']}"}, "geometry": shapely.geometry.mapping(pl)} for pl in polys if pl.area > 0]
+    return feats
 
 
 def special_share(lots: gpd.GeoDataFrame) -> pd.Series:
