@@ -117,6 +117,28 @@ def situs() -> None:
     print(f"  addresses: {len(rows):,} parcels, {len(out):,} roll properties", flush=True)
 
 
+VALS = {"prop_id": (1, 12), "land_hstd_val": (1796, 1810), "land_non_hstd_val": (1811, 1825), "imprv_hstd_val": (1826, 1840),
+        "imprv_non_hstd_val": (1841, 1855), "ag_use_val": (1856, 1870), "ag_market": (1871, 1885), "timber_market": (1901, 1915)}
+
+
+def values() -> None:
+    """Land and improvement values, and agricultural valuation, for the City's properties (PROP.TXT), so the builder can
+    tell vacant commercial land and land valued for farming from built commercial land."""
+    import zipfile
+    ids = set(pd.read_parquet(D / "city_entity.parquet")["prop_id"].str.strip().str.lstrip("0"))
+    rows = []
+    with zipfile.ZipFile(D / "tcad_2026_certified.zip") as z, z.open("PROP.TXT") as fh:
+        for raw in fh:
+            t = raw.decode("latin-1")
+            pid = t[0:12].strip().lstrip("0")
+            if pid in ids:
+                r = cut(t, VALS)
+                r["prop_id"] = pid
+                rows.append(r)
+    pd.DataFrame(rows).drop_duplicates("prop_id").to_parquet(D / "city_values.parquet")
+    print(f"  values: {len(rows):,} properties", flush=True)
+
+
 if __name__ == "__main__":
     import sys
-    {"roll": roll, "situs": situs}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
+    {"roll": roll, "situs": situs, "values": values}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()

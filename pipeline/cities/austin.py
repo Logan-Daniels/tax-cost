@@ -66,6 +66,21 @@ def roll() -> pd.DataFrame:
     m["state"] = sc
     m["group"] = sc.map(GROUP).fillna("other")
     m["desc"] = sc.map(lambda c: "utility" if str(c).startswith("J") else {"F2": "industrial", "F4": "commercial condominium", "C1": "vacant lot"}.get(str(c), ""))
+    # land with no improvements: commercial and industrial land valued for farming (agricultural use value) is farmland, and
+    # the rest without a building is vacant land, as in the other cities (TCAD's PROP.TXT values, austin_fetch values)
+    vf = DIR / "city_values.parquet"
+    if vf.exists():
+        v = pd.read_parquet(vf)
+        for c in ("land_hstd_val", "land_non_hstd_val", "imprv_hstd_val", "imprv_non_hstd_val", "ag_use_val"):
+            v[c] = pd.to_numeric(v[c], errors="coerce").fillna(0.0)
+        v = v.set_index(v["prop_id"].astype(str).str.lstrip("0"))
+        key = m["prop_id"].astype(str).str.strip().str.lstrip("0")
+        imprv = key.map(v["imprv_hstd_val"] + v["imprv_non_hstd_val"]).fillna(-1)
+        ag = key.map(v["ag_use_val"]).fillna(0)
+        bare = m["group"].isin(["commercial", "industrial"]) & imprv.eq(0)
+        m.loc[bare & (ag > 0), "group"] = "farm"
+        m.loc[bare & (ag <= 0), "group"] = "vacant"
+        m.attrs["bare_commercial"] = {"farm": int((bare & (ag > 0)).sum()), "vacant": int((bare & (ag <= 0)).sum())}
     m.loc[m["group"].ne("exempt") & sc.str.startswith("J"), "group"] = "other"
     d = pd.read_parquet(DIR / "multifamily_detail.parquet")
     floor = d[d["det_type"].isin(FLOORS)].groupby("prop_id")["area"].sum()
