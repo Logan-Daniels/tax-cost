@@ -14,7 +14,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "seattle", 32610  # WGS 84 / UTM zone 10N
 DIR = RAW / SLUG
@@ -133,6 +133,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p.loc[condo & ~first, ["taxable", "value", "land"]] = 0.0
     p["homes"], p["floor"] = density(p, first)
     p["group"] = [group(t, u) for t, u in zip(p["PROPTYPE"], p["PREUSE_DESC"])]
+    p["desc"] = p["PREUSE_DESC"].fillna("").astype(str)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
     p["tax"] = p["taxable"] * CITY_TAX / p["taxable"].sum()
@@ -177,6 +178,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Seattle", "country": "United States", "centre": [47.6062, -122.3321], "year": 2026, "currency": "USD"}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

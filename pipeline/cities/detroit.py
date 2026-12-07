@@ -16,7 +16,7 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "detroit", 32617  # WGS 84 / UTM zone 17N
 DIR = RAW / SLUG
@@ -65,10 +65,11 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["value"], p["land"] = num("amt_assessed_value") * 2, num("amt_land_value")  # assessed value is half of market value in Michigan
     p["built"] = num("is_improved") > 0
     p["group"] = [group(c, u) for c, u in zip(p["property_class_description"], p["use_code_description"])]
+    p["desc"] = p["use_code_description"].fillna("").astype(str) + " | " + p["property_class_description"].fillna("").astype(str)
     p["floor"] = num("total_floor_area") * 0.092903  # floor area, square feet to m² (the file has no dwelling counts)
     p["elev"] = p["use_code_description"].astype(str).str.upper().str.contains("ELEVATOR")  # "APT-W/ ELEVATOR"
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
-    agg = p.groupby("key").agg(taxable=("taxable", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), elev=("elev", "any"),
+    agg = p.groupby("key").agg(desc=("desc", "first"), taxable=("taxable", "sum"), value=("value", "sum"), land=("land", "max"), built=("built", "any"), elev=("elev", "any"),
                                floor=("floor", "sum"),
                                group=("group", lambda s: "condos" if (s == "condos").any() else s.mode().iat[0]))
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=CRS).reset_index(drop=True)
@@ -113,6 +114,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     p.loc[p["cls"].eq("multi") & p["elev"], "cls"] = "tower"  # the map's mid- and high-rise apartments: elevator buildings
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Detroit", "country": "United States", "centre": [42.3314, -83.0458], "year": 2026, "currency": "USD", "heights": True}
