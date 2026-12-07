@@ -26,7 +26,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import census_blocks, census_homes, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, census_blocks, census_homes, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 from . import boston as B
 from .mass_fetch import towns
 
@@ -191,6 +191,7 @@ def build() -> None:
         p["cost"] = cost * k
         p["net"] = p["tax"] - p["cost"]
         p["cls"] = p["group"].map(B.CLASS).fillna("other")
+        p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
         p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"
         code = f"{tid:03d}"
         p["mun"] = code

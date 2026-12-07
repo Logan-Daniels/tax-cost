@@ -24,7 +24,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import fold_point_copies, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json, fill_land
+from ..common import classify, fold_point_copies, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json, fill_land
 from . import baltimore as BC
 
 SLUG, CRS = "greater-baltimore", BC.CRS
@@ -38,8 +38,8 @@ MD_FIPS = {"ALLE": "24001", "ANNE": "24003", "BACO": "24005", "CALV": "24009", "
            "QUEE": "24035", "STMA": "24037", "SOME": "24039", "TALB": "24041", "WASH": "24043", "WICO": "24045", "WORC": "24047", "BACI": "24510"}
 KEEP = {"S1200", "S1400", "S1730"}
 GROUPS = {**BC.GROUPS, "U": "condos", "A": "farm", "CA": "other", "MA": "other", "TH": "houses"}
-LABELS = {**BC.LABELS, "houses": "Houses and townhouses", "farm": "Agricultural"}
-CLASS = {**BC.CLASS, "farm": "other"}
+LABELS = {"other": "Transport, utilities and other", **BC.LABELS, "houses": "Houses and townhouses", "farm": "Agricultural"}
+CLASS = {"other": "other", **BC.CLASS, "farm": "other"}
 
 
 def county_land(code: str):
@@ -136,6 +136,7 @@ def build() -> None:
         p["cost"] = cost * k
         p["net"] = p["tax"] - p["cost"]
         p["cls"] = p["group"].map(CLASS).fillna("other")
+        p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
         p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"
         p["mun"] = code
         groups = groups_table(p, LABELS)

@@ -344,12 +344,12 @@ def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: b
 OVERPASS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter",
             "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
 _SPECIAL_TAGS = ('way["aeroway"="aerodrome"]', 'relation["aeroway"="aerodrome"]', 'way["landuse"="railway"]', 'relation["landuse"="railway"]',
-                 'way["landuse"="port"]', 'relation["landuse"="port"]', 'way["industrial"="port"]', 'way["power"~"^(plant|substation)$"]',
+                 'way["landuse"="port"]', 'relation["landuse"="port"]', 'way["industrial"="port"]', 'way["power"="plant"]',
                  'relation["power"="plant"]', 'way["man_made"~"^(wastewater_plant|water_works)$"]', 'relation["man_made"~"^(wastewater_plant|water_works)$"]')
 
 
 def osm_special(bounds4326, crs) -> gpd.GeoSeries:
-    """OpenStreetMap's airports, railway land, ports, power plants and substations, and water and wastewater works in a
+    """OpenStreetMap's airports, railway land, ports, power plants, and water and wastewater works in a
     box (west, south, east, north in degrees), as polygons in crs; fetched once per box (tiles of about 0.4 degrees, since
     the public Overpass servers drop heavy queries) and kept under data/raw/osm_special/."""
     import hashlib
@@ -358,25 +358,29 @@ def osm_special(bounds4326, crs) -> gpd.GeoSeries:
     w, s_, e, n = [float(v) for v in bounds4326]
     key = hashlib.md5(f"{w:.3f},{s_:.3f},{e:.3f},{n:.3f}".encode()).hexdigest()[:12]
     f = RAW / "osm_special" / f"{key}.geojson"
+    if f.exists() and json.loads(f.read_text()).get("skipped_tiles"):  # a tile the servers didn't answer last time: try the box again
+        f.rename(f.with_suffix(".incomplete.geojson"))
     if not f.exists():
         f.parent.mkdir(parents=True, exist_ok=True)
-        feats, seen = [], set()
+        feats, seen, skipped = [], set(), []
         ny, nx = max(1, math.ceil((n - s_) / 0.4)), max(1, math.ceil((e - w) / 0.4))
         for i in range(ny):
             for j in range(nx):
                 bb = f"{s_ + i * (n - s_) / ny:.5f},{w + j * (e - w) / nx:.5f},{s_ + (i + 1) * (n - s_) / ny:.5f},{w + (j + 1) * (e - w) / nx:.5f}"
-                q = "[out:json][timeout:180];(" + "".join(f"{t}({bb});" for t in _SPECIAL_TAGS) + ");out geom;"
+                q = "[out:json][timeout:80];(" + "".join(f"{t}({bb});" for t in _SPECIAL_TAGS) + ");out geom;"
                 els = None
-                for attempt in range(6):
+                for attempt in range(4):
                     try:
-                        r = requests.post(OVERPASS[attempt % len(OVERPASS)], data={"data": q}, timeout=240, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
+                        r = requests.post(OVERPASS[attempt % len(OVERPASS)], data={"data": q}, timeout=100, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
                         r.raise_for_status()
                         els = r.json().get("elements", [])
                         break
                     except (requests.RequestException, ValueError):
-                        time.sleep(15 * (attempt + 1))
-                if els is None:
-                    raise RuntimeError(f"Overpass failed for {bb}")
+                        time.sleep(20)
+                if els is None:  # a tile the servers won't answer is skipped (and noted), not a reason to stop the build
+                    print(f"  osm_special: tile {bb} skipped (Overpass didn't answer)", flush=True)
+                    skipped.append(bb)
+                    continue
                 for el in els:
                     if (el["type"], el["id"]) in seen:
                         continue
@@ -391,7 +395,7 @@ def osm_special(bounds4326, crs) -> gpd.GeoSeries:
                     kind = "airport" if tags.get("aeroway") else "rail" if tags.get("landuse") == "railway" else "port" if "port" in (tags.get("landuse"), tags.get("industrial")) else "utility"
                     feats += [{"type": "Feature", "properties": {"kind": kind}, "geometry": shapely.geometry.mapping(pl)} for pl in polys if pl.area > 0]
                 time.sleep(2)
-        f.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+        f.write_text(json.dumps({"type": "FeatureCollection", "features": feats, "skipped_tiles": skipped}))
     g = gpd.read_file(f)
     if g.empty:
         return gpd.GeoSeries([], crs=crs)

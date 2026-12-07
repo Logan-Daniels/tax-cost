@@ -39,15 +39,15 @@ import numpy as np
 import pandas as pd
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "sao-paulo", 31983  # SIRGAS 2000 / UTM zone 23S
 D = RAW / SLUG
 IPTU_2025 = 18_259.7e6  # 1.1.1.2.50.0.0, gross revenue realised in 2025
 STREETS, EVERY, LEFT_OUT = ("15", "26", "18", "17"), ("13", "27", "28"), ("12", "09")
-LABELS = {"houses": "Mostly houses", "flats": "Mostly apartment buildings", "commercial": "Mostly shops, offices and other businesses",
+LABELS = {"other": "Transport, utilities and other", "houses": "Mostly houses", "flats": "Mostly apartment buildings", "commercial": "Mostly shops, offices and other businesses",
           "vacant": "Vacant land", "exempt": "Exempt and public land"}
-CLASS = {"houses": "houses", "flats": "multi", "commercial": "commercial", "vacant": "other", "exempt": "public"}
+CLASS = {"other": "other", "houses": "houses", "flats": "multi", "commercial": "commercial", "vacant": "other", "exempt": "public"}
 LOT_TYPE = {"Normal": 1.0, "De esquina": 1.10, "Lote de esquina em ZER": 1.0, "De duas ou mais frentes": 1.05, "Terreno interno": 0.75,
             "Lote de fundos": 0.70, "Lote encravado": 0.60}
 BANDS = np.array([150_000, 300_000, 600_000, 1_200_000])
@@ -111,7 +111,7 @@ def units() -> pd.DataFrame:
                       [1.0, 2.0, np.maximum(2.0, np.round(ac / 70)), np.maximum(2.0, np.round(ac / 30))], 0.0)
     return pd.DataFrame({"key": key, "value": value, "land": land, "floor": np.where(vacant, 0.0, ac), "tax": tax, "homes": homes,
                          "apt": use.isin(["Apartamento em condomínio", "Flat residencial em condomínio"]).to_numpy() | use.str.startswith("Prédio de apartamento").to_numpy(),
-                         "com": ~residential & ~vacant & ~garage, "vac": vacant, "counted": ~garage, "imm": use.eq("Templo").to_numpy()})
+                         "com": ~residential & ~vacant & ~garage, "vac": vacant, "counted": ~garage, "imm": use.eq("Templo").to_numpy(), "use": use.to_numpy()})
 
 
 def lots(u: pd.DataFrame) -> gpd.GeoDataFrame:
@@ -124,11 +124,12 @@ def lots(u: pd.DataFrame) -> gpd.GeoDataFrame:
     g["key"] = np.where(c.eq("00"), g["cd_setor_fiscal"].astype(str) + g["cd_quadra_fiscal"].astype(str) + g["cd_lote"].astype(str),
                         g["cd_setor_fiscal"].astype(str) + g["cd_quadra_fiscal"].astype(str) + "C" + c)
     g = g.dissolve("key", as_index=False)[["key", "geometry"]] if g["key"].duplicated().any() else g[["key", "geometry"]]
-    a = u.groupby("key").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), floor=("floor", "sum"), homes=("homes", "sum"),
+    a = u.sort_values("value", ascending=False).groupby("key").agg(desc=("use", "first"), tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), floor=("floor", "sum"), homes=("homes", "sum"),
                              apt=("apt", "sum"), com=("com", "sum"), vac=("vac", "sum"), n=("counted", "sum"), units=("tax", "size"), imm=("imm", "sum"))
     p = g.merge(a, left_on="key", right_index=True, how="left")
     for col in ("tax", "value", "land", "floor", "homes", "apt", "com", "vac", "n", "units", "imm"):
         p[col] = p[col].fillna(0.0)
+    p["desc"] = p["desc"].fillna("")
     p.attrs["unplaced"] = {"units": int(a.loc[~a.index.isin(g["key"]), "units"].sum()), "tax": float(a.loc[~a.index.isin(g["key"]), "tax"].sum())}
     # on the roll: a lot with units in the cadastre that aren't all immune. Modest homes exempt by value are on it, taxed at
     # nothing, and stay houses or flats; only lots off the roll (public land, temples) are exempt land
@@ -183,6 +184,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     gr = grid(p, ["tax", "cost", "net", "value", "land"])
     stamp("grid")
     meta = {"slug": SLUG, "name": "São Paulo", "country": "Brazil", "centre": [-23.55, -46.63], "year": 2026, "currency": "BRL", "heights": False,

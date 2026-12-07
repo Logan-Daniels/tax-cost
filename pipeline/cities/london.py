@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 SLUG, CRS = "london", 27700  # British National Grid
 DIR = RAW / "london"
@@ -42,11 +42,11 @@ INDUSTRIAL = re.compile(r"WAREHOUSE|FACTORY|WORKSHOP|WORKS\b|DEPOT|INDUSTRIAL|ST
 # RA 2026-27 columns (row 9 of RA_LA_Data_2026-27), £ thousands
 RA = {"highways": 28, "children": 37, "adults": 56, "public_health": 79, "housing": 87, "cultural": 94, "environment": 123,
       "planning": 132, "police": 133, "fire": 134, "central": 146, "other": 147}
-CLASS = {"houses": "houses", "flats": "multi", "commercial": "commercial", "industrial": "industrial", "exempt": "public", "parks": "public"}
+CLASS = {"other": "other", "houses": "houses", "flats": "multi", "commercial": "commercial", "industrial": "industrial", "exempt": "public", "parks": "public"}
 # land no one pays council tax or business rates on, cut out of the output areas (which cover all land) as its own lots
 GREEN = ["park", "forest", "grass", "meadow", "recreation_ground", "cemetery", "allotments", "nature_reserve", "heath", "scrub"]
 MIN_OPEN = 5_000  # m², half a hectare
-LABELS = {"houses": "Mostly houses", "flats": "Mostly flats and maisonettes", "commercial": "Mostly shops, offices and other businesses",
+LABELS = {"other": "Transport, utilities and other", "houses": "Mostly houses", "flats": "Mostly flats and maisonettes", "commercial": "Mostly shops, offices and other businesses",
           "industrial": "Mostly warehouses, factories and workshops", "exempt": "No homes or business properties",
           "parks": "Parks, woods, cemeteries and water"}
 
@@ -202,6 +202,7 @@ def build() -> None:
         cost, info = spread(p, s, {w: b[w] for w in ("streets", "every_lot", "taxed_lot")})
         p["cost"] = cost  # scaled below, over London as a whole
         p["cls"] = p["group"].map(CLASS)
+        p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
         p["mun"] = code
         parts.append(p)
         members.append({"code": code, "name": row["name"], "info": info, "b": b, "shape": shape})

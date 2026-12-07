@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 D = RAW / "tallinn"
 CRS = 3301
@@ -35,11 +35,11 @@ AREAS = {"liikuvus": "streets", "tehnovõrgud": "streets", "keskkonnahoid": "str
          "sotsiaalhoolekanne": "taxed_lot", "linnavara": "taxed_lot", "tervis ja tervishoid": "taxed_lot",
          "juhtimine ja tugiteenused": "taxed_lot", "ettevõtluskeskkond": "taxed_lot", "linnaplaneerimine": "taxed_lot",
          "korrakaitse": "taxed_lot", "haridus ja noorsootöö": None}
-LABELS = {"houses": "Mostly houses", "flats": "Mostly apartment buildings", "commercial": "Mostly shops, offices and other businesses",
+LABELS = {"other": "Transport, utilities and other", "houses": "Mostly houses", "flats": "Mostly apartment buildings", "commercial": "Mostly shops, offices and other businesses",
           "industrial": "Mostly factories, warehouses and other production land", "farm": "Farmland and forest",
           "vacant": "Land with no intended use", "exempt": "Public land: streets, schools, hospitals and other public buildings",
           "parks": "Parks, squares and water"}
-CLASS = {"houses": "houses", "flats": "multi", "commercial": "commercial", "industrial": "industrial", "farm": "other",
+CLASS = {"other": "other", "houses": "houses", "flats": "multi", "commercial": "commercial", "industrial": "industrial", "farm": "other",
          "vacant": "other", "exempt": "public", "parks": "public"}
 
 
@@ -87,6 +87,8 @@ def build() -> None:
         ["parks", "exempt", np.where(fp["flats"] > fp["houses"], "flats", "houses"),
          "commercial", "industrial", "farm", "vacant", "parks"], default="commercial")
     p["group"] = group
+    p["desc"] = s1.map({"TRANSPORDIMAA": "transport", "JAATMEHOIDLA_MAA": "utility waste", "RIIGIKAITSEMAA": "military government", "SOTSIAALMAA": "institution",
+                        "ULDKASUTATAV_MAA": "park", "MAETOOSTUSMAA": "mining heavy industry", "KAITSEALUNE_MAA": "park nature"}).fillna("")
     res_tax = value * RATE_RES * res
     tax = res_tax + value * (RATE_FARM * farm + RATE_OTHER * other)
     tax = tax - np.where(p["group"] == "houses", np.minimum(res_tax, HOME_EXEMPTION), np.where(p["group"] == "flats", res_tax, 0.0))
@@ -110,6 +112,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": "tallinn", "name": "Tallinn", "country": "Estonia", "centre": [59.4370, 24.7536], "year": 2026, "currency": "EUR", "heights": False, "tax_word": "land tax"}
     write_grid(g, CRS, WEB / "tallinn" / "grid.geojson", meta)

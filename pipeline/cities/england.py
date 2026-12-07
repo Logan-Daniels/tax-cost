@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 from .london import BANDS, CLASS, CT11, CT31, GREEN, INDUSTRIAL, LABELS, MIN_OPEN, RA, RATIO, RHL, multiplier, num
 
 CRS = 27700
@@ -248,6 +248,7 @@ def build(slug: str) -> None:
         cost, info = spread(p, s, {w: b[w] for w in ("streets", "every_lot", "taxed_lot")})
         p["cost"] = cost
         p["cls"] = p["group"].map(CLASS)
+        p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
         p["mun"] = code
         parts.append(p)
         members.append({"code": code, "name": row["name"], "info": info, "b": b, "shape": shape})

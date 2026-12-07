@@ -17,14 +17,14 @@ import numpy as np
 import pandas as pd
 import shapely
 
-from ..common import RAW, WEB, fill_land, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, fill_land, grid, groups_table, spread, write_grid, write_json
 
 D = RAW / "porto-alegre"
 CRS = 31982  # SIRGAS 2000 / UTM zone 22S
 CAP = 400 * 400
-LABELS = {"houses": "Mostly houses", "flats": "Mostly apartment buildings", "commercial": "Mostly shops, offices and other businesses",
+LABELS = {"other": "Transport, utilities and other", "houses": "Mostly houses", "flats": "Mostly apartment buildings", "commercial": "Mostly shops, offices and other businesses",
           "vacant": "Vacant land", "farm": "Farmland", "exempt": "Land that pays no IPTU (public, immune or exempt)"}
-CLASS = {"houses": "houses", "flats": "multi", "commercial": "commercial", "vacant": "other", "farm": "other", "exempt": "public"}
+CLASS = {"other": "other", "houses": "houses", "flats": "multi", "commercial": "commercial", "vacant": "other", "farm": "other", "exempt": "public"}
 STREETS, EVERY, LEFT_OUT = ("15", "26", "18"), ("13", "27", "28"), ("12", "09", "17")  # by function: see budget()
 
 
@@ -88,6 +88,9 @@ def lots(u: pd.DataFrame) -> pd.DataFrame:
                              floor=("mtr_area_construida_total", "sum"), homes=("home", "sum"), apt=("apt", "sum"), com=("com", "sum"),
                              vac=("vac", "sum"), agr=("agr", "sum"), n=("lot", "size"))
     g["area"] = area
+    # each lot's most valuable unit's purpose and kind, in Portuguese (classify() reads "loja", "escritório", "garagem", "indústria")
+    top = u.sort_values("vlr_venal_imovel", ascending=False).drop_duplicates("lot").set_index("lot")
+    g["desc"] = (top["des_finalidade"].fillna("").astype(str) + " | " + top["des_uso"].fillna("").astype(str) + " | " + top["des_endloc_tipo_unidade"].fillna("").astype(str)).reindex(g.index).fillna("")
     g = g.join(u.drop_duplicates("lot").set_index("lot")[["code", "num"]])
     # a lot with homes stays a house or flats lot even when its homes pay nothing (exempt by value): only untaxed lots
     # without homes (public, immune and other) are exempt land, as in São Paulo
@@ -162,6 +165,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     gr = grid(p, ["tax", "cost", "net", "value", "land"])
     stamp("grid")
     meta = {"slug": "porto-alegre", "name": "Porto Alegre", "country": "Brazil", "centre": [-30.0346, -51.2177], "year": 2026, "currency": "BRL",

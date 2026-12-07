@@ -24,7 +24,7 @@ import geopandas as gpd
 import pandas as pd
 import shapely
 
-from ..common import merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 from . import chicago as C
 
 SLUG, CRS = "greater-chicago", 26916  # NAD83 / UTM zone 16N, as for Chicago
@@ -112,6 +112,7 @@ def build() -> None:
         p["cost"] = cost * k
         p["net"] = p["tax"] - p["cost"]
         p["cls"] = p["group"].map(C.CLASS).fillna("other")
+        p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
         p.loc[p["cls"].eq("multi") & p["tall"].astype(bool), "cls"] = "tower"
         p["mun"] = code
         groups = groups_table(p, C.LABELS)

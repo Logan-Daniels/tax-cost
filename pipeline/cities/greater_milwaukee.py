@@ -27,7 +27,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import census_blocks, census_homes, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, census_blocks, census_homes, RAW, TOWER_STOREYS, WEB, grid, groups_table, spread, write_grid, write_json
 from . import milwaukee as M
 
 SLUG, CRS = "greater-milwaukee", M.CRS
@@ -40,7 +40,7 @@ EVERY = ["Parks and Recreation", "Total Debt Service"]
 TAXED = ["General Government", "Law Enforcement", "Fire", "Ambulance", "Other Public Safety", "Health and Human Services", "Culture and Education",
          "Conservation and Development", "All Other Expenditures"]
 CLASSES = {"1": "houses", "2": "commercial", "3": "industrial", "4": "other", "5": "vacant", "5M": "other", "6": "other", "7": "other"}
-LABELS = {**M.LABELS, "houses": "Houses and condominiums (in the suburbs, Wisconsin's residential class)",
+LABELS = {"other": "Transport, utilities and other", **M.LABELS, "houses": "Houses and condominiums (in the suburbs, Wisconsin's residential class)",
           "commercial": "Commercial (in the suburbs, apartment buildings of four or more units too)"}
 ALIASES = {"STFRANCIS": "SAINTFRANCIS"}
 
@@ -152,6 +152,7 @@ def build() -> None:
         p["cost"] = cost * k
         p["net"] = p["tax"] - p["cost"]
         p["cls"] = p["group"].map(M.CLASS).fillna("other")
+        p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
         p.loc[p["cls"].eq("multi") & (p["storeys"] >= TOWER_STOREYS), "cls"] = "tower"
         code = str(m["CountyCode"]).zfill(2) + str(m["MuniCode"]).zfill(3)  # the Department of Revenue's county and municipal codes
         p["mun"] = code

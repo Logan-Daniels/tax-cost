@@ -21,7 +21,7 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 from . import la as L
 
 SLUG, CRS = "greater-la", L.METRIC
@@ -90,6 +90,7 @@ def build() -> None:
         p["net_balance"] = p["tax"] - p["cost"]
         p = p.rename(columns={"net": "net_value"}).rename(columns={"net_balance": "net"})
         p["cls"] = p["group"].map(L.CLASS).fillna("other")
+        p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
         code = f"{i:03d}"
         p["mun"] = code
         groups = groups_table(p, L.LABELS)

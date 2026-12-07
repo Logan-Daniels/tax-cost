@@ -32,14 +32,14 @@ import pandas as pd
 import requests
 import shapely
 
-from ..common import stack_agg, merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, stack_agg, merge_stacked, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 from . import dc as DC
 from . import greater_baltimore as GB
 
 SLUG, CRS = "greater-washington", DC.CRS
 FIPS = ["11001", "51013", "51059", "24031", "24033"]
 KEEP = {"S1200", "S1400", "S1730"}
-LABELS = {**DC.LABELS, "houses": "Houses and townhouses", "farm": "Agricultural", "exempt": "Exempt and public land"}
+LABELS = {"other": "Transport, utilities and other", **DC.LABELS, "houses": "Houses and townhouses", "farm": "Agricultural", "exempt": "Exempt and public land"}
 CLASS = {**DC.CLASS, "farm": "other", "exempt": "public", "vacant": "vacant", "other": "other"}
 
 
@@ -199,6 +199,7 @@ def build() -> None:
         p["cost"] = cost * k
         p["net"] = p["tax"] - p["cost"]
         p["cls"] = p["group"].map(CLASS).fillna("other")
+        p = classify(p, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
         p["mun"] = code
         groups = groups_table(p, LABELS)
         for x in groups:

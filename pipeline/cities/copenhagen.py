@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import shapely
 
-from ..common import RAW, WEB, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
 
 D = RAW / "copenhagen"
 CRS = 25832
@@ -24,6 +24,22 @@ STREETS = ("2.", "0.52")
 EVERY = ("0.28", "0.32", "0.35", "3.32", "3.35", "3.38")
 LEFT_OUT = ("1.", "3.22", "3.30", "3.44", "3.45", "3.46", "5.25", "5.46", "5.48", "5.50", "5.52", "5.54", "5.57", "5.58",
             "5.60", "5.61", "5.62", "5.63", "5.64", "5.65", "5.66", "5.77", "5.80", "5.81", "5.82", "7.", "8.")
+
+
+def bbr_words(code) -> str:
+    """The building register's use codes (BBR anvendelse) in the words classify() reads."""
+    c = str(code or "")[:3]
+    m = {"221": "light manufacturing", "222": "light manufacturing", "223": "workshop", "229": "", "311": "rail bus transport", "312": "airport",
+         "313": "parking", "314": "parking", "315": "port harbour", "319": "transportation", "321": "office", "322": "retail store", "323": "warehouse storage",
+         "324": "shopping center", "325": "gas station", "331": "hotel", "332": "hotel", "333": "restaurant", "334": "service", "411": "theatre", "412": "museum",
+         "413": "library", "414": "church", "415": "community institution", "416": "amusement", "421": "school", "422": "university", "429": "school education",
+         "431": "hospital", "432": "hospital", "433": "health clinic", "441": "day care institution", "442": "nursing institution", "443": "military government",
+         "444": "prison government", "490": "institution"}
+    if c[:2] == "23":
+        return "utility"
+    if c[:2] == "53":
+        return "sports recreation"
+    return m.get(c, "")
 
 
 def budget() -> tuple[dict, dict]:
@@ -159,6 +175,7 @@ def build() -> None:
             return "vacant"
         return bbr[i] or "other"
     out["group"] = [kind(i) for i in range(len(out))]
+    out["desc"] = [bbr_words(v) for v in out["bbr_use"].values]
     out["value"], out["land"] = out["g"], out["g"]
     out["taxed"] = out["tax"] > 0
     out["served"] = out["taxed"] & (out["floor"] > 0)
@@ -169,6 +186,7 @@ def build() -> None:
     out["cost"] = cost * kc
     out["net"] = out["tax"] - out["cost"]
     out["cls"] = out["group"].map(CLASS).fillna("other")
+    out = classify(out, other_group="other", homes_by_lot=True)  # subgroups; transport and utilities to other
     out.loc[out["cls"].eq("multi") & (out["storeys"] >= 5), "cls"] = "tower"
     g = grid(out, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": "copenhagen", "name": "Copenhagen", "country": "Denmark", "centre": [55.6761, 12.5683], "year": 2026, "currency": "DKK",

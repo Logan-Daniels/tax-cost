@@ -22,7 +22,7 @@ import pyogrio
 import requests
 import shapely
 
-from ..common import RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
+from ..common import classify, RAW, WEB, census_blocks, census_homes, grid, groups_table, spread, write_grid, write_json
 from . import greater_pittsburgh as GP
 from . import philadelphia as P
 
@@ -172,6 +172,7 @@ def build() -> None:
         p["cost"] = cost * k
         p["net"] = p["tax"] - p["cost"]
         p["cls"] = p["group"].map(CLASS).fillna("other")
+        p = classify(p, other_group="other", homes_by_lot=False)  # subgroups; transport and utilities to other
         p["mun"] = code
         groups = groups_table(p, LABELS)
         for x in groups:
