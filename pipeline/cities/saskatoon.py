@@ -30,7 +30,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-from ..common import RAW, WEB, census_homes, grid, groups_table, spread, statcan_das, write_grid, write_json
+from ..common import classify, RAW, WEB, census_homes, grid, groups_table, spread, statcan_das, write_grid, write_json
 
 SLUG, CRS = "saskatoon", 32613  # WGS 84 / UTM zone 13N
 DIR = RAW / SLUG
@@ -39,9 +39,9 @@ STREETS = 9.8267 + 1.2413 + 64.3363 + 19.7856 + 5.3612 + 8.6030 + 10.2196  # bri
 EVERY_LOT = 69.9992 + 10.1699  # Recreation and Culture; Arts, Culture and Events Venues
 TOTAL = 694.58
 RATE = {"res": 0.80 * 0.0080291, "com": 0.85 * 0.0130842, "ag": 0.55 * 0.0116787, "exempt": 0.0}
-LABELS = {"houses": "Houses", "condos": "Condominiums and townhouses", "apartments": "Apartment buildings (four units or more)", "commercial": "Commercial",
-          "industrial": "Warehouses and industrial", "exempt": "Institutional and exempt", "vacant": "Vacant land", "farm": "Farms", "other": "Other"}
-CLASS = {"houses": "houses", "condos": "multi", "apartments": "multi", "commercial": "commercial", "industrial": "industrial", "exempt": "public",
+LABELS = {"other": "Transport, utilities and other", "houses": "Houses", "condos": "Condominiums and townhouses", "apartments": "Apartment buildings (four units or more)", "commercial": "Commercial",
+          "industrial": "Warehouses and industrial", "exempt": "Institutional and exempt", "vacant": "Vacant land", "farm": "Farms"}
+CLASS = {"other": "other", "houses": "houses", "condos": "multi", "apartments": "multi", "commercial": "commercial", "industrial": "industrial", "exempt": "public",
          "vacant": "vacant", "farm": "other", "other": "other"}
 
 
@@ -82,13 +82,20 @@ def lots() -> gpd.GeoDataFrame:
     p.loc[multi, "value"] = p.loc[multi, "value"] + p.loc[multi, "uvalue"]
     p.loc[multi, "raw"] = p.loc[multi, "raw"] + p.loc[multi, "uraw"]
     p.loc[multi, "group"] = p.loc[multi, "ugroup"]
+    # the roll's own words for the land use, and the special areas' names (airport, university lands, rail yards)
+    area = p["Neighbourhood"].fillna("").astype(str) if "Neighbourhood" in p else ""
+    p["desc"] = p["Property_Type"].fillna("").astype(str) + " | " + area.where(area.str.contains("Management Area"), "")
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
     p["tax"] = p["raw"] * LEVY / p["raw"].sum()
     p["land"] = 0.0
     p["built"] = ~p["group"].isin(["vacant"])
     p.loc[(p["tax"] <= 0) & ~p["group"].isin(["vacant", "other"]), "group"] = "exempt"
-    return p[["value", "land", "tax", "built", "group", "geometry"]]
+    # the University of Saskatchewan's lands are institutional, though tenants' leases on them pay tax
+    # (the main campus only: the university's farms, residences and the shops of Preston Crossing on its land keep their classes)
+    campus = p["desc"].str.contains("U of S Lands", regex=False) & p["group"].eq("commercial") & (p.geometry.area > 50e4)
+    p.loc[campus, ["group", "desc"]] = ["exempt", "University of Saskatchewan campus (institution)"]
+    return p[["value", "land", "tax", "built", "group", "desc", "geometry"]]
 
 
 def build() -> None:
@@ -104,6 +111,7 @@ def build() -> None:
     p["cost"] = cost * k
     p["net"] = p["tax"] - p["cost"]
     p["cls"] = p["group"].map(CLASS).fillna("other")
+    p = classify(p, other_group="other", homes_by_lot=False)  # homes are spread from census areas: no density split
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": SLUG, "name": "Saskatoon", "country": "Canada", "centre": [52.13, -106.67], "year": 2026, "currency": "CAD", "heights": False}
     write_grid(g, CRS, WEB / SLUG / "grid.geojson", meta)

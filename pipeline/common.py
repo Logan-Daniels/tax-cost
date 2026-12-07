@@ -7,6 +7,7 @@ import json
 import os
 import sys
 import math
+import re
 from pathlib import Path
 
 import geopandas as gpd
@@ -132,6 +133,10 @@ def grid(lots: gpd.GeoDataFrame, cols: list[str]) -> pd.DataFrame:
         g["ut"] = taxes.idxmax(axis=1).reindex(g.index).where(taxes.sum(axis=1).reindex(g.index) > 0, g["u"]) if taxes is not None else g["u"]
         g["mix"] = [",".join(f"{k}{round(v * 100)}" for k, v in row.sort_values(ascending=False).items() if v >= 0.05)
                     for _, row in share.reindex(g.index).iterrows()]
+    if "sub" in lots:  # each square's subgroup (a shade of its class): the one with most of its lot area, where its lots have one
+        d["sub"] = lots["sub"].fillna("").astype(str).values[pi]
+        sh = d[d["sub"].ne("")].groupby(["cell", "sub"])["lot_area"].sum().unstack(fill_value=0)
+        g["us"] = sh.idxmax(axis=1).reindex(g.index).fillna("") if len(sh) else ""
     if "mun" in lots:  # in a region, each square's municipality: the one with most of its lot area
         d["mun"] = lots["mun"].astype(str).values[pi]
         g["mn"] = d.groupby(["cell", "mun"])["lot_area"].sum().unstack(fill_value=0).idxmax(axis=1).reindex(g.index)
@@ -174,6 +179,7 @@ def write_grid(g: pd.DataFrame, crs, path: Path, meta: dict) -> None:
                       "properties": {"t": int(round(r.tax, -2)), "c": int(round(r.cost, -2)), "n": signed100(r.net),
                                      "v": int(round(r.value / 1000)), "l": int(round(r.land / 1000)), "p": int(round(r.lot_area / 100)),
                                      **({"u": r.u, "ut": r.ut, "m": r.mix} if "u" in g else {}), **({"mn": r.mn} if "mn" in g else {}),
+                                     **({"us": r.us} if "us" in g and r.us else {}),
                                      **({"h": round(float(r.homes), 1)} if "homes" in g else {}), **({"f": int(round(r.floor, -1))} if "floor" in g else {})}})
     measures = {"n": diverging(g.net), "t": scale(g.tax), "c": scale(g.cost), "v": {**scale(g.value / 1000), "mult": 1000}}
     if "homes" in g:  # homes per hectare (each square is a hectare)
@@ -192,6 +198,15 @@ def groups_table(lots: gpd.GeoDataFrame, labels: dict[str, str]) -> list[dict]:
              "tax_ha": float(r.tax / r.ha), "cost_ha": float(r.cost / r.ha), "net_ha": float(r.net / r.ha),
              "ratio": float(r.tax / r.cost) if r.cost else None, "lot_share": float(r.ha / by.ha.sum() * 100),
              "tax_share": float(r.tax / by.tax.sum() * 100) if by.tax.sum() else 0.0} for k, r in by.iterrows()]
+    if "sub" in lots:  # each group's subgroups, where it has more than one
+        for r in rows:
+            g = lots[lots["group"].eq(r["key"]) & lots["sub"].notna()]
+            if g["sub"].nunique() < 2:
+                continue
+            sb = g.groupby("sub").agg(ha=("ha", "sum"), tax=("tax", "sum"), cost=("cost", "sum"), net=("net", "sum"))
+            r["subs"] = sorted([{"key": k, "label": SUB_LABELS.get(k, k), "lot_ha": float(x.ha), "tax": float(x.tax), "cost": float(x.cost),
+                                 "net_ha": float(x.net / x.ha) if x.ha else 0.0, "ratio": float(x.tax / x.cost) if x.cost else None,
+                                 "share_of_group": float(x.ha / sb.ha.sum() * 100)} for k, x in sb.iterrows()], key=lambda x: -x["lot_ha"])
     return sorted(rows, key=lambda x: -x["net_ha"])
 
 
@@ -208,6 +223,97 @@ def fetch_to(url: str, dest: Path) -> Path:
                     f.write(chunk)
             tmp.rename(dest)
     return dest
+
+
+# ---- land-use subgroups (DECISIONS.md, 7 December 2026) ---------------------------------------------------------------
+# Each lot keeps its builder's group and class; classify() adds a subgroup from the roll's own description (desc), shown as
+# a shade of its class's colour. Airports, rail, ports and utilities move to the place's 'other' group whatever the roll
+# calls them. Apartments and condominiums split by homes per hectare of lot where homes are known lot by lot.
+SUB_LABELS = {"ml": "Low density", "mm": "Medium density", "mh": "High density",
+              "co": "Offices", "cr": "Shops, restaurants and services", "ch": "Hotels", "cp": "Parking", "cx": "Other commercial",
+              "il": "Light industry", "ih": "Heavy industry", "iw": "Warehouses and storage", "ix": "Other industrial",
+              "pp": "Parks and open space", "pi": "Schools, hospitals and other institutions", "pg": "Government", "px": "Other public",
+              "ot": "Transport and utilities", "ox": "Other"}
+SUB_OF = {"m": ("ml", "mm", "mh"), "c": ("co", "cr", "ch", "cp", "cx"), "i": ("il", "ih", "iw", "ix"), "p": ("pp", "pi", "pg", "px"), "o": ("ot", "ox")}
+DENSITY_BANDS = (60.0, 200.0)  # homes per hectare of lot: low under 60, medium 60 to 200, high over 200
+_R = lambda *w: re.compile("|".join(w), re.I)  # noqa: E731
+TRANSPORT = _R(r"\bair ?ports?\b", r"a[ée]roport", r"aeroporto", r"lufthavn", r"airfield", r"aviation", r"\bhangars?\b", r"\brail", r"railroad", r"chemin de fer",
+               r"ferrovi", r"jernbane", r"\bports?\b(?! ?(au|of)\b)", r"harbou?r", r"marine terminal", r"\bwharf", r"\bdocks?\b", r"utilit(y|ies)", r"utilitaire",
+               r"\bpower ?(plant|station|line|house)", r"substation", r"generating", r"hydro[- ]?(one|qu[ée]bec|electric|électrique)", r"electric(al)? (utility|company|transmission)",
+               r"pipe ?line", r"gas (distribution|utility|transmission)", r"water (treatment|works|plant|tower|utility)", r"sewage", r"waste ?water", r"wastewater",
+               r"[ée]puration", r"telecom", r"cell (tower|site)", r"transit (yard|garage|centre|center)", r"bus (garage|depot)", r"transport(ation)?\b(?! (company|services? (ltd|inc)))")
+RULES_SUB = {
+    "c": [("ch", _R(r"\bhote?l", r"\bmotel", r"h[ôo]tel", r"\binns?\b", r"lodging", r"\bhostel", r"bed and breakfast", r"flat de uso comercial", r"hospedagem")),
+          ("cp", _R(r"parking", r"stationnement", r"estacionamento", r"parkering", r"garagem", r"parkade", r"car park")),
+          ("co", _R(r"office", r"bureau", r"escrit[óo]rio", r"consult[óo]rio", r"kontor", r"\bbank", r"banque", r"medical (office|clinic|building)", r"professional")),
+          ("cr", _R(r"retail", r"\bstores?\b", r"\bshops?\b", r"shopping", r"\bmall\b", r"plaza", r"market", r"grocery", r"supermarket", r"restau?rant", r"food", r"\bbar\b",
+                    r"tavern", r"\bpub\b", r"service station", r"gas station", r"fuel", r"\bauto", r"car wash", r"dealer", r"commerc(e|ial) de d[ée]tail", r"magasin",
+                    r"\bloja", r"com[ée]rcio", r"butik", r"butikk", r"detail", r"salon", r"day ?care", r"funeral", r"theat", r"cinema", r"bowling", r"fitness",
+                    r"service", r"conveni"))],
+    "i": [("iw", _R(r"warehous", r"storage", r"distribution", r"logistic", r"entrep[ôo]t", r"armaz[ée]m", r"dep[óo]sito", r"\blager", r"mini ?ware", r"self[- ]storage",
+                    r"truck terminal", r"freight")),
+          ("ih", _R(r"heavy", r"refin", r"chemic", r"\bsteel", r"\bmill\b", r"mining", r"quarr", r"petrol", r"foundry", r"smelt", r"cement", r"asphalt", r"lourde",
+                    r"pesad", r"packing plant", r"slaughter", r"\bpaper\b", r"pulp")),
+          ("il", _R(r"light", r"l[ée]g[èe]re", r"\bleve\b", r"manufactur", r"assembl", r"fabric", r"small shops?", r"machine", r"workshop", r"industrial (park|condo)",
+                    r"ind[úu]stria", r"industri", r"brewer", r"bakery", r"laborator", r"research"))],
+    "p": [("pp", _R(r"\bparks?\b", r"\bparcs?\b", r"\bparques?\b", r"recreation", r"r[ée]cr[ée]ati", r"playground", r"green ?space", r"open space", r"golf", r"cemeter",
+                    r"cimeti", r"cemit[ée]rio", r"kirkeg[åa]rd", r"conservation", r"nature", r"preserve", r"greenway", r"\btrail", r"sports? (field|park|complex)",
+                    r"stadium", r"arena", r"\bpool\b", r"zoo\b", r"garden", r"jardin", r"pra[çc]a", r"forest")),
+          ("pi", _R(r"school", r"[ée]cole", r"escola", r"skole", r"college", r"coll[èe]ge", r"c[ée]gep", r"universit", r"campus", r"academ", r"education",
+                    r"hospital", r"h[ôo]pital", r"hospital", r"sygehus", r"health", r"sant[ée]", r"sa[úu]de", r"clinic", r"church", r"[ée]glise", r"igreja",
+                    r"kirke", r"worship", r"religio", r"templ", r"mosque", r"synagog", r"chapel", r"charit", r"nonprofit", r"non-profit", r"museum", r"library",
+                    r"biblioth", r"biblioteca", r"institution", r"nursing", r"aged", r"cultur", r"asilo", r"orfanato", r"lodge")),
+          ("pg", _R(r"govern", r"municipal", r"\bcity\b", r"\bcounty\b", r"\bstate\b", r"federal", r"provinc", r"crown", r"\bville\b", r"municipalit", r"prefeitura",
+                    r"kommun", r"governo", r"public works", r"police", r"fire (station|hall|department)", r"court", r"jail", r"prison", r"military", r"armou?ry",
+                    r"\bpost office", r"housing authority", r"\bmet(ropolitan)? auth", r"board of educ"))],
+}
+
+
+def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: bool = True, desc: str = "desc") -> gpd.GeoDataFrame:
+    """Adds 'sub' (a subgroup code) to the lots, moves airports, rail, ports and utilities to the place's 'other' group, and
+    folds storey-based 'tower' into 'multi' (housing is split by homes per hectare of lot instead). The roll's own words
+    are in lots[desc]; homes_by_lot says whether lots['homes'] are counted lot by lot (not spread from census areas).
+    With TC_LANDUSE_AUDIT set, writes the place's largest lots by subgroup and its flags for review."""
+    p = lots.copy()
+    text = p[desc].fillna("").astype(str) if desc in p else pd.Series("", index=p.index)
+    cls = p["cls"].fillna("other").replace({"tower": "multi"})
+    moved = text.str.contains(TRANSPORT) & ~cls.isin(["houses", "multi"])
+    before = {"moved": int(moved.sum()), "moved_ha": float(p.geometry.area[moved].sum() / 1e4),
+              "moved_from": p.loc[moved, "group"].value_counts().head(6).to_dict() if "group" in p else {}}
+    if moved.any():
+        p.loc[moved, "group"] = other_group
+        cls[moved] = "other"
+    p["cls"] = cls
+    sub = pd.Series(None, index=p.index, dtype=object)
+    for code, rules in RULES_SUB.items():
+        name = {v: k for k, v in CODES.items()}[code]
+        m = cls.eq(name)
+        hits = pd.DataFrame({key: text[m].str.contains(rx) for key, rx in rules}, index=text[m].index)
+        n = hits.sum(axis=1)
+        sub[m] = code + "x"  # no match, or words of more than one subgroup ("Recreational / Institutional", "retail/office"): left unsplit
+        one = n.eq(1)
+        sub.loc[one[one].index] = hits[one].idxmax(axis=1)
+    o = cls.eq("other")
+    sub[o] = np.where(text[o].str.contains(TRANSPORT) | moved[o], "ot", "ox")
+    if homes_by_lot and "homes" in p:
+        m = cls.eq("multi")
+        dens = pd.to_numeric(p.loc[m, "homes"], errors="coerce").fillna(0) / (p.geometry.area[m] / 1e4).clip(lower=1e-6)
+        sub[m] = np.where(dens < DENSITY_BANDS[0], "ml", np.where(dens <= DENSITY_BANDS[1], "mm", "mh"))
+        sub[m & (pd.to_numeric(p["homes"], errors="coerce").fillna(0) <= 0)] = None
+    p["sub"] = sub
+    if os.environ.get("TC_LANDUSE_AUDIT"):
+        a = p.assign(ha=p.geometry.area / 1e4, d=text.str.slice(0, 90))
+        big = a[a["cls"].isin(["houses", "multi", "commercial", "industrial"]) & (a["ha"] > 100)]
+        top = {f"{c}/{s or '-'}": g.nlargest(8, "ha")[["d", "ha", "tax"]].round(1).values.tolist()
+               for (c, s), g in a.groupby([a["cls"], a["sub"].fillna("-")])}
+        rec = {"module": Path(sys.argv[0]).stem, "argv": " ".join(sys.argv[1:]), "lots": int(len(p)), "moved_to_other": before,
+               "over_100ha_in_built_groups": big.nlargest(12, "ha")[["cls", "d", "ha"]].round(1).values.tolist(),
+               "unsplit_share": {c: float(a.loc[a["cls"].eq(c) & a["sub"].fillna("").str.endswith("x"), "ha"].sum() / max(a.loc[a["cls"].eq(c), "ha"].sum(), 1e-9))
+                                 for c in ("commercial", "industrial", "public")},
+               "area_by_sub": a.groupby(a["sub"].fillna(a["cls"]))["ha"].sum().round(0).to_dict(), "largest": top}
+        with open(os.environ["TC_LANDUSE_AUDIT"], "a") as f:
+            f.write(json.dumps(rec, default=float) + "\n")
+    return p
 
 
 RESIDENTIAL = ("houses", "townhouses", "condos", "apartments", "mixed")
