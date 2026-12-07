@@ -271,7 +271,8 @@ RULES_SUB = {
 }
 
 
-def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: bool = True, desc: str = "desc") -> gpd.GeoDataFrame:
+def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: bool = True, desc: str = "desc",
+             farm_group: str | None = None) -> gpd.GeoDataFrame:
     """Adds 'sub' (a subgroup code) to the lots, moves airports, rail, ports and utilities to the place's 'other' group, and
     folds storey-based 'tower' into 'multi' (housing is split by homes per hectare of lot instead). The roll's own words
     are in lots[desc]; homes_by_lot says whether lots['homes'] are counted lot by lot (not spread from census areas).
@@ -306,6 +307,17 @@ def classify(lots: gpd.GeoDataFrame, other_group: str = "other", homes_by_lot: b
     else:
         ha, low = p.geometry.area / 1e4, pd.Series(False, index=p.index)
     before["large_low_tax"] = {"lots": int(low.sum()), "ha": float(ha[low].sum()), "desc": text[low].str.slice(0, 50).head(6).tolist()}
+    # rural land with a house on it is not housing land: a house lot over 10 ha with at most two homes, or an apartment
+    # lot over 50 ha with under one home a hectare (farms and woods with a farmhouse, which rolls class by the dwelling),
+    # goes to the place's farm group (or 'other')
+    ha_ = p.geometry.area / 1e4
+    homes_ = pd.to_numeric(p["homes"], errors="coerce").fillna(0) if "homes" in p else pd.Series(0.0, index=p.index)
+    rural = (cls.eq("houses") & (ha_ > 10) & (homes_ <= 2)) | (cls.eq("multi") & (ha_ > 50) & (homes_ < ha_))
+    if rural.any():
+        fg = farm_group or ("farm" if "group" in p and p["group"].eq("farm").any() else other_group)
+        p.loc[rural, "group"] = fg
+        cls[rural] = "other"
+    before["rural"] = {"lots": int(rural.sum()), "ha": float(ha_[rural].sum())}
     p["cls"] = cls
     sub = pd.Series(None, index=p.index, dtype=object)
     for code, rules in RULES_SUB.items():
