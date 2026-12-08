@@ -83,10 +83,19 @@ def lots(u: pd.DataFrame) -> pd.DataFrame:
     uso, fin, typ = (u[c].fillna("").astype(str).str.strip() for c in ("des_uso", "des_finalidade", "des_endloc_tipo_unidade"))
     u = u.assign(home=(uso.eq("Exclusivamente Residencial") & ~typ.isin(["Box", "Garagem"])).astype(int), apt=fin.eq("APARTAMENTO").astype(int),
                  com=uso.eq("Não Exclusivamente Residencial").astype(int), vac=fin.eq("TERRENO").astype(int), agr=uso.eq("Agrícola").astype(int))
+    # each unit's built area by use (common.FLOOR_USES), from its purpose and kind: a tower's flats, salas, lojas and boxes are
+    # units of their own
+    w = (fin + " " + typ).str.upper()
+    has = lambda pat: w.str.contains(pat, regex=True)  # noqa: E731
+    cat = np.select([fin.eq("TERRENO"), has("BOX|GARAG|ESTACION"), has("SALA|ESCRIT|CONSULT"), has(r"LOJA|COM[EÉ]RCIO|SERVI[CÇ]|POSTO DE COMBUST|\bLJ\b"), has("HOTEL|MOTEL"), has("DEP[OÓ]S|PAVILH|GALP|IND[UÚ]STR"),
+                     has("APARTAMENTO|CASA|RESID") | uso.eq("Exclusivamente Residencial")], ["", "f_par", "f_off", "f_ret", "f_hot", "f_ind", "f_res"], "f_oth")
+    built_area = pd.to_numeric(u["mtr_area_construida_total"], errors="coerce").fillna(0.0)
+    u = u.assign(**{k: np.where(cat == k, built_area, 0.0) for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")})
     area = u.groupby("lot")["mtr_area_real"].agg(lambda a: a.iloc[0] if a.nunique() == 1 else a.sum())  # the lot's area, or its units' shares
     g = u.groupby("lot").agg(tax=("vlr_imposto", "sum"), value=("vlr_venal_imovel", "sum"), land=("vlr_venal_terreno", "sum"),
                              floor=("mtr_area_construida_total", "sum"), homes=("home", "sum"), apt=("apt", "sum"), com=("com", "sum"),
-                             vac=("vac", "sum"), agr=("agr", "sum"), n=("lot", "size"))
+                             vac=("vac", "sum"), agr=("agr", "sum"), n=("lot", "size"),
+                             **{k: (k, "sum") for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")})
     g["area"] = area
     # each lot's most valuable unit's purpose and kind, in Portuguese (classify() reads "loja", "escritório", "garagem", "indústria")
     top = u.sort_values("vlr_venal_imovel", ascending=False).drop_duplicates("lot").set_index("lot")

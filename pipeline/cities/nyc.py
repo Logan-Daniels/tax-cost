@@ -10,6 +10,7 @@ from __future__ import annotations
 import glob
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 
 from ..common import classify, RAW, WEB, grid, groups_table, spread, write_grid, write_json
@@ -86,6 +87,15 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["taxed"] = p["tax"] > 0
     p["served"] = p["taxed"] & (p["BldgArea"] > 0) & (p["group"] != "vacant")
     p["homes"] = p["UnitsRes"]  # PLUTO's residential units
+    # floor space by use (common.FLOOR_USES) from PLUTO's areas: residential, office, retail, garage, storage and factory, other
+    # (hotels have no area of their own in PLUTO: a hotel building's other area is its hotel space)
+    for c in ("ResArea", "OfficeArea", "RetailArea", "GarageArea", "StrgeArea", "FactryArea", "OtherArea"):
+        p[c] = pd.to_numeric(p[c], errors="coerce").fillna(0.0) if c in p else 0.0
+    hotel = p["BldgClass"].astype(str).str.startswith("H")
+    p["f_res"], p["f_off"], p["f_ret"], p["f_par"] = p["ResArea"], p["OfficeArea"], p["RetailArea"], p["GarageArea"]
+    p["f_ind"] = p["StrgeArea"] + p["FactryArea"]
+    p["f_hot"] = np.where(hotel, p["OtherArea"], 0.0)
+    p["f_oth"] = np.where(hotel, 0.0, p["OtherArea"])
     p["floor"] = p["BldgArea"] * 0.092903  # PLUTO's gross building floor area, square feet to m²
     return p, {"lots": int(len(p)), "scale": {str(k): float(v) for k, v in scale.items()}}
 

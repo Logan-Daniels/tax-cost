@@ -92,11 +92,18 @@ def homes_and_floor() -> pd.DataFrame:
     u["area"] = pd.to_numeric(u["enh026EnhedensSamledeAreal"], errors="coerce").fillna(0)
     u["bfe"] = u["bygning"].map(b.set_index("id_lokalId")["bfe"])
     out = pd.DataFrame({"homes": u[u["use"].between(110, 199)].groupby("bfe").size(), "floor": u.groupby("bfe")["area"].sum()})
+    # each property's floor space by use, from its units' use codes and areas (common.FLOOR_USES): homes 110-199, offices 321,
+    # shops and services 322, 324, 333, 334, 339, hotels 331-332, industry and storage 210-299 and 323, parking 313-314
+    code = u["use"].fillna(0).astype(int)
+    cat = np.select([code.between(110, 199), code.eq(321), code.isin([322, 324, 333, 334, 339]), code.isin([331, 332]), code.between(210, 299) | code.eq(323),
+                     code.isin([313, 314])], ["f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par"], "f_oth")
+    fl = pd.DataFrame({"bfe": u["bfe"], "cat": cat, "area": u["area"]}).pivot_table(index="bfe", columns="cat", values="area", aggfunc="sum", fill_value=0)
+    out = out.join(fl, how="left")
     b["floor_b"] = pd.to_numeric(b["byg038SamletBygningsareal"], errors="coerce").fillna(0)
     b["storeys"] = pd.to_numeric(b["byg054AntalEtager"], errors="coerce")
     main = b.sort_values("floor_b").drop_duplicates("bfe", keep="last").set_index("bfe")
     out = out.join(b.groupby("bfe")["storeys"].max(), how="outer").join(pd.to_numeric(main["byg021BygningensAnvendelse"], errors="coerce").rename("bbr_use"), how="outer")
-    return out.fillna({"homes": 0, "floor": 0})
+    return out.fillna({"homes": 0, "floor": 0, **{k: 0.0 for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")}})
 
 
 def streets(shape) -> gpd.GeoSeries:

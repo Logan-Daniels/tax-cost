@@ -111,6 +111,15 @@ def accounts() -> pd.DataFrame:
                            [m["acct"].map(res_homes).fillna(1.0).clip(upper=4), 1.0, m["acct"].map(res_homes).fillna(2.0), flats], 0.0)
     m.loc[m["sc"].eq("A3"), "homes"] = 0.0  # auxiliary buildings
     m.attrs["apartments_from_area"] = int(m["group"].eq("apartments").sum())
+    # each account's building area by use (common.FLOOR_USES), so a lot of stacked accounts (a condo tower over its commercial
+    # condominiums) shows its mix of floor space: homes by class, commercial by its building's type
+    d = m["desc"].str.lower()
+    cat = np.select([m["group"].isin(["houses", "condos", "plexes", "apartments"]), d.str.contains("office"), d.str.contains("hotel|motel"),
+                     d.str.contains("warehouse|storage|industrial|manufactur|plant") | m["group"].eq("industrial"), d.str.contains("parking|garage"),
+                     d.str.contains("retail|store|shop|restaurant|service|bank|auto|food|market|center|mall")],
+                    ["f_res", "f_off", "f_hot", "f_ind", "f_par", "f_ret"], "f_oth")
+    for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth"):
+        m[k] = np.where(cat == k, m["bld_ar"], 0.0)
     return m
 
 
@@ -136,7 +145,8 @@ def lots() -> gpd.GeoDataFrame:
     rank = {"exempt": 0, "other": 1, "farm": 2, "vacant": 3, "industrial": 4, "commercial": 5, "houses": 6, "plexes": 7, "condos": 8, "apartments": 9}
     a = m.sort_values("tot_mkt_val", ascending=False).groupby("key").agg(
         tax=("tax", "sum"), value=("tot_mkt_val", "sum"), land=("land_val", "sum"), bld=("bld_val", "sum"), homes=("homes", "sum"), desc=("desc", "first"),
-        group=("group", lambda s: max(s, key=lambda x: rank.get(x, 1)) if (s != "exempt").any() else "exempt"))
+        group=("group", lambda s: max(s, key=lambda x: rank.get(x, 1)) if (s != "exempt").any() else "exempt"),
+        **{k: (k, "sum") for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")})
     shapes = g.drop_duplicates("key").set_index("key")
     p = gpd.GeoDataFrame(a.reset_index(), geometry=shapes.geometry.reindex(a.index).values, crs=CRS)
     p["geometry"] = p.geometry.make_valid().buffer(0)

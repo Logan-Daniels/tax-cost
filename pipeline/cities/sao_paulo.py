@@ -111,7 +111,26 @@ def units() -> pd.DataFrame:
                       [1.0, 2.0, np.maximum(2.0, np.round(ac / 70)), np.maximum(2.0, np.round(ac / 30))], 0.0)
     return pd.DataFrame({"key": key, "value": value, "land": land, "floor": np.where(vacant, 0.0, ac), "tax": tax, "homes": homes,
                          "apt": use.isin(["Apartamento em condomínio", "Flat residencial em condomínio"]).to_numpy() | use.str.startswith("Prédio de apartamento").to_numpy(),
-                         "com": ~residential & ~vacant & ~garage, "vac": vacant, "counted": ~garage, "imm": use.eq("Templo").to_numpy(), "use": use.to_numpy()})
+                         "com": ~residential & ~vacant & ~garage, "vac": vacant, "counted": ~garage, "imm": use.eq("Templo").to_numpy(), "use": use.to_numpy(),
+                         **floor_uses(use, np.where(vacant, 0.0, ac))})
+
+
+def floor_uses(use: pd.Series, area: np.ndarray) -> dict[str, np.ndarray]:
+    """Each unit's built area by use (common.FLOOR_USES), from the roll's use type: a tower's flats, offices, shops and
+    garages are units of their own, so a lot's mix of floor space adds up from them. Mixed types go to the use the roll
+    says predominates; a whole building of apartments and offices is split evenly."""
+    u = use.fillna("").str.lower()
+    has = lambda *w: u.str.contains("|".join(w), regex=True).to_numpy()  # noqa: E731
+    mixed = has("uso misto")
+    cat = np.select([has("predominância comercial"), has("predominância residencial"), has("garagem", "estacionamento"), has("hotel", "flat de uso comercial", "pensão", "hospedaria"),
+                     has("escritório", "consultório"), has("indústria", "armaz", "depósito"), has("loja", "comércio", "serviço", "cinema", "teatro", "diversão"),
+                     has("residência", "apartamento", "flat residencial", "cortiço")],
+                    ["f_ret", "f_res", "f_par", "f_hot", "f_off", "f_ind", "f_ret", "f_res"], "f_oth")
+    out = {k: np.where(cat == k, area, 0.0) for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")}
+    out["f_res"] = np.where(mixed, area / 2, out["f_res"])
+    out["f_off"] = np.where(mixed, area / 2, out["f_off"])
+    out["f_oth"] = np.where(mixed, 0.0, out["f_oth"])
+    return out
 
 
 def lots(u: pd.DataFrame) -> gpd.GeoDataFrame:
@@ -125,9 +144,10 @@ def lots(u: pd.DataFrame) -> gpd.GeoDataFrame:
                         g["cd_setor_fiscal"].astype(str) + g["cd_quadra_fiscal"].astype(str) + "C" + c)
     g = g.dissolve("key", as_index=False)[["key", "geometry"]] if g["key"].duplicated().any() else g[["key", "geometry"]]
     a = u.sort_values("value", ascending=False).groupby("key").agg(desc=("use", "first"), tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), floor=("floor", "sum"), homes=("homes", "sum"),
-                             apt=("apt", "sum"), com=("com", "sum"), vac=("vac", "sum"), n=("counted", "sum"), units=("tax", "size"), imm=("imm", "sum"))
+                             apt=("apt", "sum"), com=("com", "sum"), vac=("vac", "sum"), n=("counted", "sum"), units=("tax", "size"), imm=("imm", "sum"),
+                             **{k: (k, "sum") for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")})
     p = g.merge(a, left_on="key", right_index=True, how="left")
-    for col in ("tax", "value", "land", "floor", "homes", "apt", "com", "vac", "n", "units", "imm"):
+    for col in ("tax", "value", "land", "floor", "homes", "apt", "com", "vac", "n", "units", "imm", "f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth"):
         p[col] = p[col].fillna(0.0)
     p["desc"] = p["desc"].fillna("")
     p.attrs["unplaced"] = {"units": int(a.loc[~a.index.isin(g["key"]), "units"].sum()), "tax": float(a.loc[~a.index.isin(g["key"]), "tax"].sum())}

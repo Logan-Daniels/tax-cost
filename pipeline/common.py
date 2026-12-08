@@ -93,6 +93,11 @@ def spread(lots: gpd.GeoDataFrame, streets: gpd.GeoSeries, budget: dict[str, flo
 DENSITY = ("homes", "floor")  # dwelling units, and building floor area in square metres
 
 
+# floor space by use (columns a builder may give its lots, in any one unit of area): homes, offices, shops and services,
+# hotels, industry and storage, parking, other; a square shows its mix where no one use has 90% of its floor space
+FLOOR_USES = {"f_res": "r", "f_off": "o", "f_ret": "s", "f_hot": "h", "f_ind": "i", "f_par": "p", "f_oth": "x"}
+
+
 def grid(lots: gpd.GeoDataFrame, cols: list[str]) -> pd.DataFrame:
     """Every lot's columns shared over 100 m squares by area of overlap; one row per square with any lot in it."""
     if os.environ.get("TC_LOT_AUDIT"):  # one line per call: every lot's money checked before it's shared over squares
@@ -133,6 +138,15 @@ def grid(lots: gpd.GeoDataFrame, cols: list[str]) -> pd.DataFrame:
         g["ut"] = taxes.idxmax(axis=1).reindex(g.index).where(taxes.sum(axis=1).reindex(g.index) > 0, g["u"]) if taxes is not None else g["u"]
         g["mix"] = [",".join(f"{k}{round(v * 100)}" for k, v in row.sort_values(ascending=False).items() if v >= 0.05)
                     for _, row in share.reindex(g.index).iterrows()]
+    fcols = [k for k in FLOOR_USES if k in lots]
+    if fcols:  # each square's floor space by use, where a roll records it by unit or by use (mixed buildings: a condo tower over shops)
+        for k in fcols:
+            d[k] = pd.to_numeric(lots[k], errors="coerce").fillna(0).values[pi] * f
+        fs = d.groupby("cell")[fcols].sum().reindex(g.index).fillna(0)
+        tot = fs.sum(axis=1)
+        sh = fs.div(tot.where(tot > 0), axis=0).fillna(0)
+        g["fx"] = ["" if row.max() >= 0.9 or row.sum() == 0 else ",".join(f"{FLOOR_USES[k]}{round(v * 100)}" for k, v in row.sort_values(ascending=False).items() if v >= 0.05)
+                   for _, row in sh.iterrows()]
     if "sub" in lots:  # each square's subgroup (a shade of its class): the one with most of its lot area, where its lots have one
         d["sub"] = lots["sub"].fillna("").astype(str).values[pi]
         sh = d[d["sub"].ne("")].groupby(["cell", "sub"])["lot_area"].sum().unstack(fill_value=0)
@@ -178,7 +192,7 @@ def write_grid(g: pd.DataFrame, crs, path: Path, meta: dict) -> None:
         feats.append({"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[round(a, 4), round(b, 4)] for a, b in zip(lon, lat)]]},  # about 10 m
                       "properties": {"t": int(round(r.tax, -2)), "c": int(round(r.cost, -2)), "n": signed100(r.net),
                                      "v": int(round(r.value / 1000)), "l": int(round(r.land / 1000)), "p": int(round(r.lot_area / 100)),
-                                     **({"u": r.u, "ut": r.ut, "m": r.mix} if "u" in g else {}), **({"mn": r.mn} if "mn" in g else {}),
+                                     **({"u": r.u, "ut": r.ut, "m": r.mix} if "u" in g else {}), **({"fx": r.fx} if "fx" in g and r.fx else {}), **({"mn": r.mn} if "mn" in g else {}),
                                      **({"us": r.us} if "us" in g and r.us else {}),
                                      **({"h": round(float(r.homes), 1)} if "homes" in g else {}), **({"f": int(round(r.floor, -1))} if "floor" in g else {})}})
     measures = {"n": diverging(g.net), "t": scale(g.tax), "c": scale(g.cost), "v": {**scale(g.value / 1000), "mult": 1000}}

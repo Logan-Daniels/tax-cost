@@ -12,7 +12,7 @@ import requests
 from ..common import RAW
 
 URL = "https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/MAPPLUTO/FeatureServer/0/query"
-FIELDS = "BBL,Borough,BldgClass,LandUse,ZoneDist1,LotArea,BldgArea,UnitsRes,UnitsTotal,AssessLand,AssessTot,ExemptTot,YearBuilt,CondoNo,OwnerType"
+FIELDS = "BBL,Borough,BldgClass,LandUse,ZoneDist1,LotArea,BldgArea,ResArea,OfficeArea,RetailArea,GarageArea,StrgeArea,FactryArea,OtherArea,UnitsRes,UnitsTotal,AssessLand,AssessTot,ExemptTot,YearBuilt,CondoNo,OwnerType"
 DIR = RAW / "nyc" / "pluto"
 
 
