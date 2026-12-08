@@ -81,6 +81,15 @@
   "flags": []
  },
  {
+  "slug": "dallas",
+  "squares": 90678,
+  "over_150": 0,
+  "worst_cover": 115,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "dc",
   "squares": 16520,
   "over_150": 397,
