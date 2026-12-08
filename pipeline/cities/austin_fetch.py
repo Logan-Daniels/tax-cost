@@ -139,6 +139,29 @@ def values() -> None:
     print(f"  values: {len(rows):,} properties", flush=True)
 
 
+def improvements() -> None:
+    """The City's properties' buildings (IMP_INFO: type and its description, e.g. OFFICE (SMALL), STRIP CTR, HIRISE CONDO/APT)
+    and their parts (IMP_DET: type, description and area), for floor space by use; positions as El Paso's 8.0.34 export,
+    the same as these files' in 8.0.33."""
+    import zipfile
+    from .el_paso_fetch import DET, INFO
+    ids = set(pd.read_parquet(D / "city_entity.parquet")["prop_id"].astype(str).str.strip().str.lstrip("0"))
+    with zipfile.ZipFile(D / "tcad_2026_certified.zip") as z:
+        for name, spec, out in (("IMP_INFO.TXT", INFO, "city_improvements.parquet"), ("IMP_DET.TXT", DET, "city_details.parquet")):
+            rows = []
+            with z.open(name) as fh:
+                for raw in fh:
+                    t = raw.decode("latin-1")
+                    if t[0:12].strip().lstrip("0") in ids:
+                        rows.append(cut(t, spec))
+            d = pd.DataFrame(rows)
+            d["prop_id"] = d["prop_id"].str.strip().str.lstrip("0")
+            if "area" in d:
+                d["area"] = pd.to_numeric(d["area"], errors="coerce").fillna(0.0)
+            d.to_parquet(D / out)
+            print(f"  {out}: {len(d):,} rows", flush=True)
+
+
 if __name__ == "__main__":
     import sys
-    {"roll": roll, "situs": situs, "values": values}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
+    {"roll": roll, "situs": situs, "values": values, "improvements": improvements}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()

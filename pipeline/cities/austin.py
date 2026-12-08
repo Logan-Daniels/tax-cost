@@ -89,7 +89,47 @@ def roll() -> pd.DataFrame:
     m["homes"] = np.select([m["group"].isin(["houses", "condos"]), sc.eq("B2"), sc.eq("B3"), sc.eq("B4"), m["group"].eq("apartments")],
                            [1.0, 2.0, 3.0, 4.0, flats], 0.0)
     m["geo"] = m["geo_id"].fillna("").str.strip()
+    m = m.join(floor_uses(), on=m["prop_id"].astype(str).str.strip().str.lstrip("0"))
+    for k in FLOOR_KEYS:
+        m[k] = m[k].fillna(0.0)
     return m
+
+
+FLOOR_KEYS = ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")
+
+
+def floor_uses() -> pd.DataFrame:
+    """Each property's floor space by use (common.FLOOR_USES, square feet): its buildings' floors (IMP_DET: 1st to nth floor,
+    additional floors, mezzanines, finished basements) by the building's type (IMP_INFO: 1 FAM DWELLING, HIRISE CONDO/APT,
+    OFFICE (SMALL), STRIP CTR, WAREHOUSE <20000...), and its parking garages, above or below ground, as parking; an office
+    and retail building is shared evenly. From austin_fetch improvements."""
+    i = pd.read_parquet(DIR / "city_improvements.parquet")
+    d = pd.read_parquet(DIR / "city_details.parquet")
+    for x in (i, d):
+        x["imprv_id"] = x["imprv_id"].astype(str).str.strip()
+    typ = i.set_index(["prop_id", "imprv_id"])["imprv_type_desc"].fillna("").str.upper().str.strip()
+    d["typ"] = pd.MultiIndex.from_frame(d[["prop_id", "imprv_id"]]).map(typ).fillna("")
+    code, desc = d["det_type"].fillna("").str.strip().str.upper(), d["det_desc"].fillna("").str.upper()
+    floor = code.str.match(r"^(\d+(ST|ND|RD|TH)|ADDL|MEZZ|FBSMT)$")
+    park = desc.str.contains("PARKING")
+    w = d["typ"]
+    has = lambda pat: w.str.contains(pat, regex=True)  # noqa: E731
+    cat = np.select([park, has("DWELL|TOWNHOME|CONDO|APART|APT|MOHO|LIVING QUARTER|FOURPLEX|TRIPLEX|DUPLEX|FAM"), has("OFF/RETAIL"), has("HOTEL|MOTEL"),
+                     has("OFFICE|BANK|MEDICAL"), has("WAREHOUSE|INDL|INDUST|MANUF|FLEX|STORAGE"), has("PARKING"),
+                     has("STORE|STRIP|RESTAURANT|FAST FOOD|CONVENIENCE|BAR|SHOP|RETAIL|SVC|SERVICE|AUTO|COMMERCIAL|COMMCL|MARKET|GROCERY")],
+                    ["f_par", "f_res", "mixed", "f_hot", "f_off", "f_ind", "f_par", "f_ret"], "f_oth")
+    keep = floor | park
+    a = d.loc[keep, "area"].values
+    rows = pd.DataFrame({"prop_id": d.loc[keep, "prop_id"].values, "cat": cat[keep.values], "a": a})
+    out = rows[rows["cat"] != "mixed"].pivot_table(index="prop_id", columns="cat", values="a", aggfunc="sum", fill_value=0)
+    mixed = rows[rows["cat"] == "mixed"].groupby("prop_id")["a"].sum()
+    for k in FLOOR_KEYS:
+        if k not in out:
+            out[k] = 0.0
+    out = out.reindex(out.index.union(mixed.index), fill_value=0.0)
+    out["f_off"] += mixed.reindex(out.index).fillna(0) / 2
+    out["f_ret"] += mixed.reindex(out.index).fillna(0) / 2
+    return out[list(FLOOR_KEYS)]
 
 
 def lots() -> gpd.GeoDataFrame:
@@ -144,12 +184,13 @@ def lots() -> gpd.GeoDataFrame:
     m = m[m["parcel"].notna()]
     rank = {"exempt": 0, "other": 1, "farm": 2, "vacant": 3, "industrial": 4, "commercial": 5, "houses": 6, "plexes": 7, "condos": 8, "apartments": 9}
     a = m.groupby("parcel").agg(desc=("desc", "first"), tax=("tax", "sum"), value=("market_value", "sum"), homes=("homes", "sum"), n=("tax", "size"),
-                                group=("group", lambda s: max(s, key=lambda x: rank.get(x, 1)) if (s != "exempt").any() else "exempt"))
+                                group=("group", lambda s: max(s, key=lambda x: rank.get(x, 1)) if (s != "exempt").any() else "exempt"),
+                                **{k: (k, "sum") for k in FLOOR_KEYS})
     # every parcel inside the City (its taxing units include 02) is a lot; those with no City row on the roll (exempt and
     # public land: the roll lists no City row for wholly exempt property) pay nothing
     inside = g["entities"].fillna("").astype(str).str.replace(" ", "").str.split(",").apply(lambda x: "02" in x) | g["pid"].isin(a.index)
-    p = g[inside].merge(a, left_on="pid", right_index=True, how="left")[["pid", "tax", "value", "homes", "n", "group", "desc", "geometry"]]
-    for c in ("tax", "value", "homes", "n"):
+    p = g[inside].merge(a, left_on="pid", right_index=True, how="left")[["pid", "tax", "value", "homes", "n", "group", "desc", *FLOOR_KEYS, "geometry"]]
+    for c in ("tax", "value", "homes", "n", *FLOOR_KEYS):
         p[c] = p[c].fillna(0.0)
     p["group"] = p["group"].fillna("exempt")
     p["land"] = 0.0
