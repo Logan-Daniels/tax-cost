@@ -85,6 +85,7 @@ def accounts() -> pd.DataFrame:
     m["sc"] = m["state_class"].fillna("").str.strip().str.upper()
     m["group"] = m["sc"].map(group_of)
     m["tax"] = m["taxable"] * RATE
+    m.loc[m["group"].eq("vacant") & (m["taxable"] <= 0), "group"] = "exempt"  # a vacant lot paying nothing is public or charitable land
     # the classes in words, and each account's main building's type (HCAD's building type codes) for classify()
     codes = zipfile.ZipFile(DIR / "Code_description_real.zip")
     sc_desc = pd.read_csv(codes.open("desc_r_01_state_class.txt"), sep="\t", dtype=str, encoding="latin-1").iloc[:, [0, 2]]
