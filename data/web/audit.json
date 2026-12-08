@@ -126,6 +126,15 @@
   "flags": []
  },
  {
+  "slug": "el-paso",
+  "squares": 62366,
+  "over_150": 0,
+  "worst_cover": 100,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "gatineau",
   "squares": 32791,
   "over_150": 2147,
