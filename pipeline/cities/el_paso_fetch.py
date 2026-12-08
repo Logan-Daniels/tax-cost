@@ -51,5 +51,31 @@ def main() -> None:
         print(f"  properties: {len(pr):,}", flush=True)
 
 
+DET = {"prop_id": (1, 12), "imprv_id": (17, 28), "det_type": (41, 50), "det_desc": (51, 75), "det_class": (76, 85), "area": (94, 108)}
+INFO = {"prop_id": (1, 12), "imprv_id": (17, 28), "imprv_type_cd": (29, 38), "imprv_type_desc": (39, 63), "imprv_state_cd": (64, 68)}
+
+
+def details() -> None:
+    """The City's properties' buildings (APPRAISAL_IMPROVEMENT_INFO: type and state code) and their parts (APPRAISAL_
+    IMPROVEMENT_DETAIL: type, description, class and area; the layout sheet leaves positions 41-85 unlabelled, read here
+    from the data: type 41-50, description 51-75, class 76-85), for homes and floor space by use."""
+    ids = set(pd.read_parquet(D / "city_entity.parquet")["prop_id"])
+    with zipfile.ZipFile(ZIPF) as z:
+        for part, spec, out in (("_APPRAISAL_IMPROVEMENT_INFO.TXT", INFO, "city_improvements.parquet"), ("_APPRAISAL_IMPROVEMENT_DETAIL.TXT", DET, "city_details.parquet")):
+            rows = []
+            with z.open(member(z, part)) as fh:
+                for raw in fh:
+                    t = raw.decode("latin-1")
+                    if t[0:12].strip().lstrip("0") in ids:
+                        rows.append(cut(t, spec))
+            d = pd.DataFrame(rows)
+            d["prop_id"] = d["prop_id"].str.strip().str.lstrip("0")
+            if "area" in d:
+                d["area"] = pd.to_numeric(d["area"], errors="coerce").fillna(0.0)
+            d.to_parquet(D / out)
+            print(f"  {out}: {len(d):,} rows", flush=True)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    details() if sys.argv[1:] == ["details"] else main()
