@@ -58,6 +58,7 @@ def lots(p: gpd.GeoDataFrame, tax_total: float, by_major: pd.DataFrame) -> gpd.G
     p.loc[first, "built"] = True
     p.loc[condo & ~first, ["taxable", "value", "land"]] = 0.0
     p["homes"], p["floor"] = S.density(p, first)
+    p = p.join(S.floor_uses(p, first))  # floor space by use, as in seattle.py
     p["group"] = [S.group(t, u) for t, u in zip(p["PROPTYPE"], p["PREUSE_DESC"])]
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
