@@ -10,6 +10,7 @@ import glob
 import json
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 import requests
 
@@ -85,6 +86,23 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     ar = pd.read_csv(DIR / "opa_area.csv", dtype=str)
     key9 = lambda s: s.astype(str).str.replace(r"\.0$", "", regex=True).str.zfill(9)  # noqa: E731
     o["floor"] = key9(o["parcel_number"]).map(dict(zip(key9(ar["parcel_number"]), pd.to_numeric(ar["total_livable_area"], errors="coerce")))).fillna(0) * 0.092903
+    # floor space by use (common.FLOOR_USES), record by record (condominium units are records of their own), from OPA's
+    # category and building description (opa_bldg.csv, fetched on its own). A mixed-use building's shop is taken to be its
+    # ground floor: one storey's share of the floor (by the storeys in its building description; half where it gives none)
+    bd = pd.read_csv(DIR / "opa_bldg.csv", dtype=str)
+    bd_map = dict(zip(key9(bd["parcel_number"]), (bd["category_code_description"].fillna("") + " | " + bd["building_code_description"].fillna("")).str.upper()))
+    w = key9(o["parcel_number"]).map(bd_map).fillna("")
+    has = lambda pat: w.str.contains(pat, regex=True)  # noqa: E731
+    cat = np.select([has("^VACANT"), has("^(SINGLE FAMILY|MULTI FAMILY|APARTMENTS)"), has("^MIXED USE"), has("^OFFICES") | (has("^COMMERCIAL") & has(r"OFFICE|\bOFF\b")),
+                     has("^HOTEL") | (has("^COMMERCIAL") & has("HOTEL|MOTEL")), has("^INDUSTRIAL") | (has("^COMMERCIAL") & has("WAREHOUSE|WHSE|STORAGE")),
+                     has("^GARAGE") | (has("^COMMERCIAL") & has(r"GARAGE|PARKING|\bGAR\b")), has("^RETAIL") | (has("^COMMERCIAL") & has(r"STORE|\bSTR\b|RETAIL|RESTAURANT|SHOP|BANK"))],
+                    ["", "f_res", "mixed", "f_off", "f_hot", "f_ind", "f_par", "f_ret"], "f_oth")
+    storeys_in = pd.to_numeric(w.str.extract(r"(\d+)\s*STY")[0], errors="coerce")
+    shop = np.where(storeys_in > 0, 1 / storeys_in.clip(lower=1), 0.5)
+    for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth"):
+        o[k] = np.where(cat == k, o["floor"], 0.0)
+    o["f_res"] = np.where(cat == "mixed", o["floor"] * (1 - shop), o["f_res"])
+    o["f_ret"] = np.where(cat == "mixed", o["floor"] * shop, o["f_ret"])
     pts = gpd.GeoDataFrame(o, geometry=gpd.points_from_xy(o["lon"], o["lat"]), crs=4326).dropna(subset=["lon", "lat"]).to_crs(CRS)
     parcels = pd.concat([gpd.read_file(f) for f in sorted(glob.glob(str(DIR / "pwd_*.geojson")))], ignore_index=True).to_crs(CRS)
     parcels["geometry"] = parcels.geometry.make_valid().buffer(0)
@@ -94,13 +112,14 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     top_rows = hit.sort_values("market_value", ascending=False).drop_duplicates("index_right").set_index("index_right")
     top = top_rows["cat"]
     by = hit.groupby("index_right").agg(tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), storeys=("storeys", "max"),
-                                        floor=("floor", "sum"))
+                                        floor=("floor", "sum"), **{k: (k, "sum") for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")})
     p = parcels.loc[by.index, ["geometry"]].join(by)
     p["group"] = top.reindex(p.index).map(GROUPS).fillna("other")
     p["desc"] = (top_rows["zoning"] if "zoning" in top_rows else pd.Series("", index=top_rows.index)).reindex(p.index).fillna("").astype(str).map(zone_words)
     p.loc[p["tax"] <= 0, "group"] = "exempt"
     # parcels with no OPA record (rights of way, some public land) count as exempt land
-    rest = parcels.drop(index=by.index).assign(tax=0.0, value=0.0, land=0.0, floor=0.0, built=False, group="exempt", desc="")
+    rest = parcels.drop(index=by.index).assign(tax=0.0, value=0.0, land=0.0, floor=0.0, built=False, group="exempt", desc="",
+                                               **{k: 0.0 for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")})
     p = gpd.GeoDataFrame(pd.concat([p, rest]), geometry="geometry", crs=CRS).reset_index(drop=True)
     p["taxed"] = p["tax"] > 0
     p["served"] = p["taxed"] & p["built"] & (p["group"] != "vacant")
