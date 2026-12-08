@@ -55,6 +55,9 @@ try:
                  jumps: document.querySelectorAll('.tcd-jump').length, bars: document.querySelectorAll('.tcd-row').length, mun: (document.getElementById('tc-mun') || {}).options?.length || 0 }))()""") or {}
         problems = []
         if not re.match(r"^In .+, [\d.]+% of the land pays for the rest\.$", head): problems.append(f"headline {head!r}")
+        name = next((p["name"] for p in places if p["slug"] == slug), "")
+        if name and f"In {name}," not in head:  # the page fell back to another place (a slug the live site doesn't know yet)
+            problems.append(f"headline names another place than {name!r}")
         if not r.get("cols"): problems.append("no squares drawn")
         if len(r.get("kpis", [])) != 4 or not r["kpis"][0].endswith("%"): problems.append(f"figures {r.get('kpis')}")
         if r.get("jumps", 0) < 1: problems.append("no hectare buttons")
