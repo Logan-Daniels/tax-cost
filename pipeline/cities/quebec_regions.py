@@ -140,7 +140,7 @@ def member(code: str, name: str, crs) -> tuple[gpd.GeoDataFrame, dict]:
     out = {"code": code, "name": name, "tax_total": float(p["tax"].sum()), "lot_ha": float(p.geometry.area.sum() / 1e4), "cost_to_tax": k,
            "budget": info, "groups": groups, "box": [round(float(v), 4) for v in box], "points": code != "66023",
            "dropped_far": roll.get("dropped_far", 0)}
-    return p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry"] + [c for c in ("homes", "floor") if c in p]], out
+    return p[["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry"] + [c for c in ("homes", "floor", "sub") if c in p]], out
 
 
 def build(region: str) -> None:
