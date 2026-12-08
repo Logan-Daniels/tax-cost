@@ -12,6 +12,7 @@ import glob
 import json
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 import requests
 
@@ -103,12 +104,22 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p["group"] = p["UseCode"].map(group)
     p["desc"] = p["UseDescription"].fillna("").astype(str)
     p["homes"], p["floor"] = density(p)
+    # floor space by use (common.FLOOR_USES), each parcel's (condominium units are parcels of their own, so a tower's homes
+    # and its commercial condominiums add up on its lot): residential parcels' floor is homes; the rest by the use description
+    d = p["desc"].str.lower()
+    cat = np.select([p["UseType"].astype(str).eq("Residential"), d.str.contains("office|professional"), d.str.contains("hotel|motel"),
+                     d.str.contains("warehous|storage|manuf|industrial|lumber|mineral"), d.str.contains("parking"),
+                     d.str.contains("store|shop|restaurant|market|bank|service|auto|commercial|supermarket|theat")],
+                    ["f_res", "f_off", "f_hot", "f_ind", "f_par", "f_ret"], "f_oth")
+    for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth"):
+        p[k] = np.where(cat == k, p["floor"], 0.0)
     # condominium units are drawn as copies of their building's lot, stacked: one lot per outline, the units' values summed
     p["key"] = p.geometry.normalize().to_wkb(hex=True)
     n = p.groupby("key")["AIN"].transform("size")
     p.loc[(n > 1) & p["group"].isin(["houses", "condos", "apartments"]), "group"] = "condos"
     agg = p.groupby("key").agg(desc=("desc", "first"), value=("value", "sum"), net=("net", "sum"), land=("land", "sum"), built=("built", "any"),
-                               homes=("homes", "sum"), floor=("floor", "sum"), group=("group", lambda g: g.mode().iat[0]))
+                               homes=("homes", "sum"), floor=("floor", "sum"), group=("group", lambda g: g.mode().iat[0]),
+                               **{k: (k, "sum") for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")})
     p = gpd.GeoDataFrame(agg, geometry=p.drop_duplicates("key").set_index("key").geometry.reindex(agg.index).values, crs=METRIC).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)

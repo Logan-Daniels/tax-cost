@@ -273,7 +273,7 @@ def build(slug: str) -> None:
         flats = next((r for r in groups if r["key"] == "flats"), None)
         print(f"  {row['name']}: net £{p['net'].sum() / 1e6:+,.0f}M; {len(p):,} output areas, council tax £{p['ct'].sum() / 1e6:,.0f}M, business rates £{p['nndr'].sum() / 1e6:,.0f}M, "
               f"spending £{info['total'] / 1e6:,.0f}M ({info['placed_pct']:.0f}% of street points placed); houses {(houses or {}).get('ratio') or 0:.2f}, flats {(flats or {}).get('ratio') or 0:.2f}")
-    p = gpd.GeoDataFrame(pd.concat([q[[c for c in ["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "homes", "sub"] if c in q]] for q in parts], ignore_index=True),
+    p = gpd.GeoDataFrame(pd.concat([q[[c for c in ["tax", "cost", "net", "value", "land", "cls", "group", "mun", "geometry", "homes", "sub", "f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth"] if c in q]] for q in parts], ignore_index=True),
                          geometry="geometry", crs=CRS)
     g = grid(p, ["tax", "cost", "net", "value", "land"])
     meta = {"slug": slug, "name": spec["name"], "country": "United Kingdom", "centre": spec["centre"], "year": 2026, "currency": "GBP",

@@ -8,6 +8,7 @@ from __future__ import annotations
 import zipfile
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 
 from ..common import classify, census_blocks, census_homes, TOWER_STOREYS, RAW, WEB, grid, groups_table, spread, write_grid, write_json
@@ -60,17 +61,34 @@ def lots() -> gpd.GeoDataFrame:
     a.loc[cp & a[cp].duplicated("GIS_ID").reindex(a.index, fill_value=False), "floor"] = 0.0
     a["lu"] = a["LU"].astype(str).str.split(" - ").str[0].str.strip()
     a["desc"] = a["LU_DESC"].fillna("").astype(str) + " | " + a["BLDG_TYPE"].fillna("").astype(str)
+    # floor space by use (common.FLOOR_USES), record by record: condominium units have records of their own (a condo main
+    # record covers the whole building again, so its area is left out); a residential and commercial building's floor is
+    # shared by its dwelling and commercial unit counts (the roll gives no floor split)
+    lu, dd = a["lu"], a["LU_DESC"].fillna("").str.upper()
+    fl = a["floor"].where(lu.ne("CM"), 0.0)
+    res_u = pd.to_numeric(a["RES_UNITS"], errors="coerce").fillna(0)
+    com_u = pd.to_numeric(a["COM_UNITS"], errors="coerce").fillna(0)
+    share = np.where((res_u + com_u) > 0, res_u / (res_u + com_u).clip(lower=1), 0.5)
+    cat = np.select([lu.isin(["R1", "R2", "R3", "R4", "A", "CD"]), lu.eq("CP") | dd.str.contains("PARKING"), lu.eq("I") | dd.str.contains("INDUSTR|WHSE|WAREHOUSE|STORAGE"),
+                     dd.str.contains("OFFICE"), dd.str.contains("HOTEL|MOTEL"), dd.str.contains("RETAIL|STORE|RESTAURANT|RET/|STRIP|SHOP|BANK|SERVICE|GARAGE|CAFE")],
+                    ["f_res", "f_par", "f_ind", "f_off", "f_hot", "f_ret"], "f_oth")
+    mixed = lu.eq("RC")
+    for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth"):
+        a[k] = np.where(cat == k, fl, 0.0)
+    a["f_res"] = np.where(mixed, fl * share, a["f_res"])
+    a["f_ret"] = np.where(mixed, fl * (1 - share), a["f_ret"])
+    a["f_oth"] = np.where(mixed, 0.0, a["f_oth"])
     # a building's storeys: the houses' floors, or the highest floor any of its condominium units is on
     a["storeys"] = pd.concat([pd.to_numeric(a["RES_FLOOR"], errors="coerce"), pd.to_numeric(a["CD_FLOOR"], errors="coerce")], axis=1).max(axis=1)
     lu = a.groupby("gid")["lu"].agg(lambda s: "CM" if s.isin(["CM", "CD", "CP"]).any() else s.mode().iat[0])
-    by = a.groupby("gid")[["tax", "land", "value", "floor"]].sum().assign(lu=lu, storeys=a.groupby("gid")["storeys"].max(),
+    by = a.groupby("gid")[["tax", "land", "value", "floor", "f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth"]].sum().assign(lu=lu, storeys=a.groupby("gid")["storeys"].max(),
                                                                     desc=a.sort_values("value", ascending=False).groupby("gid")["desc"].first())
     z = zipfile.ZipFile(PARCELS)
     p = gpd.read_file(f"zip://{PARCELS}!{next(n for n in z.namelist() if n.endswith('.geojson'))}").to_crs(CRS)
     p["gid"] = p["MAP_PAR_ID"].astype(str).str.strip()
     p["geometry"] = p.geometry.make_valid().buffer(0)  # some polygons cross themselves
     p = p.dissolve(by="gid").reset_index()[["gid", "geometry"]]  # a few parcels come in pieces
-    p = p.merge(by, left_on="gid", right_index=True, how="left").fillna({"tax": 0, "land": 0, "value": 0, "floor": 0, "lu": "", "storeys": 0, "desc": ""})
+    p = p.merge(by, left_on="gid", right_index=True, how="left").fillna({"tax": 0, "land": 0, "value": 0, "floor": 0, "lu": "", "storeys": 0, "desc": "", **{k: 0.0 for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")}})
     p["group"] = p["lu"].map(GROUPS).fillna("other")
     p.loc[(p["tax"] <= 0) & (p["group"] != "exempt"), "group"] = "exempt"  # untaxed land, whatever its use
     p["taxed"] = p["tax"] > 0
