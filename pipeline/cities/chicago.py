@@ -15,6 +15,7 @@ import json
 import re
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 import requests
 
@@ -47,6 +48,42 @@ def cook_words(cls) -> str:
     return {"517": "retail store", "522": "parking garage", "523": "gas station", "526": "greenhouse", "527": "theatre", "528": "bank office",
             "529": "motel", "530": "supermarket", "531": "shopping center", "532": "bowling", "535": "golf", "591": "office", "592": "retail store"
             }.get(c, "nonprofit institution" if c[:1] == "4" else "")
+
+
+FLOOR_KEYS = ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")
+
+
+def floor_uses() -> pd.DataFrame:
+    """Each pin10's floor space by use (common.FLOOR_USES, square feet), from the Assessor's open data (cook_floor_fetch):
+    houses' and small apartment buildings' building area as homes; condominium units as homes and their parking spaces as
+    parking (common areas left out); commercial properties by their use (offices, retail, hotels, industrial and self
+    storage, parking garages), apartment buildings' approximate commercial area as shops and their parking area as parking,
+    each record credited to its key PIN's pin10."""
+    d = RAW / "chicago" / "floor"
+    if not (d / "commercial.parquet").exists():
+        return pd.DataFrame(columns=list(FLOOR_KEYS))
+    res, con, com = (pd.read_parquet(d / f"{n}.parquet") for n in ("residential", "condos", "commercial"))
+    num = lambda s: pd.to_numeric(s, errors="coerce").fillna(0.0)  # noqa: E731
+    p10 = lambda s: s.astype(str).str.replace(r"\D", "", regex=True).str[:10]  # noqa: E731
+    flag = lambda s: s.astype(str).str.lower().isin(["true", "1", "y", "yes"])  # noqa: E731
+    out = [pd.DataFrame({"pin10": p10(res["pin"]), "f_res": num(res["char_bldg_sf"])})]
+    park, common, a = flag(con["is_parking_space"]), flag(con["is_common_area"]), num(con["char_unit_sf"])
+    out.append(pd.DataFrame({"pin10": p10(con["pin10"].fillna(con["pin"])), "f_res": np.where(~park & ~common, a, 0.0), "f_par": np.where(park, a, 0.0)}))
+    col = lambda c: num(com[c]) if c in com else pd.Series(0.0, index=com.index)  # noqa: E731 - the open data leaves out columns empty in every row
+    gba, bsf = col("gross_building_area"), col("bldgsf")
+    area = gba.where(gba > 0, bsf)
+    comm, parksf = col("aprx_comm_sf"), col("parkingsf")
+    use = (com["sheet"].fillna("") + " " + com["property_type_use"].fillna("")).str.upper()
+    has = lambda pat: use.str.contains(pat, regex=True)  # noqa: E731
+    cat = np.select([has("MULTIFAMILY"), has("OFFICE"), has("HOTEL"), has("INDUSTRIAL|SELF STORAGE|WAREHOUSE"), has("PARKING GARAGE"),
+                     has("RETAIL|517|GASSTATION|RESTAURANT|BANK|BAR")], ["apt", "f_off", "f_hot", "f_ind", "f_par", "f_ret"], "f_oth")
+    rest = (area - parksf).clip(lower=0)
+    rec = {k: np.where(cat == k, rest, 0.0) for k in FLOOR_KEYS}
+    rec["f_res"] = np.where(cat == "apt", (rest - comm).clip(lower=0), rec["f_res"])
+    rec["f_ret"] = rec["f_ret"] + np.where(cat == "apt", comm, 0.0)
+    rec["f_par"] = rec["f_par"] + np.where(cat == "f_par", 0.0, parksf)
+    out.append(pd.DataFrame({"pin10": p10(com["keypin"]), **rec}))
+    return pd.concat(out, ignore_index=True).fillna(0.0).groupby("pin10")[list(FLOOR_KEYS)].sum()
 
 
 def group(cls: str) -> str:
@@ -84,14 +121,18 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     u["tall"] = u["class"].astype(str).str.replace("-", "").str.strip().eq("391")  # apartment buildings over three storeys, seven units or more
     by = u.groupby("pin10").agg(desc=("desc", "first"), av=("av", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
                                 group=("group", lambda g: "condos" if (g == "condos").any() else g.mode().iat[0]))
+    by = by.join(floor_uses(), how="left")
+    for k in FLOOR_KEYS:
+        by[k] = by[k].fillna(0.0)
     from .cook_homes import homes_by_pin10
     by["homes"] = pd.Series(by.index.map(homes_by_pin10()), index=by.index).fillna(0.0)  # dwelling units (cook_homes.py)
     shapes = pd.concat([gpd.read_parquet(f) for f in sorted(glob.glob(str(DIR / "parcels" / "part_*.parquet")))], ignore_index=True)
     shapes = gpd.GeoDataFrame(shapes, geometry="geometry", crs=4326).dissolve(by="Pin10").to_crs(CRS)
-    p = shapes.join(by, how="left").fillna({"av": 0.0, "land": 0.0, "homes": 0.0, "built": False, "tall": False, "group": "exempt", "desc": ""}).reset_index(drop=True)
+    p = shapes.join(by, how="left").fillna({"av": 0.0, "land": 0.0, "homes": 0.0, "built": False, "tall": False, "group": "exempt", "desc": "", **{k: 0.0 for k in FLOOR_KEYS}}).reset_index(drop=True)
     p["geometry"] = p.geometry.make_valid().buffer(0)
     p = p[p.geometry.area > 0].reset_index(drop=True)
-    p, folded = merge_stacked(p, {"av": "sum", "land": "sum", "homes": "sum", "built": "any", "tall": "any", "group": "first", "desc": "first"}, order="av")  # air-rights and divided parcels on one outline
+    p, folded = merge_stacked(p, {"av": "sum", "land": "sum", "homes": "sum", "built": "any", "tall": "any", "group": "first", "desc": "first",
+                                  **{k: "sum" for k in FLOOR_KEYS}}, order="av")  # air-rights and divided parcels on one outline
     print(f"  stacked outlines merged: {folded:,} copies")
     p["tax"] = p["av"] * CITY_TAX / p["av"].sum()
     p["value"] = p["av"]  # assessed value (10% of market for homes, 25% for business)
