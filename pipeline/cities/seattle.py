@@ -107,6 +107,54 @@ def density(p: pd.DataFrame, first: pd.Series) -> tuple[pd.Series, pd.Series]:
     return homes, floor
 
 
+def floor_uses(p: pd.DataFrame, first: pd.Series) -> pd.DataFrame:
+    """Each parcel's floor space by use (common.FLOOR_USES, m²): houses' living area; commercial buildings section by section
+    (EXTR_CommBldgSection: an apartment building's shops and garage are sections of their own), by the Assessor's section
+    use (lookup type 118); a condominium's units by unit type (lookup type 150: flats, townhouses, retail, office, parking),
+    on the first parcel of its building, where its units' homes go."""
+    import re
+    x = DIR / "kc_extracts"
+    lu = pd.read_csv(x / "EXTR_LookUp.csv", dtype=str, encoding="latin-1").apply(lambda c: c.str.strip())
+    look = lambda typ: dict(zip(lu.loc[lu["LUType"].eq(typ), "LUItem"], lu.loc[lu["LUType"].eq(typ), "LUDescription"].str.upper()))  # noqa: E731
+
+    def cat(d: str) -> str:
+        if re.search(r"HOTEL|MOTEL", d):
+            return "f_hot"
+        if re.search(r"PARKING|GARAGE, STORAGE", d):
+            return "f_par"
+        if "OFFICE" in d:
+            return "f_off"
+        if re.search(r"RETAIL|STORE|RESTAURANT|SUPERMARKET|SHOP|BANK|MARKET|MALL|SERVICE|TAVERN|\bBAR\b", d):
+            return "f_ret"
+        if re.search(r"WAREHOUSE|INDUSTRIAL|MANUFACTUR|STORAGE|LABORATOR|FLEX", d):
+            return "f_ind"
+        if re.search(r"APARTMENT|MULTIPLE RES|FLAT|TOWNHOUSE|SFR|LIVE", d) and not re.search(r"ASSISTED|ELDERLY|NURSING", d):
+            return "f_res"
+        return "f_oth"
+
+    rd = lambda n, cols: pd.read_csv(x / n, dtype=str, encoding="latin-1", usecols=cols)  # noqa: E731
+    pin = lambda d: d["Major"].str.strip().str.zfill(6) + d["Minor"].str.strip().str.zfill(4)  # noqa: E731
+    num = lambda d, c: pd.to_numeric(d[c], errors="coerce").fillna(0)  # noqa: E731
+    sec = rd("EXTR_CommBldgSection.csv", ["Major", "Minor", "SectionUse", "GrossSqFt"])
+    sec_cat = sec["SectionUse"].str.strip().map(look("118")).fillna("").map(cat)
+    by_pin = pd.DataFrame({"pin": pin(sec), "cat": sec_cat, "a": num(sec, "GrossSqFt")}).pivot_table(index="pin", columns="cat", values="a", aggfunc="sum", fill_value=0)
+    res = rd("EXTR_ResBldg.csv", ["Major", "Minor", "SqFtTotLiving"])
+    res_area = num(res, "SqFtTotLiving").groupby(pin(res)).sum()
+    cu = rd("EXTR_CondoUnit2.csv", ["Major", "UnitType", "Footage"])
+    cu_cat = cu["UnitType"].str.strip().map(look("150")).fillna("").map(cat)
+    by_major = pd.DataFrame({"major": cu["Major"].str.strip().str.zfill(6), "cat": cu_cat, "a": num(cu, "Footage")}).pivot_table(index="major", columns="cat", values="a", aggfunc="sum", fill_value=0)
+    key = p["MAJOR"].astype(str).str.zfill(6) + p["MINOR"].astype(str).str.zfill(4)
+    major = p["MAJOR"].astype(str).str.zfill(6)
+    out = pd.DataFrame(index=p.index)
+    for k in ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth"):
+        v = key.map(by_pin[k]).fillna(0) if k in by_pin else pd.Series(0.0, index=p.index)
+        v = v + (major.map(by_major[k]).fillna(0).where(first, 0.0) if k in by_major else 0.0)
+        if k == "f_res":
+            v = v + key.map(res_area).fillna(0)
+        out[k] = v * 0.092903
+    return out
+
+
 def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p = fetch().to_crs(CRS)
     num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0)  # noqa: E731
@@ -132,6 +180,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
     p.loc[first, "built"] = True
     p.loc[condo & ~first, ["taxable", "value", "land"]] = 0.0
     p["homes"], p["floor"] = density(p, first)
+    p = p.join(floor_uses(p, first))
     p["group"] = [group(t, u) for t, u in zip(p["PROPTYPE"], p["PREUSE_DESC"])]
     p["desc"] = p["PREUSE_DESC"].fillna("").astype(str)
     p["geometry"] = p.geometry.make_valid().buffer(0)
