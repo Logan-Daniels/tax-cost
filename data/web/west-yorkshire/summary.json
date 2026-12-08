@@ -903,6 +903,18 @@
    "ratio": 2.523568029575182,
    "lot_share": 2.5981379409001844,
    "tax_share": 10.471288695175827,
+   "subs": [
+    {
+     "key": "cx",
+     "label": "Other commercial",
+     "lot_ha": 5271.95146236921,
+     "tax": 271194772.5843502,
+     "cost": 107464815.45417392,
+     "net_ha": 31056.80283645787,
+     "ratio": 2.523568029575182,
+     "share_of_group": 100.0
+    }
+   ],
    "class": "commercial"
   },
   {
@@ -918,6 +930,18 @@
    "ratio": 1.3236514067761338,
    "lot_share": 3.861590908143938,
    "tax_share": 7.961862060205917,
+   "subs": [
+    {
+     "key": "ix",
+     "label": "Other industrial",
+     "lot_ha": 7835.65780506925,
+     "tax": 206203403.76636457,
+     "cost": 155783768.0757584,
+     "net_ha": 6434.639815177662,
+     "ratio": 1.3236514067761338,
+     "share_of_group": 100.0
+    }
+   ],
    "class": "industrial"
   },
   {
@@ -933,6 +957,18 @@
    "ratio": 0.0,
    "lot_share": 31.539046618622702,
    "tax_share": 0.0,
+   "subs": [
+    {
+     "key": "px",
+     "label": "Other public",
+     "lot_ha": 63996.72639597026,
+     "tax": 0.0,
+     "cost": 29767508.641665027,
+     "net_ha": -465.1411145233114,
+     "ratio": 0.0,
+     "share_of_group": 100.0
+    }
+   ],
    "class": "public"
   },
   {
@@ -948,6 +984,18 @@
    "ratio": 0.0,
    "lot_share": 0.04931649027206454,
    "tax_share": 0.0,
+   "subs": [
+    {
+     "key": "ot",
+     "label": "Transport and utilities",
+     "lot_ha": 100.06941468190357,
+     "tax": 0.0,
+     "cost": 82423.80861806404,
+     "net_ha": -823.6663408102203,
+     "ratio": 0.0,
+     "share_of_group": 100.0
+    }
+   ],
    "class": "other"
   },
   {

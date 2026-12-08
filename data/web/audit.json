@@ -261,6 +261,15 @@
   "flags": []
  },
  {
+  "slug": "houston",
+  "squares": 150440,
+  "over_150": 0,
+  "worst_cover": 144,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "jacksonville",
   "squares": 189466,
   "over_150": 0,

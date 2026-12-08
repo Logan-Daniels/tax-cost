@@ -123,26 +123,53 @@
      "class": "industrial"
     },
     {
+     "key": "other",
+     "label": "Transport, utilities and other",
+     "lot_ha": 0.13235808278382014,
+     "tax": 0.0,
+     "cost": 0.0,
+     "net": 0.0,
+     "tax_ha": 0.0,
+     "cost_ha": 0.0,
+     "net_ha": 0.0,
+     "ratio": null,
+     "lot_share": 0.00037694457574469073,
+     "tax_share": 0.0,
+     "subs": [
+      {
+       "key": "ot",
+       "label": "Transport and utilities",
+       "lot_ha": 0.13235808278382014,
+       "tax": 0.0,
+       "cost": 0.0,
+       "net_ha": 0.0,
+       "ratio": null,
+       "share_of_group": 100.0
+      }
+     ],
+     "class": "other"
+    },
+    {
      "key": "parks",
      "label": "Parks, woods, cemeteries and water",
-     "lot_ha": 12301.91277355344,
+     "lot_ha": 12301.780415470655,
      "tax": 0.0,
      "cost": 16890.078831504263,
      "net": -16890.078831504263,
      "tax_ha": 0.0,
-     "cost_ha": 1.3729636311366495,
-     "net_ha": -1.3729636311366495,
+     "cost_ha": 1.3729784032125454,
+     "net_ha": -1.3729784032125454,
      "ratio": 0.0,
-     "lot_share": 35.034802512583326,
+     "lot_share": 35.03442556800758,
      "tax_share": 0.0,
      "subs": [
       {
        "key": "px",
        "label": "Other public",
-       "lot_ha": 12301.91277355344,
+       "lot_ha": 12301.780415470655,
        "tax": 0.0,
        "cost": 16890.078831504263,
-       "net_ha": -1.3729636311366495,
+       "net_ha": -1.3729784032125454,
        "ratio": 0.0,
        "share_of_group": 100.0
       }
@@ -547,6 +574,18 @@
    "ratio": 3.0855578446160092,
    "lot_share": 5.797647691378592,
    "tax_share": 27.419798539161956,
+   "subs": [
+    {
+     "key": "cx",
+     "label": "Other commercial",
+     "lot_ha": 5504.183683479413,
+     "tax": 443859903.85826904,
+     "cost": 143850780.38085085,
+     "net_ha": 54505.65255986706,
+     "ratio": 3.0855578446160092,
+     "share_of_group": 100.0
+    }
+   ],
    "class": "commercial"
   },
   {
@@ -577,21 +616,45 @@
    "ratio": 1.0691303022737702,
    "lot_share": 4.7731319662670435,
    "tax_share": 10.172969158036842,
+   "subs": [
+    {
+     "key": "ix",
+     "label": "Other industrial",
+     "lot_ha": 4531.526661561241,
+     "tax": 164675648.72843063,
+     "cost": 154027669.3853005,
+     "net_ha": 2349.7554220417173,
+     "ratio": 1.0691303022737702,
+     "share_of_group": 100.0
+    }
+   ],
    "class": "industrial"
   },
   {
    "key": "parks",
    "label": "Parks, woods, cemeteries and water",
-   "lot_ha": 22086.42128810405,
+   "lot_ha": 22086.288930021266,
    "tax": 0.0,
    "cost": 7531222.13967273,
    "net": -7531222.13967273,
    "tax_ha": 0.0,
-   "cost_ha": 340.9887931336851,
-   "net_ha": -340.9887931336851,
+   "cost_ha": 340.9908366016055,
+   "net_ha": -340.9908366016055,
    "ratio": 0.0,
-   "lot_share": 23.26399276538068,
+   "lot_share": 23.2638533504234,
    "tax_share": 0.0,
+   "subs": [
+    {
+     "key": "px",
+     "label": "Other public",
+     "lot_ha": 22086.288930021266,
+     "tax": 0.0,
+     "cost": 7531222.13967273,
+     "net_ha": -340.9908366016055,
+     "ratio": 0.0,
+     "share_of_group": 100.0
+    }
+   ],
    "class": "public"
   },
   {
@@ -612,16 +675,28 @@
   {
    "key": "other",
    "label": "Transport, utilities and other",
-   "lot_ha": 488.37689712441556,
+   "lot_ha": 488.5092552071994,
    "tax": 20518081.80220973,
    "cost": 42265378.46269487,
    "net": -21747296.66048514,
-   "tax_ha": 42012.80184017936,
-   "cost_ha": 86542.54267872877,
-   "net_ha": -44529.74083854943,
+   "tax_ha": 42001.41877252062,
+   "cost_ha": 86519.09459682225,
+   "net_ha": -44517.675824301645,
    "ratio": 0.4854583715681103,
-   "lot_share": 0.5144154615759743,
+   "lot_share": 0.5145548765332529,
    "tax_share": 1.2675208202772983,
+   "subs": [
+    {
+     "key": "ot",
+     "label": "Transport and utilities",
+     "lot_ha": 488.5092552071994,
+     "tax": 20518081.80220973,
+     "cost": 42265378.46269487,
+     "net_ha": -44517.675824301645,
+     "ratio": 0.4854583715681103,
+     "share_of_group": 100.0
+    }
+   ],
    "class": "other"
   }
  ]
