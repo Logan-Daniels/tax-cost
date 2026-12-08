@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 import requests
 
@@ -34,6 +35,9 @@ CLASS = {"houses": "houses", "apartments": "multi", "condos": "multi", "commerci
 LABELS = {"houses": "Houses and row houses", "apartments": "Apartment buildings and co-operatives", "condos": "Condominiums",
           "commercial": "Commercial and offices", "industrial": "Industrial", "vacant": "Vacant land",
           "exempt": "Exempt (federal, District, institutional)", "other": "Taxable religious, educational, embassy and other"}
+
+
+FLOOR_KEYS = ("f_res", "f_off", "f_ret", "f_hot", "f_ind", "f_par", "f_oth")
 
 
 def arcgis(url: str, fields: str, dest, geometry: bool) -> gpd.GeoDataFrame | pd.DataFrame:
@@ -97,11 +101,28 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
                        n(com, "LIVING_GBA").groupby(key(com)).sum()]).groupby(level=0).sum() * 0.092903
     t["homes"] = t["ssl"].map(homes).fillna(0) + t["ssl"].map(com_units).fillna(0).where(t["group"].isin(["apartments", "condos", "houses"]), 0.0)
     t["floor"] = t["ssl"].map(floor).fillna(0)
+    # floor space by use (common.FLOOR_USES): houses' and condominium units' areas as homes; commercial buildings section
+    # by section by their use codes (the commercial file again, with USECODE; DC's use code table in words)
+    com_use = arcgis(cama.format(23), "SSL,LIVING_GBA,USECODE", DIR / "cama_commercial_use.json", False)
+    codes = {x["attributes"]["CODE"].strip(): x["attributes"]["DESCRIPTION"].upper() for x in json.load(open(DIR / "use_codes.json"))["features"]}
+    desc_of = pd.to_numeric(com_use["USECODE"], errors="coerce").fillna(-1).astype(int).map(lambda c: codes.get(f"{c:03d}", ""))
+    has = lambda pat: desc_of.str.contains(pat, regex=True)  # noqa: E731
+    cat = np.select([has("GARAGE|PARKING"), has("MIXED USE"), has("RESIDENTIAL|MULTI-FAMILY|APARTMENT|CONDO|COOP|FLATS"), has("OFFICE"),
+                     has("HOTEL|MOTEL|INN|TRANSIENT"), has("INDUSTRIAL|WAREHOUSE"), has("STORE|RETAIL|RESTAURANT|SHOPPING|SERVICE STATION|BANK|MARKET")],
+                    ["f_par", "mixed", "f_res", "f_off", "f_hot", "f_ind", "f_ret"], "f_oth")
+    a = n(com_use, "LIVING_GBA")
+    sec = pd.DataFrame({"ssl": key(com_use), **{k: np.where(cat == k, a, 0.0) for k in FLOOR_KEYS}})
+    sec["f_res"] += np.where(cat == "mixed", a / 2, 0.0)
+    sec["f_ret"] += np.where(cat == "mixed", a / 2, 0.0)
+    fu = pd.concat([pd.DataFrame({"ssl": key(res), "f_res": n(res, "GBA")}), pd.DataFrame({"ssl": key(con), "f_res": n(con, "LIVING_GBA")}), sec],
+                   ignore_index=True).fillna(0.0).groupby("ssl")[list(FLOOR_KEYS)].sum()
+    for k in FLOOR_KEYS:
+        t[k] = t["ssl"].map(fu[k]).fillna(0.0)
     direct = t[t["ssl"].isin(set(owner["ssl"]))]
     rest = t[~t["ssl"].isin(set(owner["ssl"]))]
     by = direct.groupby("ssl").agg(desc=("desc", "first"), tax=("tax", "sum"), value=("value", "sum"), land=("land", "sum"), built=("built", "any"), tall=("tall", "any"),
-                                   homes=("homes", "sum"), floor=("floor", "sum"), group=("group", "first"))
-    p = owner.merge(by, left_on="ssl", right_index=True, how="left").fillna({"tax": 0.0, "value": 0.0, "land": 0.0, "homes": 0.0, "floor": 0.0,
+                                   homes=("homes", "sum"), floor=("floor", "sum"), group=("group", "first"), **{k: (k, "sum") for k in FLOOR_KEYS})
+    p = owner.merge(by, left_on="ssl", right_index=True, how="left").fillna({"tax": 0.0, "value": 0.0, "land": 0.0, "homes": 0.0, "floor": 0.0, **{k: 0.0 for k in FLOOR_KEYS},
                                                                               "built": False, "tall": False, "group": "other"})
     # records without a polygon (condominium units above all) go to their square's condominium lots, or failing that,
     # to all its lots, by area
@@ -115,7 +136,7 @@ def lots() -> tuple[gpd.GeoDataFrame, dict]:
         if not len(mine):
             continue
         w = p.loc[mine, "area"] / p.loc[mine, "area"].sum()
-        for col in ("tax", "value", "land", "homes", "floor"):
+        for col in ("tax", "value", "land", "homes", "floor", *FLOOR_KEYS):
             p.loc[mine, col] += w * recs[col].sum()
         p.loc[mine, "built"] |= bool(recs["built"].any())
         if recs["tax"].sum() > 0 and recs.loc[recs["tall"], "tax"].sum() > recs["tax"].sum() / 2:  # mostly vertical condominium units
