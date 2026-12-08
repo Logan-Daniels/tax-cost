@@ -392,7 +392,7 @@
   "over_150": 4254,
   "worst_cover": 1025,
   "stacked_cost_pct": 0.0,
-  "outlying_cost_pct": 0.0,
+  "outlying_cost_pct": 0.03,
   "flags": []
  },
  {
@@ -419,7 +419,7 @@
   "over_150": 5043,
   "worst_cover": 400,
   "stacked_cost_pct": 0.0,
-  "outlying_cost_pct": 0.05,
+  "outlying_cost_pct": 0.0,
   "flags": []
  },
  {
