@@ -58,12 +58,15 @@ def main() -> None:
 
 
 
+NEARBY = ",".join(f"'{c}'" for c in ("LAVEEN", "SCOTTSDALE", "GLENDALE", "CAVE CREEK", "TOLLESON", "PEORIA", "NEW RIVER", "PARADISE VALLEY",
+                                      "AVONDALE", "TEMPE", "CHANDLER", "SUN CITY", "EL MIRAGE", "YOUNGTOWN", "SURPRISE", "GUADALUPE",
+                                      "UNINCORPORATED MARICOPA COUNTY", "CAREFREE", "LITCHFIELD PARK"))
+
+
 def extra() -> None:
-    """A second pass: the parcels in the City's bounding box with another postal city (Laveen, and Phoenix's parts with
+    """A second pass (the service refuses a spatial filter with paging): parcels with the other postal cities found in the
+    City's bounding box (Laveen, and Phoenix's parts with
     Scottsdale, Glendale, Cave Creek or Tolleson addresses); the builder keeps those inside the City's limits."""
-    import json
-    from .phoenix import city_limits
-    x0, y0, x1, y1 = city_limits().to_crs(4326).total_bounds
     out = D / "parcels_extra"
     out.mkdir(parents=True, exist_ok=True)
     last, part = 0, 0
@@ -77,10 +80,8 @@ def extra() -> None:
         while len(feats) < 40_000:
             for attempt in range(8):
                 try:
-                    r = requests.get(URL, timeout=180, params={"where": f"PropertyCity<>'PHOENIX' AND OBJECTID>{last}", "outFields": FIELDS,
-                                                               "geometry": json.dumps({"xmin": x0, "ymin": y0, "xmax": x1, "ymax": y1}), "geometryType": "esriGeometryEnvelope",
-                                                               "inSR": 4326, "spatialRel": "esriSpatialRelIntersects", "orderByFields": "OBJECTID",
-                                                               "outSR": 4326, "f": "geojson", "resultRecordCount": 2000})
+                    r = requests.get(URL, timeout=180, params={"where": f"PropertyCity IN ({NEARBY}) AND OBJECTID>{last}", "outFields": FIELDS,
+                                                               "orderByFields": "OBJECTID", "outSR": 4326, "f": "geojson", "resultRecordCount": 2000})
                     r.raise_for_status()
                     js = r.json()
                     break
