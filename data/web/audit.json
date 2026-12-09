@@ -396,6 +396,15 @@
   "flags": []
  },
  {
+  "slug": "phoenix",
+  "squares": 117931,
+  "over_150": 201,
+  "worst_cover": 274,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "pittsburgh",
   "squares": 15265,
   "over_150": 10,

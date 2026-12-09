@@ -50,8 +50,10 @@ CLASS = {"houses": "houses", "condos": "multi", "plexes": "multi", "apartments":
 
 def group_of(d: str) -> str:
     d = str(d).upper()
-    if re.search(r"COM AREA PARCEL|COMAREA PARCEL|COM AREA PARCELE|OPEN SPACE|COMMON AREA", d):
-        return "exempt"  # a condominium's or subdivision's common-area parcel, open space: public and other land ('COM AREA NOT PA' is a unit)
+    if re.search(r"COM AREA PARCEL|COMAREA PARCEL|COM AREA PARCELE|COMMON AREA", d):
+        return "other"  # a condominium's or subdivision's common-area parcel (taxed at a nominal value; 'COM AREA NOT PA' is a unit)
+    if "OPEN SPACE" in d:
+        return "exempt"
     if re.search(r"EXEMPT|PROP TAX EX|WORSHIP|RELIGIOUS|SCHOOL|GOVERNMENT|MUNICIPAL|COUNTY|STATE OWNED|FEDERAL", d):
         return "exempt"
     if "VACANT" in d:
@@ -109,6 +111,10 @@ def lots() -> gpd.GeoDataFrame:
     p = p[p.geometry.representative_point().within(lim)].copy()  # county islands with Phoenix addresses are outside the City
     num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0.0)  # noqa: E731
     exempt = p["ExemptStatus"].fillna("").str.strip().str.lower().eq("active")
+    # the Assessor's flag misses most exemptions that the use description states: tax-exempt organisations ('PROP TAX EX, ...'),
+    # worship, public schools and County, municipal (leased: excise tax instead), State and federal property
+    ud = p["PropertyUseDescription"].fillna("").astype(str).str.upper()
+    exempt |= ud.str.contains(r"^PROP TAX EX|EXEMPT|WORSHIP|RELIGIOUS|COUNTY |MUNICIPAL|STATE OWNED|FEDERAL|SCHOOL DIST", regex=True)
     p["tax"] = np.where(exempt, 0.0, num("AssessedLimitedPropertyValue") * RATE)
     p["value"], p["land"] = num("FullCashValue"), num("LandFullCashValue")
     p["built"] = num("ImprovementFullCashValue") > 0
