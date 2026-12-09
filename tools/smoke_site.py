@@ -14,6 +14,9 @@ places = json.loads((Path.home() / "Documents/GitHub/logan-daniels.com/src/data/
 # SMOKE_ONLY=slug,slug checks just those places (after a change to a few of them)
 if os.environ.get("SMOKE_ONLY"):
     places = [p for p in places if p["slug"] in os.environ["SMOKE_ONLY"].split(",")]
+# a headless Chrome left from an interrupted run holds the port with no page: clear it first
+subprocess.run(["pkill", "-f", "remote-debugging-port=9336"], check=False)
+time.sleep(1)
 proc = subprocess.Popen([CH, "--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--remote-debugging-port=9336",
                          "--window-size=1280,900", "--user-data-dir=/tmp/cdp-smoke", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
