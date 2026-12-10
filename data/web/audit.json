@@ -567,6 +567,15 @@
   "flags": []
  },
  {
+  "slug": "tucson",
+  "squares": 64474,
+  "over_150": 1,
+  "worst_cover": 153,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "vancouver",
   "squares": 11813,
   "over_150": 17,
