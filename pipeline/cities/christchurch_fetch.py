@@ -35,7 +35,7 @@ def main() -> None:
             for attempt in range(8):
                 try:
                     r = requests.get(URL, timeout=180, params={"where": f"{OID}>{last}", "outFields": FIELDS, "orderByFields": OID,
-                                                               "outSR": 4326, "f": "geojson", "resultRecordCount": 2000})
+                                                               "outSR": 4326, "geometryPrecision": 6, "f": "geojson", "resultRecordCount": 500})  # outlines are heavy: small pages
                     r.raise_for_status()
                     js = r.json()
                     if "error" in js:
