@@ -63,6 +63,15 @@
   "flags": []
  },
  {
+  "slug": "christchurch",
+  "squares": 161444,
+  "over_150": 200,
+  "worst_cover": 769,
+  "stacked_cost_pct": 0.052,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "columbus",
   "squares": 61288,
   "over_150": 8,
