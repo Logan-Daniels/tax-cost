@@ -234,6 +234,15 @@
   "flags": []
  },
  {
+  "slug": "greater-phoenix",
+  "squares": 459650,
+  "over_150": 281,
+  "worst_cover": 274,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": null,
+  "flags": []
+ },
+ {
   "slug": "greater-pittsburgh",
   "squares": 190949,
   "over_150": 441,
