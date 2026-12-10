@@ -333,6 +333,15 @@
   "flags": []
  },
  {
+  "slug": "levis",
+  "squares": 41828,
+  "over_150": 4968,
+  "worst_cover": 604,
+  "stacked_cost_pct": 0.019,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "london",
   "squares": 159688,
   "over_150": 45,
@@ -486,6 +495,15 @@
   "flags": []
  },
  {
+  "slug": "saint-jean-sur-richelieu",
+  "squares": 21713,
+  "over_150": 2009,
+  "worst_cover": 393,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "saint-paul",
   "squares": 14916,
   "over_150": 27,
@@ -580,6 +598,15 @@
   "squares": 33998,
   "over_150": 0,
   "worst_cover": 101,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
+  "slug": "terrebonne",
+  "squares": 14499,
+  "over_150": 1848,
+  "worst_cover": 457,
   "stacked_cost_pct": 0.0,
   "outlying_cost_pct": 0.0,
   "flags": []

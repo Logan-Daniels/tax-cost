@@ -31,7 +31,8 @@ REAL = DIR / "Donn__es-r__elles-2025-SimpleOccurrence.csv"
 CITIES = {"quebec": ("23027", "Québec", [46.8139, -71.2080]), "laval": ("65005", "Laval", [45.6066, -73.7124]),
           "gatineau": ("81017", "Gatineau", [45.4765, -75.7013]), "longueuil": ("58227", "Longueuil", [45.5312, -73.5181]),
           "sherbrooke": ("43027", "Sherbrooke", [45.4042, -71.8929]), "trois-rivieres": ("37067", "Trois-Rivières", [46.3432, -72.5477]),
-          "saguenay": ("94068", "Saguenay", [48.4280, -71.0686])}
+          "saguenay": ("94068", "Saguenay", [48.4280, -71.0686]), "levis": ("25213", "Lévis", [46.8033, -71.1779]),
+          "terrebonne": ("64008", "Terrebonne", [45.7000, -73.6470]), "saint-jean-sur-richelieu": ("56083", "Saint-Jean-sur-Richelieu", [45.3071, -73.2626])}
 # the share of a unit's value taxed as non-residential, by the roll's class (the top of each class's range)
 NR_SHARE = {"1A": .005, "1B": .01, "1C": .02, "02": .04, "03": .08, "04": .15, "05": .30, "06": .50, "07": .70, "08": .95,
             "09": 1.0, "10": 1.0, "11": 1.0, "12": 1.0, "13": 1.0}
@@ -191,35 +192,14 @@ def streets(slug: str, bounds) -> gpd.GeoSeries:
     f = DIR / f"osm_roads_{slug}.geojson"
     if not f.exists():
         name = CITIES[slug][1]
-        # the streets in the city's box, in tiles of about 5 km (public Overpass servers drop heavy queries), each way
-        # once by its id, then trimmed to the city's own limits (qc_bounds) so neighbouring cities' streets stay out
-        mirrors = ["https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-                   "https://overpass-api.de/api/interpreter"]
+        # the streets in the city's box from Geofabrik's OpenStreetMap extract for Quebec (the roads layer; the same seven
+        # classes the earlier cities' streets were fetched with from Overpass, whose public servers have grown unreliable),
+        # then trimmed to the city's own limits (qc_bounds) so neighbouring cities' streets stay out
         west, south, east, north = bounds[0], bounds[1], bounds[2], bounds[3]
-        ny, nx = max(1, math.ceil((north - south) / 0.045)), max(1, math.ceil((east - west) / 0.065))
-        seen, feats = set(), []
-        for i in range(ny):
-            for j in range(nx):
-                box = (south + (north - south) * i / ny, west + (east - west) * j / nx, south + (north - south) * (i + 1) / ny, west + (east - west) * (j + 1) / nx)
-                q = (f'[out:json][timeout:120];way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service)$"]'
-                     f'({box[0]:.5f},{box[1]:.5f},{box[2]:.5f},{box[3]:.5f});out geom;')
-                time.sleep(2)  # a gentle pace: the public servers refuse bursts
-                for attempt in range(15):
-                    try:
-                        r = requests.post(mirrors[attempt % len(mirrors)], data={"data": q}, timeout=180, headers={"User-Agent": "tax-cost research (logan-daniels.com)"})
-                        r.raise_for_status()
-                        els = r.json()["elements"]
-                        break
-                    except (requests.RequestException, ValueError):
-                        time.sleep(min(60, 5 * (attempt + 1)))
-                else:
-                    raise RuntimeError(f"{name}: no Overpass server answered for tile {i},{j}")
-                for el in els:
-                    if el.get("type") == "way" and el["id"] not in seen and len(el.get("geometry", [])) > 1:
-                        seen.add(el["id"])
-                        feats.append({"type": "Feature", "properties": {"highway": el["tags"].get("highway")},
-                                      "geometry": {"type": "LineString", "coordinates": [[pt["lon"], pt["lat"]] for pt in el["geometry"]]}})
-        print(f"  {name}: {len(feats):,} street ways from {ny * nx} tiles", flush=True)
+        r = gpd.read_file(f"zip://{OSM_QC}!gis_osm_roads_free_1.shp", columns=["fclass"], bbox=(west, south, east, north))
+        r = r[r["fclass"].isin(["primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "service"])]
+        feats = [{"type": "Feature", "properties": {"highway": c}, "geometry": shapely.geometry.mapping(geom)} for c, geom in zip(r["fclass"], r.geometry.to_crs(4326))]
+        print(f"  {name}: {len(feats):,} street ways from the Geofabrik extract", flush=True)
         from .qc_bounds import boundary  # here, not at the top: qc_bounds imports this module
         g = gpd.GeoDataFrame.from_features(feats, crs=4326)
         g = gpd.clip(g, boundary(slug).to_crs(4326).iloc[0].buffer(0))

@@ -34,7 +34,13 @@ def boundary(slug: str) -> gpd.GeoSeries:
             except Exception:
                 time.sleep(5 * (attempt + 1))
         else:
-            raise RuntimeError(f"no boundary for {name}")
+            # no Overpass server answered: the province's own municipal limits (the SDA file quebec.land reads), in degrees
+            m = gpd.read_file(Q.SDA_FILE, layer="munic_s", where=f"MUS_CO_GEO = '{code}'").to_crs(4326)
+            if m.empty:
+                raise RuntimeError(f"no boundary for {name}")
+            g = gpd.GeoSeries([m.geometry.union_all()], crs=4326)
+            f.write_text(g.to_json())
+            return gpd.read_file(f).geometry
         rel = max(rel, key=lambda e: len(e.get("members", [])))
         rings = {"outer": [], "inner": []}
         for m in rel["members"]:
