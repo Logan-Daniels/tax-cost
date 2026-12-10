@@ -342,6 +342,15 @@
   "flags": []
  },
  {
+  "slug": "mesa",
+  "squares": 36943,
+  "over_150": 14,
+  "worst_cover": 200,
+  "stacked_cost_pct": 0.0,
+  "outlying_cost_pct": 0.0,
+  "flags": []
+ },
+ {
   "slug": "milwaukee",
   "squares": 25742,
   "over_150": 0,
