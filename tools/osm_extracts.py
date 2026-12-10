@@ -19,7 +19,7 @@ from pipeline.common import RAW, TILE_DEG  # noqa: E402
 
 G = "https://download.geofabrik.de/"
 US = "north-america/us/"
-EXTRACTS = {  # every state, province and region with a place in the study
+EXTRACTS = {"new-zealand": "https://download.geofabrik.de/australia-oceania/new-zealand-latest.osm.pbf",   # every state, province and region with a place in the study
     "georgia": US + "georgia", "arizona": US + "arizona", "texas": US + "texas", "maryland": US + "maryland", "massachusetts": US + "massachusetts",
     "north-carolina": US + "north-carolina", "illinois": US + "illinois", "ohio": US + "ohio", "district-of-columbia": US + "district-of-columbia",
     "virginia": US + "virginia", "colorado": US + "colorado", "michigan": US + "michigan", "florida": US + "florida", "socal": US + "california/socal",
